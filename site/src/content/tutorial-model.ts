@@ -1,4 +1,4 @@
-export type TutorialSeries = "get-started" | "concepts" | "advanced";
+export type TutorialSeries = "get-started" | "concepts" | "advanced" | "brisjs";
 
 export type TutorialDeck = {
   id: string;
@@ -25,12 +25,14 @@ export const tutorialSeriesOrder: TutorialSeries[] = [
   "get-started",
   "concepts",
   "advanced",
+  "brisjs",
 ];
 
 export const tutorialSeriesMeta: Record<TutorialSeries, { title: string }> = {
   "get-started": { title: "Get started" },
   concepts: { title: "Concepts" },
   advanced: { title: "Advanced" },
+  brisjs: { title: "BrisJS" },
 };
 
 function decksInSeries(
