@@ -52,7 +52,6 @@ const seriesRank: Record<TutorialSeries, number> = {
   "get-started": 0,
   concepts: 1,
   advanced: 2,
-  brisjs: 3,
 };
 
 export const tutorialDecks: TutorialDeck[] = manifest.decks

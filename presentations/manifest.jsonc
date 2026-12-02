@@ -200,16 +200,6 @@
       "blurb": "Path glob plus idea pattern — one stroke for a set; matches panel, not N jumps.",
       "tryThis": "Add [\"../reqs/**/*.rq\".*_checklist] from a surface idea and open the matches panel.",
       "deck": "decks/adv-09-wildcard-references.jsonc"
-    },
-    {
-      "id": "brisjs-01-intro-reqlan",
-      "slug": "brisjs-01-intro-reqlan",
-      "title": "reqlan: quality code at agentic velocity",
-      "series": "brisjs",
-      "order": 1,
-      "blurb": "Intro to reqlan for BrisJS — named ideas, rq: comments, and a checker that fails on dangling links.",
-      "tryThis": "Try it on one real requirement: name it, link it, prove it.",
-      "deck": "decks/brisjs-01-intro-reqlan.jsonc"
     }
   ]
 }

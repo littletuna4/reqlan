@@ -1,24 +1,20 @@
-// Deck: brisjs-01-intro-reqlan — BrisJS intro talk, Mon 7 Dec 2026, 6:30 PM, Auto & General, 9 Sherwood Rd, Toowong.
+// Deck: intro-reqlan — reusable intro talk: reqlan, quality code at agentic velocity.
+// A presentation, not a tutorial: a standalone deck under presentations/decks/, played by
+// /presentations/player/?deck=intro-reqlan. It is NOT catalogued in presentations/manifest.jsonc
+// and has no tutorial series. Keep it reusable: no event, date, venue, or organiser in the id,
+// title, or on-screen copy. (First given at BrisJS, 7 Dec 2026.)
 // Authored JSONC in reqlan's own presentations format (see presentations/decks/gs-01-why-reqlan.jsonc for the schema).
-// Built 2 Dec 2026 from workspace/goals/reqlan-marketing-and-sponsor-outreach/files/brisjs-dec-talk-outline.md — 20-minute core.
-// HOW TO USE: copy this file to reqlan repo presentations/decks/brisjs-01-intro-reqlan.jsonc, add the manifest entry below
-// to presentations/manifest.jsonc, then run the sync step and `npx serve . -l 4173` in presentations/,
-// then open http://localhost:4173/player/?deck=brisjs-01-intro-reqlan
-// Manifest entry:
-//   { "id": "brisjs-01-intro-reqlan", "slug": "brisjs-01-intro-reqlan", "title": "reqlan: quality code at agentic velocity",
-//     "series": "brisjs", "order": 1, "blurb": "Intro to reqlan for BrisJS — named ideas, rq: comments, and a checker that fails on dangling links.",
-//     "tryThis": "Try it on one real requirement: name it, link it, prove it.", "deck": "decks/brisjs-01-intro-reqlan.jsonc" }
-// LENGTH: Kevin Vanderbeken has NOT confirmed 10 / 20 / 30 min (thread checked 2 Dec 2026, 07:20 Brisbane — no reply since Anthony locked in Dec).
-// Built as the 20-minute core. For 10 min, drop slides "rq-comments", "agents" and "where-it-is" (marked in their notes) and show the
+// HOW TO USE: this file already lives at presentations/decks/intro-reqlan.jsonc. Run the sync step,
+// then `npx serve . -l 4173` in presentations/ and open http://localhost:4173/player/?deck=intro-reqlan
+// LENGTH: 20-minute core. For 10 min, drop slides "rq-comments", "agents" and "where-it-is" (marked in their notes) and show the
 // failing-CI output as a screenshot instead of the live demo. For 30 min, keep the two extension slides at the end.
 // DEMO NOT YET TESTED: the "demo" slide is a script, not a tested demo. Pick a real reqlan example and test the rename-fails-CI
-// flow end to end before the night, as the outline requires. Do not present it as tested until then.
+// flow end to end before the night. Do not present it as tested until then.
 // FIGURES: 10 stars, 425 commits, created 21 Jun 2026, AGPL-3.0 — verified live on github.com/littletuna4/reqlan, 2 Dec 2026, 07:20 Brisbane
-// (same commit 8c9763ec as 25 Nov 2026). Re-check on the day anyway.
+// (same commit 8c9763ec as 25 Nov 2026). Re-check before any delivery.
 {
-  "id": "brisjs-01-intro-reqlan",
+  "id": "intro-reqlan",
   "title": "reqlan: quality code at agentic velocity",
-  "series": "brisjs",
   "transition": "fade",
   "slides": [
     {
@@ -26,7 +22,6 @@
       "transition": "fade",
       "background": "brand-dark",
       "content": {
-        "kicker": "BrisJS · Mon 7 Dec 2026 · Toowong",
         "heading": "reqlan: quality code at agentic velocity",
         "body": "An intro to reqlan — a lightweight toolset for getting the code you actually want at agentic velocity.",
         "asset": "logo"
