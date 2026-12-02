@@ -8,8 +8,10 @@
 // then `npx serve . -l 4173` in presentations/ and open http://localhost:4173/player/?deck=intro-reqlan
 // LENGTH: 20-minute core. For 10 min, drop slides "rq-comments", "agents" and "where-it-is" (marked in their notes) and show the
 // failing-CI output as a screenshot instead of the live demo. For 30 min, keep the two extension slides at the end.
-// DEMO NOT YET TESTED: the "demo" slide is a script, not a tested demo. Pick a real reqlan example and test the rename-fails-CI
-// flow end to end before the night. Do not present it as tested until then.
+// DEMO TESTED 2 Dec 2026 (@reqlan/cli 0.18.0): rename session_refresh -> session_refresh_v2 in
+// auth.rq, `reqlan check` fails with 2 comment_link issues (exit 1); fix the two rq: comments,
+// green again. What breaks is the rq: comments — the proven-by link does not. Demo files:
+// workspace/goals/reqlan-marketing-and-sponsor-outreach/files/brisjs-demo/
 // FIGURES: 10 stars, 425 commits, created 21 Jun 2026, AGPL-3.0 — verified live on github.com/littletuna4/reqlan, 2 Dec 2026, 07:20 Brisbane
 // (same commit 8c9763ec as 25 Nov 2026). Re-check before any delivery.
 {
@@ -95,7 +97,7 @@
         "heading": "Live demo: rename an idea, watch CI fail",
         "body": "Rename the idea. Run reqlan check. Watch it fail. Fix the link. Green again."
       },
-      "notes": "1 minute — part of the 3 minutes for the checker. NOT YET TESTED: pick a real reqlan example and test this end to end before the night. For the 10-minute version, drop the live demo and show the failing CI output as a screenshot instead."
+      "notes": "1 minute — part of the 3 minutes for the checker. Tested end to end 2 Dec 2026 (@reqlan/cli 0.18.0): rename session_refresh to session_refresh_v2, reqlan check fails with 2 comment_link issues, exit 1; fix the two rq: comments, green again. The proven-by link does not break — only the rq: comments do. For the 10-minute version, drop the live demo and show the failing CI output as a screenshot instead."
     },
     {
       "id": "limits",
