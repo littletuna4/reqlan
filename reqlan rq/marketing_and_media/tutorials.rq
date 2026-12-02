@@ -41,6 +41,18 @@ tutorials {
     )
 }
 
+talk_decks {
+    A talk deck is a presentation, not a [tutorials] episode: a standalone deck under presentations/decks/, played by [site_reqs.presentation_player_route] by deck id. It must NOT be catalogued in the tutorials manifest or given a tutorial series.
+    A talk deck is reusable: its id, title, and on-screen copy carry no event, date, venue, or organiser. Event specifics live outside the deck.
+    The first such deck is the intro talk, presentations/decks/intro-reqlan.jsonc.
+    @status draft
+    @tags (
+        marketing
+        media
+        talks
+    )
+}
+
 tutorial_philosophy {
     Producers may cite [mission_statement], [llm_first], [vsc_first], [general_purpose], [simplicity], and [inspiration] as constraints on what an episode must prove. These shape production choices — they are never spoken to, or shown to, the learner.
     Production guidance per constraint:

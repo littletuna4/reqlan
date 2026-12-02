@@ -1,0 +1,174 @@
+// Deck: intro-reqlan — reusable intro talk: reqlan, quality code at agentic velocity.
+// A presentation, not a tutorial: a standalone deck under presentations/decks/, played by
+// /presentations/player/?deck=intro-reqlan. It is NOT catalogued in presentations/manifest.jsonc
+// and has no tutorial series. Keep it reusable: no event, date, venue, or organiser in the id,
+// title, or on-screen copy. (First given at BrisJS, 7 Dec 2026.)
+// Authored JSONC in reqlan's own presentations format (see presentations/decks/gs-01-why-reqlan.jsonc for the schema).
+// HOW TO USE: this file already lives at presentations/decks/intro-reqlan.jsonc. Run the sync step,
+// then `npx serve . -l 4173` in presentations/ and open http://localhost:4173/player/?deck=intro-reqlan
+// LENGTH: 20-minute core. For 10 min, drop slides "rq-comments", "agents" and "where-it-is" (marked in their notes) and show the
+// failing-CI output as a screenshot instead of the live demo. For 30 min, keep the two extension slides at the end.
+// DEMO TESTED 2 Dec 2026 (@reqlan/cli 0.18.0): rename session_refresh -> session_refresh_v2 in
+// auth.rq, `reqlan check` fails with 2 comment_link issues (exit 1); fix the two rq: comments,
+// green again. What breaks is the rq: comments — the proven-by link does not. Demo files:
+// workspace/goals/reqlan-marketing-and-sponsor-outreach/files/brisjs-demo/
+// FIGURES: 10 stars, 425 commits, created 21 Jun 2026, AGPL-3.0 — verified live on github.com/littletuna4/reqlan, 2 Dec 2026, 07:20 Brisbane
+// (same commit 8c9763ec as 25 Nov 2026). Re-check before any delivery.
+{
+  "id": "intro-reqlan",
+  "title": "reqlan: quality code at agentic velocity",
+  "transition": "fade",
+  "slides": [
+    {
+      "id": "title",
+      "transition": "fade",
+      "background": "brand-dark",
+      "content": {
+        "heading": "reqlan: quality code at agentic velocity",
+        "body": "An intro to reqlan — a lightweight toolset for getting the code you actually want at agentic velocity.",
+        "asset": "logo"
+      },
+      "notes": "Tony Cerqui. Links: reqlan.com, github.com/littletuna4/reqlan. About 30 seconds — name, title, one line on what reqlan is."
+    },
+    {
+      "id": "problem",
+      "transition": "fade",
+      "background": "brand-panel",
+      "content": {
+        "heading": "Code is easy now. Keeping it in your head isn't.",
+        "body": "AI agents do half the typing. Intent drifts: the real rule ends up in a six-month-old chat, not in the repo."
+      },
+      "notes": "2 minutes. The drift problem — the rule lives in a chat thread, the code lives in the repo, and nothing connects them."
+    },
+    {
+      "id": "idea",
+      "transition": "fade",
+      "background": "brand-panel",
+      "content": {
+        "heading": "Write down the ideas that actually matter",
+        "body": "Named ideas in .rq files, tied to the code that proves them. You write the alpha. Everything else points back to it."
+      },
+      "notes": "2 minutes. Requirements as code, in the repo, under version control, in a form people and agents can both navigate."
+    },
+    {
+      "id": "rq-file",
+      "transition": "none",
+      "background": "brand-panel",
+      "content": {
+        "heading": "What an .rq file looks like",
+        "body": "A name, a short body, links to ideas, code and tests. Names survive threads — paragraphs don't.",
+        "code": "session_refresh {\n    refresh tokens rotate on use\n    aligns with [session.session_expiry] and [login]\n    implemented in [\"./src/auth/session.ts\".rotateRefresh]\n    proven by [\"./src/auth/session.test.ts:rejects reused refresh token\"]\n    @status in-progress\n}",
+        "code_lang": "rq",
+        "code_label": "reqlan.com example — session_refresh"
+      },
+      "notes": "2 minutes. Walk the four link types: aligns with (idea), implemented in (code symbol), proven by (test), @status. auth.login beats 'that password thing from the deck'."
+    },
+    {
+      "id": "rq-comments",
+      "transition": "none",
+      "background": "brand-panel",
+      "content": {
+        "heading": "rq: comments — the pin from code back to an idea",
+        "body": "The same pattern exists for Markdown and Python. The graph runs both ways.",
+        "code": "// rq:[\"./syntax.rq\".comment_reference]",
+        "code_lang": "ts",
+        "code_label": "TypeScript — the audience's language"
+      },
+      "notes": "2 minutes. CUT FOR 10 MINUTES — drop this slide in the 10-minute version. Code points back at the idea, so you can navigate from either side."
+    },
+    {
+      "id": "checker",
+      "transition": "fade",
+      "background": "brand-panel",
+      "content": {
+        "heading": "What reqlan check enforces",
+        "body": "It fails on a link that doesn't resolve — a test pointing at a renamed or deleted idea, or a proven-by link to a test that's gone.",
+        "code": "reqlan check\n# fails: test points at a renamed idea\n# fails: proven-by link to a test that's gone",
+        "code_lang": "txt",
+        "code_label": "terminal"
+      },
+      "notes": "2 minutes, plus 1 minute for the demo slide next. Verified against the public repo 27 Nov 2026: reqlan check fails on dangling edges / unresolvable refs, and CI runs it."
+    },
+    {
+      "id": "demo",
+      "transition": "none",
+      "background": "brand-contrast",
+      "content": {
+        "heading": "Live demo: rename an idea, watch CI fail",
+        "body": "Rename the idea. Run reqlan check. Watch it fail. Fix the link. Green again."
+      },
+      "notes": "1 minute — part of the 3 minutes for the checker. Tested end to end 2 Dec 2026 (@reqlan/cli 0.18.0): rename session_refresh to session_refresh_v2, reqlan check fails with 2 comment_link issues, exit 1; fix the two rq: comments, green again. The proven-by link does not break — only the rq: comments do. For the 10-minute version, drop the live demo and show the failing CI output as a screenshot instead."
+    },
+    {
+      "id": "limits",
+      "transition": "none",
+      "background": "brand-contrast",
+      "content": {
+        "heading": "What it does NOT enforce",
+        "body": "A test with no rq: comment is invisible to the checker. An idea with no proven-by link passes too — there is no edge to check. Name / file level only. No orphan listing. Single-repo."
+      },
+      "notes": "1 minute. Say this plainly — it is the honest-limits slide. The every-test-points-at-a-requirement rule is a write-time convention in AGENTS.md, not a CI gate. Do not claim otherwise."
+    },
+    {
+      "id": "agents",
+      "transition": "fade",
+      "background": "brand-panel",
+      "content": {
+        "heading": "Why it helps agents",
+        "body": "Shorter prompts. Better agentic search. Less rework. Precise intent made explicit; implicit details left latent. Core in Rust — CLI / LSP / MCP, editor extension on the same index.",
+        "fragments": [
+          "1 Dec 2026: OpenSpec put deterministic merge in maintenance mode — reproducible verification is still the gate. That is the checker, not the merge."
+        ]
+      },
+      "notes": "2 minutes. CUT FOR 10 MINUTES. OpenSpec context, 1 Dec 2026: maintainer Tabish Bidiwale put deterministic merge in maintenance mode — existing workflows keep working, explicitly NOT a deprecation, no immediate breaking changes. Tim Zander prototyped a requirement-level checker and asks OpenSpec to ship a deterministic, offline, LLM-free `openspec archive --verify`. The point for this talk: reqlan is a deterministic checker, not a merge engine — that distinction is the pitch."
+    },
+    {
+      "id": "where-it-is",
+      "transition": "fade",
+      "background": "brand-panel",
+      "content": {
+        "heading": "Where it is",
+        "body": "Built using itself, mostly solo plus a few agents. AGPL-3.0. 10 stars, 425 commits, created 21 Jun 2026."
+      },
+      "notes": "1 minute. CUT FOR 10 MINUTES. Figures verified 2 Dec 2026, 07:20 Brisbane — unchanged since 25 Nov 2026, same commit 8c9763ec. Re-check on the day."
+    },
+    {
+      "id": "close",
+      "transition": "fade",
+      "background": "brand-dark",
+      "content": {
+        "heading": "Try it on one real requirement",
+        "body": "Name it, link it, prove it.",
+        "asset": "logo",
+        "fragments": [
+          "reqlan.com · github.com/littletuna4/reqlan",
+          "I'm a real, friendly human on the other end — issues welcome."
+        ]
+      },
+      "notes": "1 minute. Close with the one action: one real requirement, named, linked, proven. Invite issues and a hand."
+    },
+    {
+      "id": "wildcard",
+      "transition": "none",
+      "background": "brand-panel",
+      "content": {
+        "heading": "30-minute extension: one edge, fanning out",
+        "body": "Imports and wildcards — one reference covering a whole set of ideas.",
+        "code": "[\"./ui/**/*.rq\".*_pane]",
+        "code_lang": "rq",
+        "code_label": "wildcard reference"
+      },
+      "notes": "30-MINUTE VERSION ONLY — after the checker slides. A second live example: imports / wildcards, one edge fanning out."
+    },
+    {
+      "id": "qa",
+      "transition": "fade",
+      "background": "brand-dark",
+      "content": {
+        "heading": "Try it on your codebase",
+        "body": "What would you name first?"
+      },
+      "notes": "30-MINUTE VERSION ONLY — longer Q&A / 'try it on your codebase' section. Keep the close slide before this one, so the 20-minute version still ends cleanly."
+    }
+  ]
+}

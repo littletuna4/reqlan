@@ -51,6 +51,24 @@ describe("broken-links showcase", () => {
   });
 });
 
+describe("intro-reqlan showcase", () => {
+  // rq:["../../../reqlan rq/site/site.rq".intro_reqlan_showcase]
+  // rq:["../../../reqlan rq/core_analysis/check.rq".check]
+
+  it("intro-reqlan links its presentation to the player", () => {
+    const showcase = showcases.find((item) => item.id === "intro-reqlan");
+    assert.ok(showcase);
+    assert.equal(showcase.tier, "flagship");
+    assert.ok(showcase.tags.includes("presentation"));
+
+    const presentation = showcase.blocks.find(
+      (block) => "kind" in block && block.kind === "presentation",
+    );
+    assert.ok(presentation && "deck" in presentation);
+    assert.equal(presentation.deck, "intro-reqlan");
+  });
+});
+
 describe("agent-context showcase", () => {
   // rq:["../../../reqlan rq/site/site.rq".agent_context_showcase]
   // rq:["../../../reqlan rq/extension/agent/skills-and-mcp.rq".mcp_click_retrieval]
