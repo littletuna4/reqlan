@@ -82,8 +82,10 @@ jobs:
 
       - name: Build static site
         working-directory: site
-        # env:
-        # SITE_BASE_PATH:
+        env:
+          # Fork Pages serves the site under /reqlan, so the build needs
+          # the subpath or the player's deck fetch (and assets) miss.
+          SITE_BASE_PATH: /reqlan
         run: pnpm run build
 
       - name: Disable Jekyll processing
