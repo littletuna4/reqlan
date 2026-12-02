@@ -9,6 +9,7 @@ on:
   push:
     tags:
       - "site/v*"
+  workflow_dispatch:
   workflow_call:
     inputs:
       site_tag:
