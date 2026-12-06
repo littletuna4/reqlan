@@ -1,5 +1,6 @@
 // Deck: adv-04-context-and-tokens — authored JSONC; sync emits runtime decks/adv-04-context-and-tokens.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "adv-04-context-and-tokens",
   "title": "Context and tokens",
   "series": "advanced",

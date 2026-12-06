@@ -61,6 +61,13 @@
   box-sizing: border-box;
 }
 
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system] */
+.presentation-player .reveal .slides > section.present {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 .presentation-player .reveal .slide-layout {
   box-sizing: border-box;
   width: 100%;
@@ -71,7 +78,10 @@
 .presentation-player .reveal .slide-layout--copy {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   gap: 0.35rem;
+  height: 100%;
+  min-height: 0;
 }
 
 .presentation-player .reveal .slide-layout--split-portrait {
@@ -201,33 +211,44 @@
 }
 
 .presentation-player .reveal .code-label {
-  display: inline-block;
-  margin: 0 0 0.35rem;
-  padding: 0.15rem 0.45rem;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--rq-aqua) 16%, transparent);
-  color: var(--rq-aqua);
-  font-size: 0.42em;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-family: var(--r-code-font);
+  display: block;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--rq-border);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--rq-panel) 70%, var(--rq-code-bg));
+  color: var(--rq-text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  font-family: var(--r-main-font);
 }
 
 .presentation-player .reveal pre.code,
 .presentation-player .reveal pre.code.code-wrapper {
+  display: flex;
+  flex-direction: column;
   background: var(--rq-code-bg);
   border: 1px solid var(--rq-border);
-  border-left: 3px solid var(--rq-aqua);
-  border-radius: 6px;
-  padding: 0.75rem 0.9rem;
-  font-size: 0.5em;
-  line-height: 1.4;
+  border-radius: 8px;
+  padding: 0;
+  font-size: 0.52em;
+  line-height: 1.45;
   box-shadow: none;
   width: 100%;
-  max-width: 44em;
-  margin: 0 0 0.75rem;
-  overflow: auto;
+  max-width: none;
+  margin: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.presentation-player .reveal .slide-layout--copy pre.code,
+.presentation-player .reveal .slide-layout--copy pre.code.code-wrapper {
+  flex: 1 1 auto;
+  font-size: 0.64em;
 }
 
 .presentation-player .reveal .slide-layout--split-portrait pre.code,
@@ -242,12 +263,16 @@
 .presentation-player .reveal pre.code code,
 .presentation-player .reveal pre.code code.hljs,
 .presentation-player .reveal pre.code code.nohighlight {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
   color: var(--rq-code-fg);
   background: transparent;
-  padding: 0;
+  padding: 0.8rem 0.95rem 0.95rem;
   font-family: var(--r-code-font);
   font-weight: 450;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
   text-align: left;
 }
 

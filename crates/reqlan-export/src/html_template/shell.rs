@@ -24,6 +24,7 @@ pub(crate) struct RenderOptions<'a> {
     pub(crate) snapshot: &'a ExportSnapshot,
     pub(crate) breadcrumbs: Vec<(String, Option<String>)>,
     pub(crate) include_global_search: bool,
+    pub(crate) extra_scripts: Vec<String>,
 }
 
 pub(crate) fn export_href(
@@ -143,6 +144,18 @@ pub(crate) fn render_shell(options: RenderOptions<'_>) -> String {
             escape_html(&app_href)
         )
     };
+    let extra_scripts = options
+        .extra_scripts
+        .iter()
+        .map(|src| {
+            format!(
+                r#"
+    <script src="{}"></script>"#,
+                escape_html(src)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
     let search_box = if include_global_search {
         r#"<div><input class="searchbar" type="search" placeholder="Search ideas, files, clusters, tags, statuses" data-global-search /></div>"#
     } else {
@@ -163,17 +176,86 @@ pub(crate) fn render_shell(options: RenderOptions<'_>) -> String {
     <link rel="stylesheet" href="{}" />
 </head>
 <body data-runtime-mode="{}" data-search-index="{}">
-    <main class="layout">
-        <header class="topbar">
-            <div class="topbar-inner">
-                <div class="nav">{header_link}{nav_links}</div>
-                {search_box}
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                    <span class="nav-toggle-icon"></span>
+                    <span class="nav-toggle-icon"></span>
+                    <span class="nav-toggle-icon"></span>
+                </button>
+                <div class="brand-link-container">
+                    {header_link}
+                </div>
+                <div class="nav">{nav_links}</div>
             </div>
-            {search_results}
-        </header>
+            {search_box}
+        </div>
+        {search_results}
+    </header>
+    <main class="layout">
         {breadcrumbs}
         {}
-    </main>{interactive_scripts}
+    </main>
+    <script>
+        (function () {{
+            var topbar = document.querySelector('.topbar');
+            var toggle = document.querySelector('.nav-toggle');
+            var nav = document.querySelector('.topbar-left .nav');
+            if (topbar) {{
+                var lastY = window.scrollY || window.pageYOffset || 0;
+                var ticking = false;
+                var HIDDEN_CLASS = 'is-scroll-hidden';
+                var HIDE_AFTER = 80;
+                function navIsOpen() {{
+                    return toggle && toggle.getAttribute('aria-expanded') === 'true';
+                }}
+                function hideHeader() {{
+                    if (navIsOpen()) return;
+                    topbar.classList.add(HIDDEN_CLASS);
+                }}
+                function showHeader() {{
+                    topbar.classList.remove(HIDDEN_CLASS);
+                }}
+                function update() {{
+                    ticking = false;
+                    var y = window.scrollY || window.pageYOffset || 0;
+                    if (y < lastY) {{
+                        showHeader();
+                    }} else if (y > lastY && y > HIDE_AFTER) {{
+                        hideHeader();
+                    }}
+                    lastY = y;
+                }}
+                window.addEventListener('scroll', function () {{
+                    if (!ticking) {{
+                        ticking = true;
+                        window.requestAnimationFrame(update);
+                    }}
+                }}, {{ passive: true }});
+                window.addEventListener('resize', showHeader, {{ passive: true }});
+            }}
+            if (!toggle || !nav) return;
+            function applyOpen(open) {{
+                nav.classList.toggle('nav-open', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open && topbar) topbar.classList.remove('is-scroll-hidden');
+            }}
+            toggle.addEventListener('click', function () {{
+                applyOpen(!nav.classList.contains('nav-open'));
+            }});
+            nav.addEventListener('click', function (event) {{
+                var target = event.target instanceof Element ? event.target : null;
+                if (target && target.tagName === 'A' && window.matchMedia('(max-width: 640px)').matches) {{
+                    applyOpen(false);
+                }}
+            }});
+            document.addEventListener('keydown', function (event) {{
+                if (event.key === 'Escape') applyOpen(false);
+            }});
+        }})();
+    </script>
+{interactive_scripts}{extra_scripts}
 </body>
 </html>"#,
         escape_html(&options.title),

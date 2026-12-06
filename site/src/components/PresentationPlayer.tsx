@@ -1,9 +1,12 @@
 "use client";
+// rq:["../../../reqlan rq/site/site.rq".sync_presentations]
+// rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system]
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { parseAsInteger, useQueryState } from "nuqs";
 
+import { presentationsRevision } from "@/content/presentations-revision";
 import { highlightRqHtml } from "@/lib/rq-highlight";
 import { sitePath } from "@/lib/paths";
 import "@/styles/reveal-player.css";
@@ -139,25 +142,18 @@ function renderCodeBlock(
   lang?: string,
   label?: string,
 ): string {
-  const parts: string[] = [];
-  if (label) {
-    parts.push(`<span class="code-label">${escapeHtml(label)}</span>`);
-  }
+  const labelHtml = label
+    ? `<span class="code-label">${escapeHtml(label)}</span>`
+    : "";
   const langAttr = lang ? ` data-lang="${escapeHtml(lang)}"` : "";
 
   if (isReqlanLang(lang)) {
     // Same tokenizer as site RqCode — skip highlight.js for .rq.
-    parts.push(
-      `<pre class="code"${langAttr}><code class="language-rq nohighlight" data-noescape>${highlightRqHtml(code)}</code></pre>`,
-    );
-    return parts.join("\n");
+    return `<pre class="code"${langAttr}>${labelHtml}<code class="language-rq nohighlight" data-noescape>${highlightRqHtml(code)}</code></pre>`;
   }
 
   const hljsLang = languageClass(lang);
-  parts.push(
-    `<pre class="code"${langAttr}><code class="language-${escapeHtml(hljsLang)}" data-trim>${escapeHtml(code)}</code></pre>`,
-  );
-  return parts.join("\n");
+  return `<pre class="code"${langAttr}>${labelHtml}<code class="language-${escapeHtml(hljsLang)}" data-trim>${escapeHtml(code)}</code></pre>`;
 }
 
 function renderSlide(slide: Slide): string {
@@ -292,6 +288,7 @@ declare global {
 }
 
 export function PresentationPlayer() {
+  const revision = presentationsRevision;
   const searchParams = useSearchParams();
   const deckId = searchParams.get("deck") || "gs-01-why-reqlan";
   const embedded = searchParams.get("embed") === "1";
@@ -469,7 +466,13 @@ export function PresentationPlayer() {
         }
 
         const response = await fetch(
-          sitePath(`/presentations/decks/${encodeURIComponent(deckId)}.json`),
+          sitePath(
+            `/presentations/decks/${encodeURIComponent(deckId)}.json?rev=${encodeURIComponent(revision)}`,
+          ),
+          {
+            cache:
+              process.env.NODE_ENV === "development" ? "no-store" : "default",
+          },
         );
         if (!response.ok) {
           throw new Error(`Deck not found: ${deckId}`);
@@ -565,7 +568,7 @@ export function PresentationPlayer() {
       api?.destroy?.();
       revealRef.current = null;
     };
-  }, [deckId, syncPosition, embedded]);
+  }, [deckId, syncPosition, embedded, revision]);
 
   const toggleFullscreen = async () => {
     const root = rootRef.current;

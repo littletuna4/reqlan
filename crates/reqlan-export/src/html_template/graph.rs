@@ -33,6 +33,7 @@ pub fn render_graph_page(snapshot: &ExportSnapshot) -> String {
         snapshot,
         include_global_search: snapshot.runtime_mode == "interactive",
         breadcrumbs: Vec::new(),
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Graph</p>

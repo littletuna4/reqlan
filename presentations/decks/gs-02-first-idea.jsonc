@@ -1,5 +1,6 @@
 // Deck: gs-02-first-idea — authored JSONC; sync emits runtime decks/gs-02-first-idea.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "gs-02-first-idea",
   "title": "Your first idea",
   "series": "get-started",

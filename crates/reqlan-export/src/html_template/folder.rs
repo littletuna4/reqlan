@@ -99,6 +99,7 @@ pub fn render_folder_detail_page(snapshot: &ExportSnapshot, folder: &ExportFolde
         snapshot,
         include_global_search: snapshot.runtime_mode == "interactive",
         breadcrumbs,
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Folder</p>

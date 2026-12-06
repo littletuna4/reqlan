@@ -20,3 +20,52 @@
   display: grid;
   gap: 1rem;
 }
+
+.folder {
+  margin-top: 2.5rem;
+}
+
+.folderTitle {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.presentation {
+  padding: 1.25rem var(--inset-pad-x);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+}
+
+.presentation:hover {
+  border-color: color-mix(in srgb, var(--color-aqua) 35%, var(--color-border));
+}
+
+.presentationTitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.presentationTitle a {
+  color: var(--color-text);
+}
+
+.presentationTitle a:hover {
+  color: var(--color-aqua-bright);
+}
+
+.presentationSummary {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.presentationLink {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}

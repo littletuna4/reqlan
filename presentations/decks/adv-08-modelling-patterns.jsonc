@@ -1,5 +1,6 @@
 // Deck: adv-08-modelling-patterns — authored JSONC; sync emits runtime decks/adv-08-modelling-patterns.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "adv-08-modelling-patterns",
   "title": "Patterns that age well",
   "series": "advanced",

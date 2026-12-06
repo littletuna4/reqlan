@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "reqlan presentation deck",
+  "description": "Authored Reveal deck JSONC under presentations/decks/. Sync writes runtime JSON and omits $schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "title", "transition", "slides"],
+  "properties": {
+    "$schema": {
+      "const": "../deck.schema.json",
+      "description": "Path from presentations/decks/ to this schema."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable deck id. Matches the file name without .jsonc."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "series": {
+      "enum": ["get-started", "concepts", "advanced"],
+      "description": "Tutorial series. Omit on a standalone deck."
+    },
+    "transition": {
+      "$ref": "#/$defs/transition"
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/slide"
+      }
+    }
+  },
+  "$defs": {
+    "transition": {
+      "enum": ["fade", "slide", "none"],
+      "description": "Reveal transition. fade is the deck default. none keeps the eye on a compare beat. slide marks a section break."
+    },
+    "background": {
+      "enum": ["brand-dark", "brand-panel", "brand-contrast"]
+    },
+    "asset": {
+      "enum": ["logo", "montage-ide", "activity-bar", "chat-search", "file-link"],
+      "description": "Key into presentations/assets/."
+    },
+    "slide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "transition", "background", "content"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transition": {
+          "$ref": "#/$defs/transition"
+        },
+        "background": {
+          "$ref": "#/$defs/background"
+        },
+        "content": {
+          "$ref": "#/$defs/content"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Speaker notes. Not shown on the slide."
+        }
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading"],
+      "properties": {
+        "kicker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "heading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "code_lang": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code_label": {
+          "type": "string"
+        },
+        "code_b": {
+          "type": "string"
+        },
+        "code_b_lang": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code_b_label": {
+          "type": "string"
+        },
+        "asset": {
+          "$ref": "#/$defs/asset"
+        },
+        "fragments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

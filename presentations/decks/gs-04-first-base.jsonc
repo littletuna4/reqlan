@@ -1,5 +1,6 @@
 // Deck: gs-04-first-base — authored JSONC; sync emits runtime decks/gs-04-first-base.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "gs-04-first-base",
   "title": "Your first base",
   "series": "get-started",

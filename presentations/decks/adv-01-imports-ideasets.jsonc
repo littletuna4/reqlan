@@ -1,5 +1,6 @@
 // Deck: adv-01-imports-ideasets — authored JSONC; sync emits runtime decks/adv-01-imports-ideasets.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "adv-01-imports-ideasets",
   "title": "Imports and ideasets",
   "series": "advanced",

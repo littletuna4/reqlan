@@ -10,6 +10,8 @@ Live site: [https://tony.is-a.dev/reqlan](https://tony.is-a.dev/reqlan) (canonic
 pnpm dev
 ```
 
+`pnpm dev` watches `presentations/decks`, `presentations/assets`, and `presentations/manifest.jsonc`. A change syncs runtime JSON and reloads tutorial pages, the showcase presentations list, and the player.
+
 Open [http://localhost:3000](http://localhost:3000). To match production paths locally:
 
 ```bash

@@ -5,11 +5,11 @@
     "type": "module",
     "scripts": {
         "predev": "tsx scripts/validate-showcase-rq.mts && tsx scripts/sync-presentations.mts && tsx scripts/sync-config-schema.mts && tsx scripts/generate-highlights.mts",
-        "dev": "next dev",
+        "dev": "tsx scripts/dev.mts",
         "build": "tsx scripts/build-static.mts",
         "preview": "npx serve out -l 3000",
         "lint": "eslint",
-        "test": "tsx --test 'src/**/*.test.ts'",
+        "test": "tsx scripts/ensure-presentations-revision.mts && tsx --test 'src/**/*.test.ts'",
         "validate:showcase": "tsx scripts/validate-showcase-rq.mts",
         "sync:presentations": "tsx scripts/sync-presentations.mts",
         "sync:config-schema": "tsx scripts/sync-config-schema.mts",

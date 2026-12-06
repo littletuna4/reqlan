@@ -24,6 +24,7 @@ yarn-error.log*
 
 # generated at build time
 /src/generated/
+/src/content/presentations-revision.live.ts
 /.cache/
 /public/presentations/
 /public/schemas/

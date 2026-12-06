@@ -13,6 +13,7 @@
         "./**/*.svelte.ts",
         "./**/*.svelte",
         "../../src/export_module/export-form-messages.ts",
-        "../../src/export_module/export-form-settings-types.ts"
+        "../../src/export_module/export-form-settings-types.ts",
+        "../../src/export_module/export-cli-command.ts"
     ]
 }

@@ -1,11 +1,17 @@
 import { ShowcaseCard } from "@/components/ShowcaseCard";
 import { SiteShell } from "@/components/SiteShell";
 import { showcaseFeatureMailto, showcases } from "@/content/showcases";
+import {
+  presentationPlayerPath,
+  showcasePresentations,
+} from "@/content/showcases/presentations";
+import { sitePath } from "@/lib/paths";
 import shared from "@/components/shared.module.css";
 import styles from "@/views/showcase.module.css";
 
 export function ShowcaseListPage() {
   // rq:["../../../reqlan rq/site/site.rq".showcase]
+  // rq:["../../../reqlan rq/site/site.rq".showcase_presentations]
   // rq:["../../../reqlan rq/phonebook.rq".phonebook]
 
   return (
@@ -26,6 +32,28 @@ export function ShowcaseListPage() {
             <ShowcaseCard key={showcase.id} showcase={showcase} />
           ))}
         </div>
+
+        <section className={styles.folder} aria-labelledby="showcase-presentations">
+          <h2 id="showcase-presentations" className={styles.folderTitle}>
+            Presentations
+          </h2>
+          <div className={styles.grid}>
+            {showcasePresentations.map((item) => {
+              const href = sitePath(presentationPlayerPath(item.id));
+              return (
+                <article key={item.id} className={styles.presentation}>
+                  <h3 className={styles.presentationTitle}>
+                    <a href={href}>{item.title}</a>
+                  </h3>
+                  <p className={styles.presentationSummary}>{item.summary}</p>
+                  <a href={href} className={styles.presentationLink}>
+                    Open presentation
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </section>
       </main>
     </SiteShell>
   );

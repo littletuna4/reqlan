@@ -1,0 +1,357 @@
+/* rq:["../../../reqlan rq/site/site.rq".fluid_venn_section] */
+/* rq:["../../../reqlan rq/site/site.rq".styling_architecture] */
+
+.section {
+  margin: 0 0 3.5rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.heading {
+  margin: 0;
+}
+
+.lead {
+  margin: 0.65rem 0 0;
+  max-width: 36rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.figure {
+  margin: 1.5rem 0 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 40rem;
+  aspect-ratio: 16 / 10;
+  margin-inline: auto;
+  isolation: isolate;
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.blobs,
+.labels {
+  position: absolute;
+  inset: 0;
+}
+
+.blobs {
+  pointer-events: none;
+  z-index: 0;
+}
+
+.labels {
+  z-index: 1;
+}
+
+.float {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.floatLeft {
+  animation: driftLeft 10s ease-in-out infinite;
+}
+
+.floatRight {
+  animation: driftRight 10s ease-in-out infinite;
+}
+
+.floatCentre {
+  animation: driftCentre 10s ease-in-out infinite;
+}
+
+.nudge {
+  display: block;
+  transform: translate(var(--nudge-x, 0px), var(--nudge-y, 0px));
+  transition: transform 0.18s ease-out;
+}
+
+.blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(56vw, 15rem);
+  max-width: 15rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    filter 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.blobLeft {
+  background: color-mix(in srgb, var(--color-rust) 82%, #1a100c);
+  animation: morphLeft 10s ease-in-out infinite;
+}
+
+.blobRight {
+  background: color-mix(in srgb, var(--color-aqua) 78%, #061820);
+  animation: morphRight 10s ease-in-out infinite;
+}
+
+.blobActive {
+  filter: brightness(1.12) saturate(1.08);
+}
+
+.pole,
+.centre {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  border: 0;
+  text-align: center;
+  font: inherit;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.pole {
+  width: min(38vw, 11rem);
+  max-width: 11rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-bg) 35%, transparent);
+  color: inherit;
+}
+
+.poleTitle {
+  color: var(--color-text);
+  font-size: clamp(0.875rem, 2.2vw, 1rem);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.poleDetail {
+  color: var(--color-text-muted);
+  font-size: clamp(0.75rem, 1.9vw, 0.875rem);
+  line-height: 1.35;
+}
+
+.centre {
+  gap: 0.35rem;
+  padding: 0.65rem 0.85rem 0.7rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-border) 55%, transparent),
+    0 8px 24px color-mix(in srgb, var(--color-bg) 55%, transparent);
+  color: inherit;
+}
+
+.centreLogo {
+  display: block;
+  width: clamp(2.25rem, 7vw, 3rem);
+  height: auto;
+}
+
+.centreMark {
+  color: var(--color-text);
+  font-size: clamp(0.9375rem, 2.6vw, 1.125rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.regionActive {
+  transform: translate(-50%, -50%) scale(1.06);
+  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-aqua) 45%, transparent),
+    0 10px 28px color-mix(in srgb, var(--color-bg) 65%, transparent);
+}
+
+.regionDim {
+  opacity: 0.55;
+}
+
+.pole:focus-visible,
+.centre:focus-visible {
+  outline: 2px solid var(--color-aqua);
+  outline-offset: 3px;
+}
+
+.blobs .floatLeft {
+  left: 33%;
+}
+
+.blobs .floatRight {
+  left: 67%;
+}
+
+.labels .floatLeft {
+  left: 26%;
+}
+
+.labels .floatRight {
+  left: 74%;
+}
+
+.labels .floatCentre {
+  left: 50%;
+}
+
+.static .floatLeft,
+.static .floatRight,
+.static .floatCentre,
+.static .blobLeft,
+.static .blobRight {
+  animation: none;
+}
+
+.static .nudge {
+  transition: none;
+  transform: none;
+}
+
+.static .pole,
+.static .centre {
+  transition: none;
+}
+
+@keyframes driftLeft {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(2%, -2.5%);
+  }
+}
+
+@keyframes driftRight {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-2%, 2%);
+  }
+}
+
+@keyframes driftCentre {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0, -1.5%);
+  }
+}
+
+@keyframes morphLeft {
+  0%,
+  100% {
+    border-radius: 48% 52% 50% 50% / 50% 46% 54% 50%;
+  }
+  50% {
+    border-radius: 52% 48% 54% 46% / 48% 52% 48% 52%;
+  }
+}
+
+@keyframes morphRight {
+  0%,
+  100% {
+    border-radius: 50% 50% 48% 52% / 52% 50% 50% 48%;
+  }
+  50% {
+    border-radius: 46% 54% 50% 50% / 50% 48% 52% 50%;
+  }
+}
+
+@media (max-width: 560px) {
+  .stage {
+    aspect-ratio: 1 / 1.05;
+    max-width: 22rem;
+  }
+
+  .blob {
+    width: min(58vw, 11rem);
+  }
+
+  .blobs .floatLeft {
+    left: 32%;
+  }
+
+  .blobs .floatRight {
+    left: 68%;
+  }
+
+  .labels .floatLeft {
+    left: 28%;
+    top: 58%;
+  }
+
+  .labels .floatRight {
+    left: 72%;
+    top: 58%;
+  }
+
+  .labels .floatCentre {
+    top: 42%;
+  }
+
+  .pole {
+    width: min(42vw, 9.5rem);
+    padding: 0.45rem 0.5rem;
+  }
+
+  .centre {
+    padding: 0.5rem 0.7rem 0.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floatLeft,
+  .floatRight,
+  .floatCentre,
+  .blobLeft,
+  .blobRight {
+    animation: none;
+  }
+
+  .nudge {
+    transition: none;
+    transform: none;
+  }
+}

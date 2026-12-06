@@ -980,6 +980,48 @@ fn idea_tables_show_a_katz_column() {
 // rq:["../../../reqlan rq/core_analysis/html_export.rq".html_export_folder_page]
 // rq:["../../../reqlan rq/core_analysis/html_export.rq".html_export_include_folder_path_hierarchy]
 #[test]
+fn ideas_index_hierarchy_cards_are_direct_layout_children() {
+    let mut store = IndexStore::open_in_memory().unwrap();
+    let root_idea = idea("reqs/a.rq", "root_idea", "root", r#"{"status":"todo"}"#);
+    store.upsert_document("reqs/a.rq", "hash-a", &[root_idea], &[], None).unwrap();
+    let output_dir = temp_out("ideas-hierarchy");
+    let request = html_request(&output_dir, "ideas-hierarchy");
+    let snapshot = build_export_snapshot(&store, &request).unwrap();
+    let result = write_html_export(&snapshot, &request).unwrap();
+    let ideas_html = read(&result.ideas_index_file_path.as_ref().unwrap());
+
+    // Both view cards are direct children of the layout group; wrappers would collapse
+    // each card into one grid column and defeat the card resize/drag wiring.
+    let group_at =
+        ideas_html.find(r#"<div data-layout-group="ideas-index">"#).expect("layout group");
+    let flat_at = ideas_html
+        .find(r#"data-layout-id="ideas-table" data-layout-span="12""#)
+        .expect("flat card");
+    let tree_at =
+        ideas_html.find(r#"data-layout-id="ideas-tree" data-layout-span="12""#).expect("tree card");
+    assert!(group_at < flat_at && flat_at < tree_at, "view cards render inside the layout group");
+    assert!(ideas_html.contains(r#"data-view="flat""#));
+    assert!(ideas_html.contains(r#"data-view="tree" hidden"#));
+    assert!(!ideas_html.contains("ideas-hierarchy\" data-view"), "no wrapper div around the cards");
+    // Toggle button renders in the flat card toolbar and app.js wires it.
+    assert!(ideas_html.contains(r#"data-ideas-hierarchy-toggle"#));
+    let app_js = read(&result.output_dir.join("assets/app.js"));
+    assert!(app_js.contains("wireIdeasHierarchyToggle"));
+
+    // Disabled folder pages fall back to the single flat card with no toggle.
+    let mut disabled_request = html_request(&output_dir, "ideas-hierarchy-disabled");
+    disabled_request.include_folder_pages = false;
+    let disabled_snapshot = build_export_snapshot(&store, &disabled_request).unwrap();
+    let disabled_result = write_html_export(&disabled_snapshot, &disabled_request).unwrap();
+    let disabled_html = read(&disabled_result.ideas_index_file_path.as_ref().unwrap());
+    assert!(disabled_html.contains(r#"data-layout-id="ideas-table""#));
+    assert!(!disabled_html.contains("data-view="));
+    assert!(!disabled_html.contains("data-ideas-hierarchy-toggle"));
+    std::fs::remove_dir_all(&output_dir).ok();
+}
+
+// rq:["../../../reqlan rq/core_analysis/html_export.rq".html_export_include_folder_path_hierarchy]
+#[test]
 fn html_export_folder_pages_generated() {
     let mut store = IndexStore::open_in_memory().unwrap();
     let root_idea = idea("reqs/a.rq", "root_idea", "root", r#"{"status":"todo"}"#);
@@ -1012,6 +1054,53 @@ fn html_export_folder_pages_generated() {
     assert!(folders_html.contains("Folders index"), "folders index page rendered");
     assert!(folders_html.contains("reqs"), "reqs folder listed");
     assert!(folders_html.contains("reqs/sub"), "reqs/sub folder listed");
+    std::fs::remove_dir_all(&output_dir).ok();
+}
+
+// rq:["../../../reqlan rq/core_analysis/html_export.rq".html_export_responsive_topbar]
+#[test]
+fn html_export_responsive_topbar_with_hamburger_menu() {
+    let mut store = IndexStore::open_in_memory().unwrap();
+    let alpha = idea("reqs/a.rq", "alpha", "alpha summary", r#"{"status":"done"}"#);
+    store.upsert_document("reqs/a.rq", "hash-a", &[alpha], &[], None).unwrap();
+    let output_dir = temp_out("responsive-topbar");
+    let request = ExportRequest {
+        format: ExportFormat::Html,
+        output_dir: output_dir.clone(),
+        export_name: "responsive-topbar".into(),
+        workspace_root: std::path::PathBuf::from("/workspace/reqlan"),
+        header_link: Some(ExportHeaderLink { href: "/".into(), label: "Back to home".into() }),
+        ..ExportRequest::default()
+    };
+    let snapshot = build_export_snapshot(&store, &request).unwrap();
+    let result = write_html_export(&snapshot, &request).unwrap();
+    let index_html = read(&result.index_file_path);
+
+    // Hamburger button appears in markup with aria wiring.
+    assert!(index_html.contains(r#"class="nav-toggle""#));
+    assert!(index_html.contains(r#"aria-label="Toggle navigation""#));
+    assert!(index_html.contains(r#"aria-expanded="false""#));
+    // Header sits full-width above the padded <main class="layout">.
+    let header_at = index_html.find(r#"<header class="topbar">"#).expect("header renders");
+    let main_at = index_html.find(r#"<main class="layout">"#).expect("main renders");
+    assert!(header_at < main_at, "header renders before the padded layout");
+    // Search box lives inside the header, not in the body/content area.
+    let header_end = index_html.find("</header>").expect("header closes");
+    let search_at = index_html.find(r#"data-global-search"#).expect("search renders");
+    assert!(search_at < header_end, "search bar renders inside the header");
+    // Hidey bar: inline script wires scroll direction, CSS provides the hide transform.
+    assert!(index_html.contains("is-scroll-hidden"));
+    assert!(index_html.contains("window.addEventListener('scroll'"));
+    // Nav toggle icons are three bars.
+    assert_eq!(index_html.matches("nav-toggle-icon").count(), 3);
+    // Inline toggle script is present even in print mode.
+    assert!(index_html.contains(".nav-toggle"));
+    // Styles include the hamburger / media query rules.
+    let styles = read(&result.output_dir.join("assets/styles.css"));
+    assert!(styles.contains(".nav-toggle"));
+    assert!(styles.contains(".topbar.is-scroll-hidden"));
+    assert!(styles.contains("@media (max-width: 640px)"));
+    assert!(styles.contains(".topbar-left > .nav.nav-open"));
     std::fs::remove_dir_all(&output_dir).ok();
 }
 

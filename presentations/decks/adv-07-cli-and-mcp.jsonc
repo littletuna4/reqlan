@@ -1,5 +1,6 @@
 // Deck: adv-07-cli-and-mcp — authored JSONC; sync emits runtime decks/adv-07-cli-and-mcp.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "adv-07-cli-and-mcp",
   "title": "CLI and MCP",
   "series": "advanced",

@@ -1,5 +1,6 @@
 // Deck: adv-05-comment-references — authored JSONC; sync emits runtime decks/adv-05-comment-references.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "adv-05-comment-references",
   "title": "Comment references",
   "series": "advanced",

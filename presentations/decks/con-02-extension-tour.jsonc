@@ -1,5 +1,6 @@
 // Deck: con-02-extension-tour — authored JSONC; sync emits runtime decks/con-02-extension-tour.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "con-02-extension-tour",
   "title": "Extension tour",
   "series": "concepts",

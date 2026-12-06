@@ -2752,10 +2752,52 @@ function wireLayoutCards(root) {
     Array.from(root.querySelectorAll('[data-layout-group]')).forEach(restoreGroup);
 }
 
+// rq:["../../../reqlan rq/core_analysis/html_export.rq".html_export_include_folder_path_hierarchy]
+// The ideas index server-renders flat and tree cards as direct layout-group children
+// marked with data-view; this toggle swaps visibility and persists the choice per page path.
+function wireIdeasHierarchyToggle(root) {
+    if (root.getAttribute('data-runtime-mode') !== 'interactive') return;
+    const toggle = root.querySelector('[data-ideas-hierarchy-toggle]');
+    if (!toggle) return;
+    const cards = Array.from(root.querySelectorAll('[data-layout-group] > .layout-card[data-view]'));
+    if (cards.length < 2) return;
+    const storageKey = `reqlan-export:ideas-view:${window.location.pathname}`;
+
+    function readView() {
+        try {
+            const view = window.localStorage.getItem(storageKey);
+            if (view === 'tree' || view === 'flat') return view;
+        } catch (_error) {
+            // Fall through to the flat default.
+        }
+        return 'flat';
+    }
+
+    function applyView(view, { persist = true } = {}) {
+        cards.forEach((card) => {
+            card.hidden = card.getAttribute('data-view') !== view;
+        });
+        toggle.setAttribute('aria-pressed', view === 'tree' ? 'true' : 'false');
+        toggle.setAttribute('aria-expanded', view === 'tree' ? 'true' : 'false');
+        if (!persist) return;
+        try {
+            window.localStorage.setItem(storageKey, view);
+        } catch (_error) {
+            // Ignore quota / private-mode failures.
+        }
+    }
+
+    toggle.addEventListener('click', () => {
+        applyView(readView() === 'tree' ? 'flat' : 'tree');
+    });
+    applyView(readView(), { persist: false });
+}
+
 function boot() {
     const root = document.body;
     wireIdeaTooltips(root);
     wireLayoutCards(root);
+    wireIdeasHierarchyToggle(root);
     // Interactive Status/Tags triggers before heavy table/graph init.
     enhanceScdPlaceholders(root);
     wireTables(root);

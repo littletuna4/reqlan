@@ -1,8 +1,8 @@
 //! Detail page templates.
 
 use crate::html_template::common::{
-    enrich_graph_urls, format_katz, render_idea_anchor, render_idea_attributes, render_katz_cell,
-    render_maybe_linked_card, render_reference_section,
+    build_item_breadcrumbs, enrich_graph_urls, format_katz, idea_directory, render_idea_anchor,
+    render_idea_attributes, render_katz_cell, render_maybe_linked_card, render_reference_section,
 };
 use crate::html_template::layout::{
     heading_tip_attr, render_entity_layout_card, render_layout_card,
@@ -94,6 +94,7 @@ pub fn render_attribute_detail_page(
             ),
             (attribute.key.clone(), None),
         ],
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Attribute detail</p>
@@ -251,19 +252,22 @@ pub fn render_idea_detail_page(snapshot: &ExportSnapshot, idea: &ExportIdea) -> 
             .collect::<Vec<_>>()
             .join("")
     };
+    // rq:["../../../../reqlan rq/core_analysis/html_export.rq".html_export_page_breadcrumbs]
     render_shell(RenderOptions {
         current_path,
         active_nav: ActiveNav::Ideas,
         title: format!("{} - {}", snapshot.title, idea.name),
         snapshot,
         include_global_search: snapshot.runtime_mode == "interactive",
-        breadcrumbs: vec![
-            (
-                "Ideas".into(),
-                Some(export_page_href(snapshot, current_path, &snapshot.manifest.ideas_index)),
-            ),
-            (idea.name.clone(), None),
-        ],
+        breadcrumbs: build_item_breadcrumbs(
+            snapshot,
+            current_path,
+            "Ideas",
+            &snapshot.manifest.ideas_index,
+            &idea_directory(idea),
+            &idea.name,
+        ),
+        extra_scripts: Vec::new(),
         body: format!(
             r##"<header class="page-header">
                 <p class="eyebrow">Idea detail</p>
@@ -447,19 +451,22 @@ pub fn render_file_detail_page(snapshot: &ExportSnapshot, file: &ExportFile) -> 
         })
         .collect::<Vec<_>>()
         .join("");
+    // rq:["../../../../reqlan rq/core_analysis/html_export.rq".html_export_page_breadcrumbs]
     render_shell(RenderOptions {
         current_path,
         active_nav: ActiveNav::Files,
         title: format!("{} - {}", snapshot.title, file.name),
         snapshot,
         include_global_search: snapshot.runtime_mode == "interactive",
-        breadcrumbs: vec![
-            (
-                "Files".into(),
-                Some(export_page_href(snapshot, current_path, &snapshot.manifest.files_index)),
-            ),
-            (file.name.clone(), None),
-        ],
+        breadcrumbs: build_item_breadcrumbs(
+            snapshot,
+            current_path,
+            "Files",
+            &snapshot.manifest.files_index,
+            &file.directory,
+            &file.name,
+        ),
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">File detail</p>
@@ -580,19 +587,22 @@ pub fn render_code_file_detail_page(snapshot: &ExportSnapshot, file: &ExportCode
             "",
         )
     };
+    // rq:["../../../../reqlan rq/core_analysis/html_export.rq".html_export_page_breadcrumbs]
     render_shell(RenderOptions {
         current_path,
         active_nav: ActiveNav::CodeFiles,
         title: format!("{} - {}", snapshot.title, file.name),
         snapshot,
         include_global_search: snapshot.runtime_mode == "interactive",
-        breadcrumbs: vec![
-            (
-                "Code files".into(),
-                Some(export_page_href(snapshot, current_path, &snapshot.manifest.code_files_index)),
-            ),
-            (file.name.clone(), None),
-        ],
+        breadcrumbs: build_item_breadcrumbs(
+            snapshot,
+            current_path,
+            "Code files",
+            &snapshot.manifest.code_files_index,
+            &file.directory,
+            &file.name,
+        ),
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Code reference detail</p>
@@ -683,6 +693,7 @@ pub fn render_cluster_detail_page(snapshot: &ExportSnapshot, cluster: &ExportClu
             ),
             (cluster.label.clone(), None),
         ],
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Cluster detail</p>

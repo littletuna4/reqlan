@@ -81,6 +81,7 @@ components {
     - support per [support_page_reqs.support_page]
     - content per [copy]
         - elevator pitch per [elevator_pitch_section]
+        - fluid positioning Venn per [fluid_venn_section]
         - featured-in social proof per [featured_in_section]
         - motivation per [motivation_section]
         - syntax per [syntax_section]
@@ -148,7 +149,7 @@ hero_github_star {
 }
 
 elevator_pitch_section {
-    Landing `#elevator-pitch` after [hero_section] and before [featured_in_section].
+    Landing `#elevator-pitch` after [hero_section] and before [fluid_venn_section].
     This is the home "Why reqlan" destination: [sidebar_nav] child and [nav_graph] Why node use this id.
     One-line thesis plus rotating claims.
     Copy lives in ["../../site/src/content/meta.ts"] per [copy].
@@ -170,35 +171,33 @@ elevator_pitch_section {
     )
 }
 
-featured_in_section {
-    Landing `#featured-in` after [elevator_pitch_section] and before [motivation_section].
-    Rolling social-proof banner: label "As featured in:" plus catalogue cards that scroll slowly in a continuous loop.
-    Each card shows an icon and an outbound link label.
-    Required listings (labels match the catalogue names):
-    - agentlanguages.dev → https://agentlanguages.dev/languages/reqlan/
-    - awesome-spec-driven-development → https://github.com/Engineering4AI/awesome-spec-driven-development
-    - awesome-docs → https://github.com/testthedocs/awesome-docs
-    Copy and icons live in ["../../site/src/content/featured.ts"] per [copy].
-    Icons resolve through [phonebook_icon_component] / [icon_registry].
-    Links open in a new tab with `rel="noopener noreferrer"`.
-    Pause the scroll on hover or focus. When the visitor prefers reduced motion, show a static row of the same cards with no scroll.
-    Do not put these URLs in the phonebook footer/contact list.
+fluid_venn_section {
+    Landing `#positioning` after [elevator_pitch_section] and before [featured_in_section].
+    Fluid two-circle Venn diagram.
+    Left circle: artisanal, high-quality, well-understood, governed code.
+    Right circle: high-velocity, AI-enabled development.
+    Overlap centre: [brand] logo plus the reqlan wordmark.
+    Pole labels sit inside each circle with contrast so they stay readable over the blobs.
+    Labels float with the same soft blob motion as their circle.
+    Pointer lean and hover/focus selection provide light interactivity; reduced motion keeps shapes and labels static with no lean.
+    Copy lives in ["../../site/src/content/positioning.ts"] per [copy].
     Styling per [styling_architecture]. Must stay compatible with [simple_lightweight_and_static].
     @status done
     @implementation (
-        ["../../site/src/content/featured.ts"]
-        ["../../site/src/components/FeaturedIn.tsx"]
-        ["../../site/src/components/FeaturedIn.module.css"]
+        ["../../site/src/content/positioning.ts"]
+        ["../../site/src/components/FluidVenn.tsx"]
+        ["../../site/src/components/FluidVenn.module.css"]
         ["../../site/src/views/HomePage.tsx"]
         ["../../site/src/content/site.ts"]
     )
     @tests (
-        ["../../site/src/content/featured.test.ts"]
+        ["../../site/src/content/positioning.test.ts"]
+        ["../../site/src/components/FluidVenn.test.ts"]
     )
 }
 
 featured_in_section {
-    Landing `#featured-in` after [elevator_pitch_section] and before [motivation_section].
+    Landing `#featured-in` after [fluid_venn_section] and before [motivation_section].
     Rolling social-proof banner: label "As featured in:" plus catalogue cards that scroll slowly in a continuous loop.
     Each card shows an icon and an outbound link label.
     Required listings (labels match the catalogue names):
@@ -542,10 +541,28 @@ tutorial_player_transport {
 
 sync_presentations {
     `scripts/sync-presentations.mts` reads authored `*.jsonc` decks and `manifest.jsonc`, emits comment-free `*.json` for the static player, and syncs assets/vendor into `public/presentations/`.
+    The sync omits `$schema` from runtime deck JSON and does not copy `*.schema.json`.
+    Authored decks keep `$schema` per ["../marketing_and_media/tutorials.rq".slide_pack_format].
+    Site `dev` watches ["../../presentations/decks/"], ["../../presentations/assets/"], and ["../../presentations/manifest.jsonc"].
+    A change to a watched file refreshes runtime JSON and copied assets.
+    Dev keeps the vendored player in place until the next full sync.
+    The sync writes a presentation revision module.
+    Next then reloads the tutorial pages, the showcase presentations list, and the player.
     @status done
     @implementation (
         ["../../site/scripts/sync-presentations.mts"]
+        ["../../site/scripts/dev.mts"]
+        ["../../site/next.config.ts"]
+        ["../../site/src/lib/presentations-watch.ts"]
+        ["../../site/src/content/presentations-revision.ts"]
+        ["../../site/src/content/tutorials.ts"]
+        ["../../site/src/content/showcases/presentations/index.ts"]
+        ["../../site/src/components/PresentationPlayer.tsx"]
         ["../../site/src/lib/parse-jsonc.ts"]
+    )
+    @tests (
+        ["../../site/src/lib/presentations-watch.test.ts:watches deck, asset, and manifest paths"]
+        ["../../site/src/lib/presentations-watch.test.ts:changes the revision token when a watched file changes"]
     )
 }
 
@@ -641,7 +658,7 @@ copy {
     Copy stays decoupled from layout/styling.
     Copy should be really super minimal and concise if at all. (show don't tell)
     Copy should be user facing; not simply a description of the feature requirements. Production code doesn't have latent dev notes in visible components.
-    Landing modules: [hero_section], [elevator_pitch_section], [featured_in_section], [motivation_section], [syntax_section], [example_section], [roadmap_section], [founder_note_section], [nav_graph], [faq_page], [sidebar_nav], [links], [footer], [sticky_cta_node], [quiz_sticker_tab].
+    Landing modules: [hero_section], [elevator_pitch_section], [fluid_venn_section], [featured_in_section], [motivation_section], [syntax_section], [example_section], [roadmap_section], [founder_note_section], [nav_graph], [faq_page], [sidebar_nav], [links], [footer], [sticky_cta_node], [quiz_sticker_tab].
     @status done
     @implementation (
         ["../../site/src/content/types.ts"]
@@ -649,6 +666,7 @@ copy {
         ["../../site/src/content/meta.ts"]
         ["../../site/src/content/nav.ts"]
         ["../../site/src/content/hero.ts"]
+        ["../../site/src/content/positioning.ts"]
         ["../../site/src/content/featured.ts"]
         ["../../site/src/content/motivation.ts"]
         ["../../site/src/content/syntax.ts"]
@@ -855,6 +873,7 @@ showcase {
 
     Content is authored in TS objects per [showcase_module], not generated from this file at runtime.
     This file is the source of truth for intent, ordering, and editorial rules.
+    A Presentations folder on the list page follows [showcase_presentations].
 
     @implementation (
         ["@/site/src/content/showcases"]
@@ -1336,6 +1355,25 @@ showcase_set (
     attribute_dialect_showcase,
     antipatterns_showcase
 )
+
+showcase_presentations {
+    The showcase list shows a Presentations folder under the showcase cards.
+    The folder lists standalone decks. These decks are not tutorial lessons.
+    The intro deck is ["../../presentations/decks/intro-reqlan.jsonc"].
+    Each link opens the player at `/presentations/player/?deck=<id>`.
+    Do not add this deck to ["../../presentations/manifest.jsonc"].
+    aligns with [showcase]
+    aligns with [presentation_player_route]
+    @status done
+    @implementation (
+        ["../../site/src/content/showcases/presentations/index.ts"]
+        ["../../site/src/views/ShowcaseListPage.tsx"]
+        ["../../site/src/views/showcase.module.css"]
+    )
+    @tests (
+        ["../../site/src/content/showcases.test.ts:showcase presentations folder links the intro deck"]
+    )
+}
 
 absorbed_and_dropped {
     Absorbed into the eleven:

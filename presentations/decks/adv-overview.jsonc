@@ -1,5 +1,6 @@
 // Deck: adv-overview — authored JSONC; sync emits runtime decks/adv-overview.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "adv-overview",
   "title": "Beyond one file",
   "series": "advanced",

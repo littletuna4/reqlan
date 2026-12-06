@@ -36,6 +36,7 @@ pub fn render_print_home_page(snapshot: &ExportSnapshot) -> String {
         snapshot,
         include_global_search: false,
         breadcrumbs: Vec::new(),
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Printable report</p>
@@ -91,6 +92,7 @@ pub fn render_print_idea_page(snapshot: &ExportSnapshot, idea: &ExportIdea) -> S
         snapshot,
         include_global_search: false,
         breadcrumbs: Vec::new(),
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Printable idea sheet</p>
@@ -152,6 +154,7 @@ pub fn render_print_file_page(snapshot: &ExportSnapshot, file: &ExportFile) -> S
         snapshot,
         include_global_search: false,
         breadcrumbs: Vec::new(),
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Printable file sheet</p>
@@ -207,6 +210,7 @@ pub fn render_print_code_file_page(snapshot: &ExportSnapshot, file: &ExportCodeF
         snapshot,
         include_global_search: false,
         breadcrumbs: Vec::new(),
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Printable code reference sheet</p>
@@ -262,6 +266,7 @@ pub fn render_print_cluster_page(snapshot: &ExportSnapshot, cluster: &ExportClus
         snapshot,
         include_global_search: false,
         breadcrumbs: Vec::new(),
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Printable cluster sheet</p>

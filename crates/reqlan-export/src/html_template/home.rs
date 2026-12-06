@@ -176,5 +176,6 @@ pub fn render_home_page(snapshot: &ExportSnapshot) -> String {
         snapshot,
         breadcrumbs: Vec::new(),
         include_global_search: true,
+        extra_scripts: Vec::new(),
     })
 }

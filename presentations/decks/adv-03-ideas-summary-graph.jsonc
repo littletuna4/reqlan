@@ -1,5 +1,6 @@
 // Deck: adv-03-ideas-summary-graph — authored JSONC; sync emits runtime decks/adv-03-ideas-summary-graph.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "adv-03-ideas-summary-graph",
   "title": "Maps you choose",
   "series": "advanced",

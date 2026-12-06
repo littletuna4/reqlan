@@ -12,7 +12,13 @@ import { AnalyseCommand } from './commands/analyse.js';
 import { SearchCommand } from './commands/search.js';
 import { ClickCommand } from './commands/click.js';
 import { RopeCommand } from './commands/rope.js';
-import { ExportCommand } from './commands/export.js';
+import {
+    ExportHtmlCommand,
+    ExportMarkdownCommand,
+    ExportJsonCommand,
+    ExportCsvCommand,
+    ExportPdfCommand
+} from './commands/export.js';
 import { InitCommand } from './commands/init.js';
 import { BarrelCommand } from './commands/barrel.js';
 import { CheckCommand } from './commands/check.js';
@@ -37,7 +43,11 @@ cli.register(AnalyseCommand);
 cli.register(SearchCommand);
 cli.register(ClickCommand);
 cli.register(RopeCommand);
-cli.register(ExportCommand);
+cli.register(ExportHtmlCommand);
+cli.register(ExportMarkdownCommand);
+cli.register(ExportJsonCommand);
+cli.register(ExportCsvCommand);
+cli.register(ExportPdfCommand);
 cli.register(InitCommand);
 cli.register(BarrelCommand);
 cli.register(CheckCommand);

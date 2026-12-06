@@ -10,6 +10,7 @@ export_webview {
     The form is ["../../bases/base.rq".base]-aware: it lists discovered bases, defaults to the active base (["../../bases/base.rq".active_base_switch]), exports from the selected base’s index, and persists defaults to that base’s ["../index-host/index.rq".application_memory] as `export_settings.json` under `<base>/.reqlan/` (["../../bases/base.rq".multi_base_environment]).
     Changing the base in the form pins the active base (pointer swap + catch-up) so host surfaces stay aligned with the export target.
     While an export runs, the form should show a loading state with live progress (phase message and, when known, completed/total or percent) from [analysis_export.export_pipeline].
+    The form shows a live preview of the equivalent `reqlan export <format> …` command for the current settings; see [cli_command_preview].
     Execution is delegated to analytical writers: [html_export.html_export], [analysis_export.markdown_export], [analysis_export.json_export], [analysis_export.csv_export], [analysis_export.pdf_export].
     The user should be able to open it from:
       - a link/control in the main ["../workspace-summary/ideas_summary/webview.rq".ideas_summary] chrome (status bar or header)
@@ -20,12 +21,33 @@ export_webview {
         ["../../../packages/extension/src/export_module/export-form-messages.ts"]
         ["../../../packages/extension/src/export_module/export-form-settings-types.ts"]
         ["../../../packages/extension/src/export_module/export-settings.ts"]
+        ["../../../packages/extension/src/export_module/export-cli-command.ts"]
         ["../../../packages/extension/src/export_module/register-export-commands.ts"]
         ["../../../packages/extension/webviews/export-form/"]
     )
     @tests (
         ["../../../packages/extension/test/export-settings.test.ts"]
+        ["../../../packages/extension/test/export-cli-command.test.ts"]
         ["../../../packages/extension/test/extension-package.test.ts"]
+    )
+}
+
+cli_command_preview {
+    The export form shows a read-only preview of the `reqlan export <format>` invocation for the current settings, with a copy button (`navigator.clipboard`) so the user can reproduce the export headlessly.
+    The preview emits `--cwd <base root>` so the copied command targets the selected base, `-f <base-relative path>` for current-file scope, and only flags that differ from the CLI defaults (page families off become `--no-include-*-page`).
+    `--output` uses the resolved absolute output folder.
+    Format: `reqlan export <html|markdown|json|csv|pdf>`; the CLI implements all five subcommands (["../cli/cli_package.rq".commands]).
+    The preview string is built by `buildExportCliCommand`, a pure function shared with tests.
+    @status done
+    @implementation (
+        ["../../../packages/extension/src/export_module/export-cli-command.ts"]
+        ["../../../packages/extension/webviews/export-form/App.svelte"]
+        ["../../../packages/extension/src/export_module/export-form-panel.ts"]
+        ["../../../packages/extension/src/export_module/export-form-messages.ts"]
+        ["../../../packages/cli/src/commands/export.ts"]
+    )
+    @tests (
+        ["../../../packages/extension/test/export-cli-command.test.ts"]
     )
 }
 

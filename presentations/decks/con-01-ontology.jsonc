@@ -1,5 +1,6 @@
 // Deck: con-01-ontology — authored JSONC; sync emits runtime decks/con-01-ontology.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "con-01-ontology",
   "title": "The ontology",
   "series": "concepts",

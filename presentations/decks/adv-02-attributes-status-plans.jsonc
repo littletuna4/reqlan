@@ -1,5 +1,6 @@
 // Deck: adv-02-attributes-status-plans — authored JSONC; sync emits runtime decks/adv-02-attributes-status-plans.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "adv-02-attributes-status-plans",
   "title": "Attributes without bloat",
   "series": "advanced",

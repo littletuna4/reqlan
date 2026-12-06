@@ -1,5 +1,6 @@
 // Deck: gs-06-chat-search — authored JSONC; sync emits runtime decks/gs-06-chat-search.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "gs-06-chat-search",
   "title": "Ask @reqlan",
   "series": "get-started",

@@ -1,5 +1,6 @@
 // Deck: adv-09-wildcard-references — authored JSONC; sync emits runtime decks/adv-09-wildcard-references.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "adv-09-wildcard-references",
   "title": "Wildcard references",
   "series": "advanced",

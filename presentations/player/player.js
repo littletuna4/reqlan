@@ -1,3 +1,4 @@
+// rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system]
 import Reveal from "../vendor/reveal.js/reveal.esm.js";
 import RevealHighlight from "../vendor/reveal.js/plugin/highlight/highlight.esm.js";
 
@@ -118,23 +119,16 @@ function languageClass(lang) {
 }
 
 function renderCodeBlock(code, lang, label) {
-  const parts = [];
-  if (label) {
-    parts.push(`<span class="code-label">${escapeHtml(label)}</span>`);
-  }
+  const labelHtml = label
+    ? `<span class="code-label">${escapeHtml(label)}</span>`
+    : "";
   const langAttr = lang ? ` data-lang="${escapeHtml(lang)}"` : "";
   // Site embed uses site/src/lib/rq-highlight.ts; local shell keeps .rq unstyled.
   if (isReqlanLang(lang)) {
-    parts.push(
-      `<pre class="code"${langAttr}><code class="language-rq nohighlight" data-noescape>${escapeHtml(code)}</code></pre>`,
-    );
-    return parts.join("\n");
+    return `<pre class="code"${langAttr}>${labelHtml}<code class="language-rq nohighlight" data-noescape>${escapeHtml(code)}</code></pre>`;
   }
   const hljsLang = languageClass(lang);
-  parts.push(
-    `<pre class="code"${langAttr}><code class="language-${escapeHtml(hljsLang)}" data-trim>${escapeHtml(code)}</code></pre>`,
-  );
-  return parts.join("\n");
+  return `<pre class="code"${langAttr}>${labelHtml}<code class="language-${escapeHtml(hljsLang)}" data-trim>${escapeHtml(code)}</code></pre>`;
 }
 
 function renderSlide(slide) {

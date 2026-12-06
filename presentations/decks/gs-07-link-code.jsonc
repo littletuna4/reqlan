@@ -1,5 +1,6 @@
 // Deck: gs-07-link-code — authored JSONC; sync emits runtime decks/gs-07-link-code.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "gs-07-link-code",
   "title": "Point ideas at code",
   "series": "get-started",

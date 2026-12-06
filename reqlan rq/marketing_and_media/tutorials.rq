@@ -41,18 +41,6 @@ tutorials {
     )
 }
 
-talk_decks {
-    A talk deck is a presentation, not a [tutorials] episode: a standalone deck under presentations/decks/, played by [site_reqs.presentation_player_route] by deck id. It must NOT be catalogued in the tutorials manifest or given a tutorial series.
-    A talk deck is reusable: its id, title, and on-screen copy carry no event, date, venue, or organiser. Event specifics live outside the deck.
-    The first such deck is the intro talk, presentations/decks/intro-reqlan.jsonc.
-    @status draft
-    @tags (
-        marketing
-        media
-        talks
-    )
-}
-
 tutorial_philosophy {
     Producers may cite [mission_statement], [llm_first], [vsc_first], [general_purpose], [simplicity], and [inspiration] as constraints on what an episode must prove. These shape production choices — they are never spoken to, or shown to, the learner.
     Production guidance per constraint:
@@ -138,10 +126,14 @@ slide_pack_format {
     - fragments — optional comma-separated fragment labels (fade-in)
     - notes — speaker notes, usually the VO lines from `@script`
     Authored deck JSONC under ["../../presentations/decks/"] is the editable source of truth derived from `@slides`.
+    Each deck sets `$schema` to ["../../presentations/deck.schema.json"].
     Authored catalog JSONC: ["../../presentations/manifest.jsonc"].
     Runtime deck JSON consumed by [site_reqs.presentation_player_route] is generated from those JSONC sources.
     Standalone Reveal shell (optional local serve): ["../../presentations/player/"]
     Site embed and lesson routing follow [site_reqs.tutorials_section] and [site_reqs.presentation_player_route].
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:points every authored deck at deck.schema.json"]
+    )
 }
 
 slide_visual_system {
@@ -149,7 +141,13 @@ slide_visual_system {
     Quiet chrome per [show_dont_tell] — no dense labels on slides; narration carries detail.
     Background keys: brand-dark, brand-panel, brand-contrast.
     Typography: one heading, one short body, optional code block; logo on title and end cards.
+    A code block on a copy slide fills the area under the heading.
+    The block uses the full slide width and the remaining height.
+    The label sits inside the block and keeps the authored case.
     Media captures follow [slide_media_fit] / [presentation_assets].
+    Implemented in ["../../site/src/components/PresentationPlayer.tsx"],
+    ["../../site/src/styles/reveal-player.css"], ["../../presentations/player/player.js"],
+    and ["../../presentations/player/theme.css"].
 }
 
 slide_transitions {
@@ -2979,8 +2977,9 @@ tutorial_production {
     Recording order: get-started 01→07, concepts 01→03, then advanced overview → 01→09; pickups allowed out of order.
     Before each take: reset `reqlan-tutorials-demo` to the Demo pre-state listed on the episode; confirm hop depth / filters are at defaults.
     Slide decks for [slide_decks] live under ["../../presentations/"] as authored JSONC plus generated runtime JSON and a shared player shell.
-    After editing `@slides`, rewrite the matching `presentations/decks/<id>.jsonc`, update catalog blurbs in ["../../presentations/manifest.jsonc"],
-    then run site `sync:presentations` so [site_reqs.sync_presentations] refreshes runtime JSON under `public/presentations/`.
+    After editing `@slides`, rewrite the matching `presentations/decks/<id>.jsonc` and update catalog blurbs in ["../../presentations/manifest.jsonc"].
+    Site `dev` watches those paths and runs [site_reqs.sync_presentations] again.
+    The static build still runs `sync:presentations`.
     Site embeds those decks under `/tutorials` per [site_reqs.tutorials_section].
     Each episode may also ship: master video, short vertical teaser (optional), example files under a public examples/tutorials/ tree (path TBD with docs), and a transcript derived from `@script`.
     Thumbnails: dark rust / aqua; episode index; avoid clutter per [show_dont_tell].

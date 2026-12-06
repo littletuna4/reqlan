@@ -2,6 +2,7 @@ import { Contact } from "@/components/Contact";
 import { ElevatorPitch } from "@/components/ElevatorPitch";
 import { Example } from "@/components/Example";
 import { FeaturedIn } from "@/components/FeaturedIn";
+import { FluidVenn } from "@/components/FluidVenn";
 import { FounderNote } from "@/components/FounderNote";
 import { Hero } from "@/components/Hero";
 import { Motivation } from "@/components/Motivation";
@@ -17,6 +18,7 @@ export function HomePage() {
   // rq:["../../../reqlan rq/site/site.rq".copy]
   // rq:["../../../reqlan rq/site/site.rq".hero_section]
   // rq:["../../../reqlan rq/site/site.rq".elevator_pitch_section]
+  // rq:["../../../reqlan rq/site/site.rq".fluid_venn_section]
   // rq:["../../../reqlan rq/site/site.rq".featured_in_section]
   // rq:["../../../reqlan rq/site/site.rq".motivation_section]
   // rq:["../../../reqlan rq/site/site.rq".syntax_section]
@@ -32,6 +34,7 @@ export function HomePage() {
         <div className={styles.column}>
           <Hero />
           <ElevatorPitch />
+          <FluidVenn />
           <FeaturedIn />
           <Motivation />
           <Syntax />

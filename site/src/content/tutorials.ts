@@ -1,3 +1,4 @@
+// rq:["../../../reqlan rq/site/site.rq".sync_presentations]
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -7,6 +8,7 @@ import {
   type TutorialNeighbors,
   type TutorialSeries,
 } from "@/content/tutorial-model";
+import { presentationsRevision } from "@/content/presentations-revision";
 import { parseJsonc } from "@/lib/parse-jsonc";
 
 export type {
@@ -46,25 +48,31 @@ function loadManifest(): Manifest {
   return parseJsonc(readFileSync(path, "utf8")) as Manifest;
 }
 
-const manifest = loadManifest();
-
 const seriesRank: Record<TutorialSeries, number> = {
   "get-started": 0,
   concepts: 1,
   advanced: 2,
 };
 
-export const tutorialDecks: TutorialDeck[] = manifest.decks
-  .map((deck) => ({
-    ...deck,
-    slideCount: loadSlideCount(deck.deck),
-  }))
-  .sort((a, b) => {
-    if (a.series !== b.series) {
-      return seriesRank[a.series] - seriesRank[b.series];
-    }
-    return a.order - b.order;
-  });
+function readTutorialDecks(revision: string): TutorialDeck[] {
+  if (revision.length < 1) {
+    throw new Error("Presentations revision is empty");
+  }
+  const manifest = loadManifest();
+  return manifest.decks
+    .map((deck) => ({
+      ...deck,
+      slideCount: loadSlideCount(deck.deck),
+    }))
+    .sort((a, b) => {
+      if (a.series !== b.series) {
+        return seriesRank[a.series] - seriesRank[b.series];
+      }
+      return a.order - b.order;
+    });
+}
+
+export const tutorialDecks: TutorialDeck[] = readTutorialDecks(presentationsRevision);
 
 export function getTutorial(slug: string): TutorialDeck | undefined {
   return tutorialDecks.find((deck) => deck.slug === slug || deck.id === slug);

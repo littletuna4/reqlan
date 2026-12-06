@@ -1,4 +1,5 @@
 //! Shared HTML template fragment helpers.
+//! rq:["../../../../reqlan rq/core_analysis/html_export.rq".html_export_page_breadcrumbs]
 
 use crate::html_template::layout::{render_entity_layout_card, render_layout_card};
 use crate::html_template::shell::export_page_href;
@@ -7,7 +8,7 @@ use crate::html_utils::{
     is_filter_empty, is_filter_not_present, is_filter_unspecified, render_attribute_value_html,
     render_text_with_refs_html, resolve_export_file_page, slug_attribute_key,
 };
-use crate::types::{ExportIdea, ExportSnapshot, GraphViewSlice};
+use crate::types::{ExportIdea, ExportPageInfo, ExportSnapshot, GraphViewSlice};
 use reqlan_index::{FILTER_EMPTY, FILTER_NOT_PRESENT};
 use std::collections::BTreeSet;
 
@@ -296,4 +297,51 @@ pub(crate) fn render_idea_anchor(
     } else {
         escape_html(label)
     }
+}
+
+pub(crate) fn idea_directory(idea: &ExportIdea) -> String {
+    if idea.file_segments.len() > 1 {
+        idea.file_segments[..idea.file_segments.len() - 1].join("/")
+    } else {
+        ".".to_string()
+    }
+}
+
+pub(crate) fn build_item_breadcrumbs(
+    snapshot: &ExportSnapshot,
+    current_path: &str,
+    index_label: &str,
+    index_page: &ExportPageInfo,
+    item_directory: &str,
+    item_name: &str,
+) -> Vec<(String, Option<String>)> {
+    let mut crumbs =
+        vec![(index_label.to_string(), Some(export_page_href(snapshot, current_path, index_page)))];
+
+    // Normalize directory path: "" for root becomes "." for folders_by_path lookup
+    let dir_for_lookup =
+        if item_directory.is_empty() { ".".to_string() } else { item_directory.to_string() };
+
+    // Build folder crumbs from the workspace root down to the item's directory.
+    // The workspace root (".") is skipped since it is represented by the index crumb.
+    let mut built = String::new();
+    for segment in dir_for_lookup.split('/').filter(|part| !part.is_empty()) {
+        if !built.is_empty() {
+            built.push('/');
+        }
+        built.push_str(segment);
+        if let Some(folder) = snapshot.folders_by_path.get(&built) {
+            if snapshot.page_options.include_folder_pages {
+                crumbs.push((
+                    folder.name.clone(),
+                    Some(export_page_href(snapshot, current_path, &folder.page)),
+                ));
+            }
+        }
+    }
+
+    // Add the item itself as current (no link)
+    crumbs.push((item_name.to_string(), None));
+
+    crumbs
 }

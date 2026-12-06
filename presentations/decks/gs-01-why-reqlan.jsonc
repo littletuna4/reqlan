@@ -1,5 +1,6 @@
 // Deck: gs-01-why-reqlan — authored JSONC; sync emits runtime decks/gs-01-why-reqlan.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "gs-01-why-reqlan",
   "title": "Why requirements as code",
   "series": "get-started",

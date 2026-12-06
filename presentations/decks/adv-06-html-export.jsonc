@@ -1,5 +1,6 @@
 // Deck: adv-06-html-export — authored JSONC; sync emits runtime decks/adv-06-html-export.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "adv-06-html-export",
   "title": "Export the graph as HTML",
   "series": "advanced",

@@ -27,6 +27,7 @@ import { cta, hero } from "@/content/hero";
 import { brand, footer, meta, pages } from "@/content/meta";
 import { motivation } from "@/content/motivation";
 import { nav, navGraph } from "@/content/nav";
+import { positioning } from "@/content/positioning";
 import { quizStickerTab } from "@/content/quiz-sticker";
 import { roadmap } from "@/content/roadmap";
 import { stickyCta } from "@/content/sticky-cta";
@@ -41,6 +42,7 @@ export const siteContent = {
   navGraph,
   hero,
   cta,
+  positioning,
   featured,
   motivation,
   syntax,

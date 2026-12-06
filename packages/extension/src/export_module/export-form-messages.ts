@@ -17,6 +17,8 @@ export type ExportFormInitPayload = {
     bases: ExportFormBaseOption[];
     canExportCurrentFile: boolean;
     activeRqFileName?: string;
+    /** Base-relative posix path of the active .rq file (for the CLI preview `-f` flag). */
+    activeRqFilePath?: string;
     settingsPath: string;
 };
 

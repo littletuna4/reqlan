@@ -2,7 +2,7 @@
  * Webview panel for multi-format export options (HTML, PDF, …).
  */
 import * as vscode from 'vscode';
-import { basename } from 'node:path';
+import { basename, relative, sep } from 'node:path';
 import {
     openAnalysisApi,
     resolveApplicationMemoryPath,
@@ -147,6 +147,9 @@ export class ExportFormPanel {
             this.pendingFormat = undefined;
         }
         const sourceDocument = this.activeRqDocument();
+        const sourceRelativePath = sourceDocument
+            ? relative(baseRoot, sourceDocument.uri.fsPath).split(sep).join('/')
+            : undefined;
         const message: ExtensionToExportFormMessage = {
             type: 'init',
             payload: {
@@ -157,6 +160,7 @@ export class ExportFormPanel {
                 bases: this.listBaseOptions(),
                 canExportCurrentFile: Boolean(sourceDocument),
                 activeRqFileName: sourceDocument ? basename(sourceDocument.uri.fsPath) : undefined,
+                activeRqFilePath: sourceRelativePath,
                 settingsPath: exportSettingsPath(baseRoot),
             },
         };

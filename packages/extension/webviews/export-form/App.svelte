@@ -8,6 +8,7 @@
         defaultExportFormSettings,
         type ExportFormSettings,
     } from '../../src/export_module/export-form-settings-types.js';
+    import { buildExportCliCommand } from '../../src/export_module/export-cli-command.js';
     import { postToExtension } from './lib/vscode.js';
 
     let settings = $state<ExportFormSettings | undefined>(undefined);
@@ -17,6 +18,8 @@
     let bases = $state<ExportFormBaseOption[]>([]);
     let canExportCurrentFile = $state(false);
     let activeRqFileName = $state<string | undefined>(undefined);
+    let activeRqFilePath = $state<string | undefined>(undefined);
+    let copied = $state(false);
     let settingsPath = $state('');
     let statusMessage = $state<string | undefined>(undefined);
     let statusOk = $state(true);
@@ -32,6 +35,17 @@
     let isJson = $derived(settings?.format === 'json');
     let isCsv = $derived(settings?.format === 'csv');
     let showBasePicker = $derived(bases.length > 1);
+
+    let cliCommand = $derived.by(() => {
+        if (!settings) {
+            return '';
+        }
+        return buildExportCliCommand(settings, {
+            baseRoot,
+            resolvedOutputDir,
+            sourceFilePath: activeRqFilePath,
+        });
+    });
 
     let progressPercent = $derived.by(() => {
         if (
@@ -74,8 +88,10 @@
                 bases = message.payload.bases;
                 canExportCurrentFile = message.payload.canExportCurrentFile;
                 activeRqFileName = message.payload.activeRqFileName;
+                activeRqFilePath = message.payload.activeRqFilePath;
                 settingsPath = message.payload.settingsPath;
                 loaded = true;
+                copied = false;
                 statusMessage = undefined;
                 return;
             case 'outputDirPicked':
@@ -134,6 +150,22 @@
             return;
         }
         postToExtension({ type: 'saveSettings', settings: { ...settings } });
+    }
+
+    async function copyCliCommand(): Promise<void> {
+        if (!cliCommand) {
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(cliCommand);
+            copied = true;
+            setTimeout(() => {
+                copied = false;
+            }, 1600);
+        } catch {
+            statusOk = false;
+            statusMessage = 'Copy failed — select the command text and copy it manually.';
+        }
     }
 
     function runExport(): void {
@@ -483,6 +515,22 @@
                 </section>
             {/if}
 
+            <section class="cli-preview" aria-labelledby="cli-preview-heading">
+                <div class="cli-preview-head">
+                    <h2 id="cli-preview-heading">CLI command</h2>
+                    <button
+                        type="button"
+                        class="secondary"
+                        onclick={copyCliCommand}
+                        aria-live="polite"
+                    >
+                        {copied ? 'Copied' : 'Copy'}
+                    </button>
+                </div>
+                <pre class="cli-command mono">{cliCommand}</pre>
+                <span class="hint">Equivalent <code>reqlan</code> CLI invocation for these settings.</span>
+            </section>
+
             <div class="actions">
                 <button type="submit" class="primary" disabled={busy}>
                     {busy ? 'Exporting…' : isPdf ? 'Prepare PDF…' : 'Export'}
@@ -705,6 +753,35 @@
         flex-direction: column;
         gap: 0.85rem;
         padding: 0.75rem 0 0.15rem;
+    }
+
+    .cli-preview {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .cli-preview-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .cli-preview-head h2 {
+        margin: 0;
+    }
+
+    .cli-command {
+        margin: 0;
+        padding: 0.65rem 0.75rem;
+        border: 1px solid var(--vscode-panel-border, transparent);
+        border-radius: 2px;
+        background: var(--vscode-input-background, transparent);
+        white-space: pre-wrap;
+        word-break: break-all;
+        user-select: all;
+        font-size: 0.85em;
     }
 
     .actions {

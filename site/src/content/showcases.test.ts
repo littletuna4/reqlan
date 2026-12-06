@@ -10,6 +10,10 @@ import {
   showcaseFeatureMailto,
   showcases,
 } from "./showcases/index.js";
+import {
+  presentationPlayerPath,
+  showcasePresentations,
+} from "./showcases/presentations/index.js";
 
 const showcasesDir = dirname(fileURLToPath(import.meta.url)) + "/showcases";
 
@@ -116,6 +120,35 @@ describe("story-codebase showcase", () => {
     assert.match(click.response, /sessionKey/);
     assert.match(click.response, /seat_hold/);
     assert.match(click.response, /hold\.ts/);
+  });
+});
+
+describe("showcase presentations", () => {
+  // rq:["../../../reqlan rq/site/site.rq".showcase_presentations]
+  // rq:["../../../reqlan rq/site/site.rq".presentation_player_route]
+
+  it("showcase presentations folder links the intro deck", () => {
+    const intro = showcasePresentations.find((item) => item.id === "intro-reqlan");
+    assert.ok(intro);
+    assert.equal(intro.title, "reqlan: quality code at agentic velocity");
+    assert.equal(
+      presentationPlayerPath(intro.id),
+      "/presentations/player/?deck=intro-reqlan",
+    );
+
+    const source = readFileSync(
+      join(showcasesDir, "presentations", "index.ts"),
+      "utf8",
+    );
+    assert.match(source, /showcase_presentations/);
+    assert.match(source, /intro-reqlan\.jsonc/);
+
+    const page = readFileSync(
+      join(showcasesDir, "../../views/ShowcaseListPage.tsx"),
+      "utf8",
+    );
+    assert.match(page, /Presentations/);
+    assert.match(page, /presentationPlayerPath/);
   });
 });
 

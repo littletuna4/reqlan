@@ -1,5 +1,6 @@
 // Deck: con-03-cli — authored JSONC; sync emits runtime decks/con-03-cli.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "con-03-cli",
   "title": "CLI",
   "series": "concepts",

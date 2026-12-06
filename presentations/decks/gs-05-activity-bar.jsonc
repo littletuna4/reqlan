@@ -1,5 +1,6 @@
 // Deck: gs-05-activity-bar — authored JSONC; sync emits runtime decks/gs-05-activity-bar.json for the player.
 {
+  "$schema": "../deck.schema.json",
   "id": "gs-05-activity-bar",
   "title": "Neighbourhood in the activity bar",
   "series": "get-started",

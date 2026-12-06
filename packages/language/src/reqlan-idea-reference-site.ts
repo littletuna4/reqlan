@@ -54,9 +54,18 @@ function siteFromReferenceContainer(node: BracketReference | WikiLink): IdeaRefe
         const idea = referenceIdea(target);
         const ideaNode = idea?.$refNode;
         if (ideaNode) {
+            // `$cstNode` is not guaranteed on cross-references; fall through to the target node range when absent.
+            const cst = node.$cstNode;
+            if (!cst) {
+                return undefined;
+            }
             return {
                 refText: idea.$refText,
-                range: ideaNode.range,
+                // Use the BracketReference's CST node range (full [ ... ] span)
+                // instead of ideaNode.range (only the first token like 'my').
+                // This ensures multi-word references like [my unlinked reference with spaces]
+                // are replaced entirely, not just the first token.
+                range: cst.range,
                 kind
             };
         }

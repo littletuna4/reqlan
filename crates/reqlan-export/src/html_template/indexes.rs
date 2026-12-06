@@ -48,6 +48,10 @@ pub fn render_ideas_index_page(snapshot: &ExportSnapshot) -> String {
     } else {
         r#"<input class="searchbar" type="search" placeholder="Filter ideas by name, path, status, tags, or summary" data-filter-input="ideas" />"#.to_string()
     };
+    // rq:["../../../../reqlan rq/core_analysis/html_export.rq".html_export_include_folder_path_hierarchy]
+    // Both view cards stay direct children of the layout group (the layout grid and the
+    // card resize/drag wiring in app.js only handle direct-child cards); data-view marks
+    // which card the client hierarchy toggle shows.
     let flat_card = render_layout_card_with_actions(
         "ideas-table",
         "section",
@@ -72,7 +76,7 @@ pub fn render_ideas_index_page(snapshot: &ExportSnapshot) -> String {
             <tbody>{rows}</tbody>
         </table>"#
         ),
-        "",
+        if hierarchy_enabled { r#"data-view="flat""# } else { "" },
     );
 
     let tree_card = if hierarchy_enabled {
@@ -99,54 +103,43 @@ pub fn render_ideas_index_page(snapshot: &ExportSnapshot) -> String {
             })
             .collect::<Vec<_>>()
             .join("");
-        format!(
-            r#"<div class="ideas-tree" data-view="tree" hidden>
-                <section class="layout-card table-shell" data-layout-id="ideas-tree" data-layout-span="12" style="--layout-span: 12">
-                    <div class="layout-card-head toolbar" draggable="true" data-layout-drag>
-                        <h2 data-heading-tip="Folder hierarchy with direct and subtree idea counts." tabindex="0">Ideas in folders</h2>
-                        <div class="actions"><input class="searchbar" type="search" placeholder="Filter folders by path" data-filter-input="folders" /></div>
-                    </div>
-                    <div class="layout-card-body" id="layout-body-ideas-tree">
-                        <table>
-                        <thead>
-                            <tr>
-                                <th data-filter-key="folder">Folder</th>
-                                <th data-filter-key="path">Path</th>
-                                <th data-filter-key="directIdeas">Direct ideas</th>
-                                <th data-filter-key="subtreeIdeas">Subtree ideas</th>
-                                <th data-filter-key="files">Files</th>
-                            </tr>
-                        </thead>
-                        <tbody>{tree_rows}</tbody>
-                        </table>
-                    </div>
-                </section>
-            </div>"#,
-            tree_rows = tree_rows,
+        render_layout_card_with_actions(
+            "ideas-tree",
+            "section",
+            "table-shell",
+            "Ideas in folders",
+            "Folder hierarchy with direct and subtree idea counts.",
+            r#"<input class="searchbar" type="search" placeholder="Filter folders by path" data-filter-input="folders" />"#,
+            &format!(
+                r#"<table>
+                <thead>
+                    <tr>
+                        <th data-filter-key="folder">Folder</th>
+                        <th data-filter-key="path">Path</th>
+                        <th data-filter-key="directIdeas">Direct ideas</th>
+                        <th data-filter-key="subtreeIdeas">Subtree ideas</th>
+                        <th data-filter-key="files">Files</th>
+                    </tr>
+                </thead>
+                <tbody>{tree_rows}</tbody>
+                </table>"#
+            ),
+            r#"data-view="tree" hidden"#,
         )
     } else {
         String::new()
     };
-    let cards = if hierarchy_enabled {
-        format!(
-            r#"<div class="ideas-hierarchy" data-view="flat">
-                {flat_card}
-                {tree_card}
-            </div>"#,
-            flat_card = flat_card,
-            tree_card = tree_card,
-        )
-    } else {
-        flat_card.clone()
-    };
+    let cards = format!("{flat_card}{tree_card}");
 
+    // rq:["../../../../reqlan rq/core_analysis/html_export.rq".html_export_page_breadcrumbs]
     render_shell(RenderOptions {
         current_path,
         active_nav: ActiveNav::Ideas,
         title: format!("{} - Ideas", snapshot.title),
         snapshot,
         include_global_search: true,
-        breadcrumbs: Vec::new(),
+        breadcrumbs: vec![("Ideas".to_string(), None)],
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Ideas index</p>
@@ -197,13 +190,15 @@ pub fn render_files_index_page(snapshot: &ExportSnapshot) -> String {
         })
         .collect::<Vec<_>>()
         .join("");
+    // rq:["../../../../reqlan rq/core_analysis/html_export.rq".html_export_page_breadcrumbs]
     render_shell(RenderOptions {
         current_path,
         active_nav: ActiveNav::Files,
         title: format!("{} - Files", snapshot.title),
         snapshot,
         include_global_search: true,
-        breadcrumbs: Vec::new(),
+        breadcrumbs: vec![("Files".to_string(), None)],
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Files index</p>
@@ -268,13 +263,15 @@ pub fn render_code_files_index_page(snapshot: &ExportSnapshot) -> String {
             .collect::<Vec<_>>()
             .join("")
     };
+    // rq:["../../../../reqlan rq/core_analysis/html_export.rq".html_export_page_breadcrumbs]
     render_shell(RenderOptions {
         current_path,
         active_nav: ActiveNav::CodeFiles,
         title: format!("{} - Code files", snapshot.title),
         snapshot,
         include_global_search: true,
-        breadcrumbs: Vec::new(),
+        breadcrumbs: vec![("Code files".to_string(), None)],
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Code reference index</p>
@@ -350,6 +347,7 @@ pub fn render_clusters_index_page(snapshot: &ExportSnapshot) -> String {
         snapshot,
         include_global_search: true,
         breadcrumbs: Vec::new(),
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Clusters</p>
@@ -430,6 +428,7 @@ pub fn render_attributes_index_page(snapshot: &ExportSnapshot) -> String {
         snapshot,
         include_global_search: true,
         breadcrumbs: Vec::new(),
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Attributes</p>
@@ -486,13 +485,15 @@ pub fn render_folders_index_page(snapshot: &ExportSnapshot) -> String {
         })
         .collect::<Vec<_>>()
         .join("");
+    // rq:["../../../../reqlan rq/core_analysis/html_export.rq".html_export_page_breadcrumbs]
     render_shell(RenderOptions {
         current_path,
         active_nav: ActiveNav::Folders,
         title: format!("{} - Folders", snapshot.title),
         snapshot,
         include_global_search: true,
-        breadcrumbs: Vec::new(),
+        breadcrumbs: vec![("Folders".to_string(), None)],
+        extra_scripts: Vec::new(),
         body: format!(
             r#"<header class="page-header">
                 <p class="eyebrow">Folders index</p>

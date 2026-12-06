@@ -178,6 +178,11 @@ const steps = [
         "export",
         "export-form-settings-types.ts",
       ),
+      fromExtension(
+        "src",
+        "export_module",
+        "export-cli-command.ts",
+      ),
     ],
     outputs: [fromExtension("media", "webviews", "export-form")],
   },

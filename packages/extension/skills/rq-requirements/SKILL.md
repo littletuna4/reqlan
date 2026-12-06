@@ -32,7 +32,7 @@ Do not bury these in body prose.
 
 Same analytical index as extension/MCP (`<base>/.reqlan`).
 
-`init` · `parse <file>` · `analyse`/`analyze` · `search <query>` · `click <target>` · `check` · `export`/`export html`
+`init` · `parse <file>` · `analyse`/`analyze` · `search <query>` · `click <target>` · `check` · `export`/`export html|markdown|json|csv|pdf`
 
 `--json` · `--cwd` / `REQLAN_WORKSPACE` · `REQLAN_INDEX_PATH`
 

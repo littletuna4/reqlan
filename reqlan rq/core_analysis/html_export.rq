@@ -40,6 +40,7 @@ html_export {
     [html_export_runtime_modes]
     [html_export_scrollable_lists]
     [html_export_header_link]
+    [html_export_responsive_topbar]
     [html_export_url_base]
     [html_export_include_folder_path_hierarchy]
     [html_export_folder_page]
@@ -230,9 +231,11 @@ html_export_include_folder_path_hierarchy {
         ["../../crates/reqlan-export/src/snapshot/folders.rs"]
         ["../../crates/reqlan-export/src/html_template/indexes.rs"]
         ["../../crates/reqlan-export/src/types.rs"]
+        ["../../crates/reqlan-export/assets/app.js"]
     )
     @tests (
         ["../../crates/reqlan-export/tests/html_export.rs:html_export_folder_pages_generated"]
+        ["../../crates/reqlan-export/tests/html_export.rs:ideas_index_hierarchy_cards_are_direct_layout_children"]
     )
 }
 
@@ -700,6 +703,26 @@ html_export_header_link {
     )
 }
 
+html_export_responsive_topbar {
+    The html export topbar should be responsive and collapse into a hamburger menu on small displays.
+    The header spans the full viewport width above the padded page container; the inner row stays aligned to the same max-width as the page content.
+    The search bar and section navigation live inside the header.
+    The header is a hidey bar: it hides on scroll down past a small threshold and returns on scroll up.
+    The header never hides while the hamburger nav is open; opening the nav reveals the header.
+    Below 640px the section nav hides behind a hamburger toggle; the brand link stays visible.
+    Clicking the toggle expands a vertical nav panel with full-width links; Escape or selecting a link closes it.
+    The toggle uses aria-expanded and three bars that morph into a close icon when open.
+    Works without the interactive JS bundle; print runtime mode still renders the full nav list.
+    @status done
+    @implementation (
+        ["../../crates/reqlan-export/src/html_template/shell.rs"]
+        ["../../crates/reqlan-export/assets/styles.css"]
+    )
+    @tests (
+        ["../../crates/reqlan-export/tests/html_export.rs:html_export_responsive_topbar_with_hamburger_menu"]
+    )
+}
+
 html_export_url_base {
     Html export should accept an optional urlBase mount prefix (for example `/spec` or `/reqlan/spec`).
     When set, page and asset hrefs must be root-relative under that prefix so static hosts resolve correctly whether the directory URL includes a trailing slash.
@@ -754,3 +777,51 @@ html_export_file_explorer {
     )
 }
 
+
+html_export_page_breadcrumbs {
+    The page shell renders a breadcrumb chain in the header for ideas, files, code files, and folders.
+    Index pages show a single current crumb (e.g., "Ideas", "Files", "Code files", "Folders").
+    Detail pages show a chain: index label → folder segments → item name, with folder links enabled when folder pages are enabled.
+    The shared breadcrumb rendering in the page shell is the component; the chain is built from the item's directory path using snapshot.folders_by_path.
+    @implementation (
+        ["../../crates/reqlan-export/src/html_template/common.rs"]
+        ["../../crates/reqlan-export/src/html_template/shell.rs"]
+        ["../../crates/reqlan-export/src/html_template/indexes.rs"]
+        ["../../crates/reqlan-export/src/html_template/detail.rs"]
+    )
+    @tests (
+        ["../../crates/reqlan-export/tests/html_export.rs:html_export_page_breadcrumbs"]
+    )
+}
+
+html_export_render_write_split {
+    The render functions in `html_template/` modules return HTML strings (`String`); `write_html_export` in `html.rs` handles directory creation and file writing, including creating all required subdirectories (`ideas/`, `files/`, `clusters/`, etc.) and writing `manifest.json`, `data/export.json`, and asset files.
+    The split allows the server to plan and render single pages through `plan_pages`/`render_planned_page` into an on-disk page cache and serve the same output as `reqlan export` (parity with ["../cli/serve.rq".serve_render_parity], on-demand staging per ["../cli/serve.rq".serve_on_demand]).
+    Each render function takes a `RenderOptions` and a snapshot, returning only the `<body>` content for its page type.
+    Cross-refs [html_export_extra_scripts].
+    @status done
+    @implementation (
+        ["../../crates/reqlan-export/src/html.rs"]
+        ["../../crates/reqlan-export/src/html_template/mod.rs"]
+        ["../../crates/reqlan-export/src/html_template/shell.rs"]
+    )
+    @tests (
+        ["../../crates/reqlan-export/tests/html_export.rs:html_export_writes_ts_page_template_set_and_embeds_assets"]
+    )
+}
+
+html_export_extra_scripts {
+    The `RenderOptions.extra_scripts` field in `shell.rs` accepts a `Vec<String>` of extra script `src` URLs that are appended after the interactive JS bundle (`<script src="app.js"></script>`).
+    In interactive mode, the shell renders `{interactive_scripts}{extra_scripts}` after the app bundle, so consumers can add custom scripts (analytics, telemetry, feature toggles) without modifying the shared bundle.
+    In print mode, `extra_scripts` is not rendered (empty string) since print mode disables interactive scripts entirely.
+    The server must inject the same `extra_scripts` list when serving live pages, enabling feature flags and analytics in the live-reloading server (["../cli/serve.rq".serve_live_reload]).
+    Cross-refs [html_export_render_write_split].
+    @status done
+    @implementation (
+        ["../../crates/reqlan-export/src/html_template/shell.rs"]
+        ["../../crates/reqlan-export/src/html.rs"]
+    )
+    @tests (
+        ["../../crates/reqlan-export/tests/html_export.rs:html_export_writes_ts_page_template_set_and_embeds_assets"]
+    )
+}
