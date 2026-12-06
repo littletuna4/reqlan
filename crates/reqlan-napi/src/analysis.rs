@@ -3,17 +3,60 @@
 
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
+use reqlan_analytical::proto::{RenderHtmlRequest, ServeApiRequest};
 use reqlan_analytical::{
     AnalysisRuntime, CheckReport, ExportRequestDto, SearchRequirementsOptions,
 };
 use reqlan_index::{SparseWildcardHandling, SyncFileAction, SyncFileEvent, SyncProgress};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use crate::util::map_err;
 
 #[napi]
 pub struct NativeAnalysisRuntime {
-    inner: Mutex<Option<AnalysisRuntime>>,
+    inner: Arc<Mutex<Option<AnalysisRuntime>>>,
+}
+
+/// Map a serve render DTO onto the `RenderHtmlRequest` proto.
+fn render_html_request(request: serde_json::Value) -> Result<RenderHtmlRequest> {
+    let dto: ExportRequestDto =
+        serde_json::from_value(request).map_err(|error| Error::from_reason(error.to_string()))?;
+    Ok(RenderHtmlRequest {
+        format: dto.format,
+        output_dir: dto.output_dir,
+        export_name: dto.export_name,
+        workspace_root: dto.workspace_root.map(|value| value).unwrap_or_default(),
+        template_id: dto.template_id,
+        scope: dto.scope,
+        source_file_uri: dto.source_file_uri,
+        include_requirements_page: dto.include_requirements_page,
+        include_graph_page: dto.include_graph_page,
+        print_entry_file_name: dto.print_entry_file_name,
+        exclude_secret_files: dto.exclude_secret_files,
+        exclude_ignored_files: dto.exclude_ignored_files,
+        runtime_mode: dto.runtime_mode,
+        cluster_strategy: dto.cluster_strategy,
+        include_idea_pages: dto.include_idea_pages,
+        include_file_pages: dto.include_file_pages,
+        include_code_file_pages: dto.include_code_file_pages,
+        include_cluster_pages: dto.include_cluster_pages,
+        include_folder_pages: dto.include_folder_pages,
+        include_attribute_pages: dto.include_attribute_pages,
+        include_print_pages: dto.include_print_pages,
+        attribute_filters: dto
+            .attribute_filters
+            .into_iter()
+            .map(|f| reqlan_analytical::proto::AttributeFilter {
+                key: f.key,
+                value: f.value,
+                not_present: f.not_present,
+            })
+            .collect(),
+        max_graph_nodes: dto.max_graph_nodes.map(|value| value as i64),
+        url_base: dto.url_base,
+        header_link_href: dto.header_link.as_ref().map(|l| l.href.clone()),
+        header_link_label: dto.header_link.as_ref().map(|l| l.label.clone()),
+    })
 }
 
 #[napi]
@@ -34,7 +77,7 @@ impl NativeAnalysisRuntime {
             AnalysisRuntime::open(workspace_root, storage)
         }
         .map_err(|error| Error::from_reason(error.to_string()))?;
-        Ok(Self { inner: Mutex::new(Some(runtime)) })
+        Ok(Self { inner: Arc::new(Mutex::new(Some(runtime))) })
     }
 
     /// Drop the runtime and release SQLite file locks (ideas index + click sessions).
@@ -284,6 +327,75 @@ impl NativeAnalysisRuntime {
         serde_json::to_value(result).map_err(|error| Error::from_reason(error.to_string()))
     }
 
+    /// Re-sync the workspace index so subsequent reads see on-disk changes.
+    /// Incremental (mtime-based) unless `hard` is set.
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_watch]
+    #[napi]
+    pub fn sync(&self, hard: Option<bool>) -> Result<()> {
+        self.with_mut(|runtime| runtime.sync(hard.unwrap_or(false)).map_err(map_err))
+    }
+
+    /// Stage the export snapshot for on-demand serve rendering; rebuilds from
+    /// the current index state. Heavy: runs on the napi threadpool, off the event loop.
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+    #[napi]
+    pub fn serve_stage_snapshot(
+        &self,
+        request: serde_json::Value,
+    ) -> Result<napi::bindgen_prelude::AsyncTask<ServeStageSnapshotTask>> {
+        Ok(napi::bindgen_prelude::AsyncTask::new(ServeStageSnapshotTask {
+            inner: Arc::clone(&self.inner),
+            request,
+        }))
+    }
+
+    /// Drop the staged serve snapshot so the next stage rebuilds from fresh index state.
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+    #[napi]
+    pub fn serve_drop_snapshot(&self) -> Result<()> {
+        self.with_mut(|runtime| {
+            runtime.serve_drop_snapshot();
+            Ok(())
+        })
+    }
+
+    /// Render one route (e.g. `ideas/foo.html`) into `cache_dir`.
+    /// Returns false when the route is not part of the export.
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+    #[napi]
+    pub fn serve_render_page(
+        &self,
+        cache_dir: String,
+        route: String,
+    ) -> Result<napi::bindgen_prelude::AsyncTask<ServeRenderPageTask>> {
+        Ok(napi::bindgen_prelude::AsyncTask::new(ServeRenderPageTask {
+            inner: Arc::clone(&self.inner),
+            cache_dir,
+            route,
+        }))
+    }
+
+    /// Render every planned page into `cache_dir` (used by the export mirror).
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_export_mirror]
+    #[napi]
+    pub fn serve_render_all(
+        &self,
+        cache_dir: String,
+    ) -> Result<napi::bindgen_prelude::AsyncTask<ServeRenderAllTask>> {
+        Ok(napi::bindgen_prelude::AsyncTask::new(ServeRenderAllTask {
+            inner: Arc::clone(&self.inner),
+            cache_dir,
+        }))
+    }
+
+    #[napi]
+    pub fn serve_api(&self, request: serde_json::Value) -> Result<serde_json::Value> {
+        let req: ServeApiRequest = serde_json::from_value(request)
+            .map_err(|error| Error::from_reason(error.to_string()))?;
+        let result = self.with_mut(|runtime| runtime.serve_api(req).map_err(map_err))?;
+        serde_json::to_value(result).map_err(|error| Error::from_reason(error.to_string()))
+    }
+
     #[napi]
     pub fn resolve_requirement_reference(&self, name: Option<String>) -> Result<serde_json::Value> {
         let ideas = self.with_mut(|runtime| {
@@ -353,4 +465,87 @@ fn sync_file_event_json(event: &SyncFileEvent) -> serde_json::Value {
         "action": action,
         "detail": event.detail,
     })
+}
+
+/// Background task: stage (or restage) the serve snapshot off the event loop.
+/// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+pub struct ServeStageSnapshotTask {
+    inner: Arc<Mutex<Option<AnalysisRuntime>>>,
+    request: serde_json::Value,
+}
+
+impl napi::Task for ServeStageSnapshotTask {
+    type Output = ();
+    type JsValue = bool;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        let request = std::mem::replace(&mut self.request, serde_json::Value::Null);
+        let req = render_html_request(request)?;
+        let mut guard =
+            self.inner.lock().map_err(|_| Error::from_reason("native runtime lock poisoned"))?;
+        let runtime = guard
+            .as_mut()
+            .ok_or_else(|| Error::from_reason("native analysis runtime is closed"))?;
+        runtime.serve_stage_snapshot(req).map_err(map_err)
+    }
+
+    fn resolve(&mut self, _env: napi::Env, _output: Self::Output) -> Result<Self::JsValue> {
+        Ok(true)
+    }
+}
+
+/// Background task: render one route into the serve cache.
+/// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+pub struct ServeRenderPageTask {
+    inner: Arc<Mutex<Option<AnalysisRuntime>>>,
+    cache_dir: String,
+    route: String,
+}
+
+impl napi::Task for ServeRenderPageTask {
+    type Output = bool;
+    type JsValue = bool;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        let guard =
+            self.inner.lock().map_err(|_| Error::from_reason("native runtime lock poisoned"))?;
+        let runtime = guard
+            .as_ref()
+            .ok_or_else(|| Error::from_reason("native analysis runtime is closed"))?;
+        runtime
+            .serve_render_page(std::path::Path::new(&self.cache_dir), &self.route)
+            .map_err(map_err)
+    }
+
+    fn resolve(&mut self, _env: napi::Env, output: Self::Output) -> Result<Self::JsValue> {
+        Ok(output)
+    }
+}
+
+/// Background task: render every planned page into the serve cache.
+/// rq:["../../../reqlan rq/cli/serve.rq".serve_export_mirror]
+pub struct ServeRenderAllTask {
+    inner: Arc<Mutex<Option<AnalysisRuntime>>>,
+    cache_dir: String,
+}
+
+impl napi::Task for ServeRenderAllTask {
+    type Output = u32;
+    type JsValue = u32;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        let guard =
+            self.inner.lock().map_err(|_| Error::from_reason("native runtime lock poisoned"))?;
+        let runtime = guard
+            .as_ref()
+            .ok_or_else(|| Error::from_reason("native analysis runtime is closed"))?;
+        runtime
+            .serve_render_all(std::path::Path::new(&self.cache_dir))
+            .map(|count| count.min(u32::MAX as u64) as u32)
+            .map_err(map_err)
+    }
+
+    fn resolve(&mut self, _env: napi::Env, output: Self::Output) -> Result<Self::JsValue> {
+        Ok(output)
+    }
 }

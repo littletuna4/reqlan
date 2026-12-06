@@ -78,6 +78,8 @@ let loadFailures: string[] = [];
 
 export interface NativeAnalysisRuntimeHandle {
     ensureReady(recordFileEvents?: boolean): void;
+    /** Soft (mtime) or hard rebuild of the ideas index. */
+    sync(hardRebuild?: boolean): void;
     /** Release SQLite locks held by this runtime. */
     close?: () => void;
     searchRequirements(query: string, limit: number, context?: string[], katz?: boolean): unknown;
@@ -117,6 +119,18 @@ export interface NativeAnalysisRuntimeHandle {
     ): unknown;
     diffIdeas(from?: string, to?: string, verbosity?: string): unknown;
     exportGraph(request: unknown): unknown;
+    /**
+     * Stage (or restage) the serve snapshot; heavy, runs as a background task.
+     * rq:["../../../../reqlan rq/cli/serve.rq".serve_on_demand]
+     */
+    serveStageSnapshot(request: unknown): Promise<boolean>;
+    /** Drop the staged serve snapshot so the next stage rebuilds from fresh index state. */
+    serveDropSnapshot(): void;
+    /** Render one route into `cacheDir`; false when the route is not part of the export. */
+    serveRenderPage(cacheDir: string, route: string): Promise<boolean>;
+    /** Render every planned page into `cacheDir` (export mirror); resolves to the page count. */
+    serveRenderAll(cacheDir: string): Promise<number>;
+    serveApi(request: { name: string; payload: number[] | Buffer }): unknown;
     resolveRequirementReference(name?: string): unknown;
     resolveFileReference(pathPrefix?: string): unknown;
 }

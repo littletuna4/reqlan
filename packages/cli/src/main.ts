@@ -20,6 +20,7 @@ import {
     ExportPdfCommand
 } from './commands/export.js';
 import { InitCommand } from './commands/init.js';
+import { ServeCommand } from './commands/serve.js';
 import { BarrelCommand } from './commands/barrel.js';
 import { CheckCommand } from './commands/check.js';
 import { DiffCommand } from './commands/diff.js';
@@ -49,6 +50,7 @@ cli.register(ExportJsonCommand);
 cli.register(ExportCsvCommand);
 cli.register(ExportPdfCommand);
 cli.register(InitCommand);
+cli.register(ServeCommand);
 cli.register(BarrelCommand);
 cli.register(CheckCommand);
 cli.register(DiffCommand);

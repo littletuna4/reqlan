@@ -8,9 +8,9 @@ use crate::types::{
     SearchRequirementsOptions,
 };
 use reqlan_export::{
-    build_export_snapshot, write_csv_export, write_html_export, write_json_export,
-    write_markdown_export, AttributeFilter as ExportAttributeFilter, ExportFormat,
-    ExportHeaderLink, ExportRequest,
+    build_export_snapshot, plan_pages, render_planned_page, write_csv_export, write_html_export,
+    write_json_export, write_markdown_export, AttributeFilter as ExportAttributeFilter,
+    ExportFormat, ExportHeaderLink, ExportRequest, ExportSnapshot,
 };
 use reqlan_index::ignore::{application_memory_path, ideas_index_path};
 use reqlan_index::sync::{
@@ -28,7 +28,7 @@ use reqlan_search::{
 };
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -56,6 +56,18 @@ pub struct AnalysisRuntime {
     /// Last sync totals / file events for verbose check after `ensure_ready`.
     /// rq:["../../../reqlan rq/core_analysis/check.rq".check_verbose]
     last_sync: Option<SyncResult>,
+    /// Staged export snapshot for on-demand serve rendering; at most one session.
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+    serve: Option<ServeSession>,
+}
+
+/// Staged export state for the serve cache: the request that produced the
+/// snapshot plus the snapshot itself. Page bytes are rendered per route on
+/// demand from here, never held in memory by the JS side.
+/// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+struct ServeSession {
+    request: ExportRequest,
+    snapshot: ExportSnapshot,
 }
 
 /// Index open mode for verbose check output.
@@ -123,6 +135,7 @@ impl AnalysisRuntime {
             ready: false,
             uncached: no_cache,
             last_sync: None,
+            serve: None,
         })
     }
 
@@ -678,6 +691,85 @@ impl AnalysisRuntime {
         })
     }
 
+    /// Stage (or restage) the export snapshot for on-demand serve rendering.
+    /// Drops any previous session first, so watch-mode edits re-render from fresh index state.
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+    pub fn serve_stage_snapshot(
+        &mut self,
+        request: crate::proto::RenderHtmlRequest,
+    ) -> Result<(), AnalysisError> {
+        self.ensure_ready()?;
+        let native = crate::render_request::to_export_request(&self.workspace_root, request);
+        let snapshot = build_export_snapshot(&self.store, &native)?;
+        self.serve = Some(ServeSession { request: native, snapshot });
+        Ok(())
+    }
+
+    /// Drop the staged snapshot; the next `serve_stage_snapshot` rebuilds it from the index.
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+    pub fn serve_drop_snapshot(&mut self) {
+        self.serve = None;
+    }
+
+    /// Render every planned page into `cache_dir`; returns the number of pages written.
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_export_mirror]
+    pub fn serve_render_all(&self, cache_dir: &Path) -> Result<u64, AnalysisError> {
+        let (request, snapshot) = self.serve_session()?;
+        let plans = plan_pages(snapshot, request)
+            .map_err(|error| AnalysisError::Export(error.to_string()))?;
+        let mut written = 0u64;
+        for plan in &plans {
+            let content = render_planned_page(snapshot, plan);
+            write_cache_page(cache_dir, &plan.path, content.as_bytes())?;
+            written += 1;
+        }
+        Ok(written)
+    }
+
+    /// Render one route (e.g. `ideas/foo.html`) into `cache_dir`; `false` when the route is unknown.
+    /// The route never reaches the filesystem for reads: it is matched against trusted planned paths.
+    /// Duplicate paths in the plan must resolve to the LAST plan, matching the
+    /// export's sequential writes where the last write wins.
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+    pub fn serve_render_page(&self, cache_dir: &Path, route: &str) -> Result<bool, AnalysisError> {
+        self.serve_render_page_inner(cache_dir, route)
+    }
+
+    fn serve_render_page_inner(
+        &self,
+        cache_dir: &Path,
+        route: &str,
+    ) -> Result<bool, AnalysisError> {
+        let (request, snapshot) = self.serve_session()?;
+        let rel = PathBuf::from(route);
+        let plans = plan_pages(snapshot, request)
+            .map_err(|error| AnalysisError::Export(error.to_string()))?;
+        let Some(plan) = plans.into_iter().rev().find(|plan| plan.path == rel) else {
+            return Ok(false);
+        };
+        let content = render_planned_page(snapshot, &plan);
+        write_cache_page(cache_dir, &plan.path, content.as_bytes())?;
+        Ok(true)
+    }
+
+    fn serve_session(&self) -> Result<(&ExportRequest, &ExportSnapshot), AnalysisError> {
+        let session = self.serve.as_ref().ok_or_else(|| {
+            AnalysisError::Message(
+                "serve snapshot is not staged; call serve_stage_snapshot first".to_string(),
+            )
+        })?;
+        Ok((&session.request, &session.snapshot))
+    }
+
+    /// Handle a named serve API call; payloads are JSON bytes in, JSON bytes out.
+    /// rq:["../../../reqlan rq/cli/serve.rq".serve_proto_api]
+    pub fn serve_api(
+        &mut self,
+        request: crate::proto::ServeApiRequest,
+    ) -> Result<crate::proto::ServeApiResponse, AnalysisError> {
+        crate::serve_api::dispatch(self, request)
+    }
+
     pub fn resolve_requirement_reference(
         &mut self,
         name: Option<&str>,
@@ -983,4 +1075,32 @@ fn apply_katz_to_unified(
     });
 
     Ok(ranked)
+}
+
+/// Atomically write a rendered page into the serve cache: temp sibling in the
+/// same directory, then rename into place.
+/// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+fn write_cache_page(
+    cache_dir: &Path,
+    rel_path: &Path,
+    content: &[u8],
+) -> Result<(), AnalysisError> {
+    let target = cache_dir.join(rel_path);
+    let parent = target.parent().ok_or_else(|| {
+        AnalysisError::Message(format!("invalid serve cache path {}", rel_path.display()))
+    })?;
+    std::fs::create_dir_all(parent).map_err(|error| {
+        AnalysisError::Message(format!("serve cache mkdir {} failed: {error}", parent.display()))
+    })?;
+    static TMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+    let seq = TMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let file_name = target.file_name().and_then(|name| name.to_str()).unwrap_or("page");
+    let tmp = parent.join(format!(".{file_name}.tmp-{}-{seq}", std::process::id()));
+    std::fs::write(&tmp, content).map_err(|error| {
+        AnalysisError::Message(format!("serve cache write {} failed: {error}", tmp.display()))
+    })?;
+    std::fs::rename(&tmp, &target).map_err(|error| {
+        let _ = std::fs::remove_file(&tmp);
+        AnalysisError::Message(format!("serve cache rename {} failed: {error}", target.display()))
+    })
 }

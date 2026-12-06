@@ -88,6 +88,7 @@ commands {
     - `diff [<from>] [<to>]` — compare ideas between two git revisions (["./diff.rq".diff]).
       No arguments compare pending `.rq` edits with `HEAD`, or `HEAD~1` with `HEAD` when those edits are absent.
       `--verbosity` is `summary` (default), `references`, or `text`. `--json` prints the same rows as MCP.
+    - `serve` — start a live-reloading server for the requirement graph.
     Extra args from `pnpm run`: [pnpm_extra_args].
 }
 

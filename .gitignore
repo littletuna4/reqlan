@@ -55,6 +55,8 @@ packages/extension/vsix-out/
 
 # Workspace-local reqlan application memory (ideas index, etc.)
 **/.reqlan/*.sqlite
+# Serve page cache (rendered on demand by `reqlan serve`)
+**/.reqlan/serve-cache/
 *.sqlite-journal
 *.sqlite-shm
 *.sqlite-wal

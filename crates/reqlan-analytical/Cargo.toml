@@ -12,6 +12,7 @@ name = "export-ts"
 path = "src/bin/export_ts.rs"
 
 [dependencies]
+prost = "0.14"
 reqlan-export = { path = "../reqlan-export" }
 reqlan-index = { path = "../reqlan-index" }
 reqlan-parse = { path = "../reqlan-parse" }
@@ -22,3 +23,7 @@ serde_json.workspace = true
 specta.workspace = true
 specta-typescript = "0.0.9"
 thiserror.workspace = true
+
+[build-dependencies]
+prost-build = "0.14"
+

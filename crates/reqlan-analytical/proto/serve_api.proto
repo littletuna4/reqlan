@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package serve;
+
+// Mirror of ExportRequest (packages/analytical/src/export/types.ts) for the
+// native render path. Flattened so the wire form has no nested chrome types.
+message RenderHtmlRequest {
+  string format = 1;
+  string output_dir = 2;
+  string export_name = 3;
+  string template_id = 4;
+  string scope = 5;
+  optional string source_file_uri = 6;
+  bool include_requirements_page = 7;
+  bool include_graph_page = 8;
+  string runtime_mode = 9;
+  string cluster_strategy = 10;
+  bool exclude_secret_files = 11;
+  bool exclude_ignored_files = 12;
+  optional string url_base = 13;
+  optional string header_link_href = 14;
+  optional string header_link_label = 15;
+  repeated AttributeFilter attribute_filters = 16;
+  optional int64 max_graph_nodes = 17;
+  // Remaining ExportRequest fields.
+  string workspace_root = 18;
+  string print_entry_file_name = 19;
+  bool include_idea_pages = 20;
+  bool include_file_pages = 21;
+  bool include_code_file_pages = 22;
+  bool include_cluster_pages = 23;
+  bool include_folder_pages = 24;
+  bool include_attribute_pages = 25;
+  bool include_print_pages = 26;
+}
+
+message AttributeFilter {
+  string key = 1;
+  optional string value = 2;
+  bool not_present = 3;
+}
+
+message RenderedPage {
+  string path = 1;
+  string content = 2;
+  optional string content_type = 3;
+}
+
+message RenderHtmlResponse {
+  repeated RenderedPage pages = 1;
+}
+
+message ServeApiRequest {
+  string name = 1;
+  bytes payload = 2; // JSON-encoded arguments
+}
+
+message InteractionResult {
+  string name = 1;
+  bytes payload = 2; // JSON-encoded result
+}
+
+message ServeApiResponse {
+  bytes payload = 1; // JSON-encoded primary result
+  repeated InteractionResult interactions = 2;
+}

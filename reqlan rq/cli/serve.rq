@@ -1,0 +1,213 @@
+from "../ontology.rq" import base
+from "../indexer/sequencing.rq" import watcher_incremental, soft_sync, headless_sync_on_ready
+from "../core_analysis/html_export.rq" import html_export, html_export_runtime_modes, html_export_extra_scripts, html_export_url_base, html_export_header_link
+from "../core_analysis/export.rq" import export_pipeline
+from "./cli_package.rq" import commands, architecture, function_parity
+from "../extension/index-host/index.rq" import application_memory
+import "../../packages/analytical/src/native/native-analysis-api.ts" as native_analysis_api
+import "../../packages/cli/src/commands/serve.ts" as serve_cli
+import "../../packages/cli/src/serve-server.ts" as serve_server
+import "../../crates/reqlan-export/src/html.rs" as export_html
+
+serve {
+    Start a live-reloading server for the requirement graph.
+    The server watches the base, maintains an incremental index, and serves the export site from an on-disk page cache rendered by the native engine on demand ([serve_on_demand]).
+    Engine: [native_analysis_api] on ["./cli_package.rq".architecture] / ["../core_analysis/rust_port.rq".analytical_rust_port].
+    Surfaces: CLI `reqlan serve` ([serve_cli]) and [commands].
+    Related: [architecture] [function_parity] [serve_on_demand] [serve_render_parity].
+    @status incomplete
+    @implementation (
+        [serve_cli]
+        [serve_server]
+        ["../../packages/analytical/src/native/native-analysis-api.ts"]
+        ["../../crates/reqlan-analytical/src/api.rs"]
+    )
+    @tests (
+        ["../../packages/cli/test/serve.test.ts:serve command starts server and watches base"]
+    )
+}
+
+serve_command {
+    CLI command: `reqlan serve [options]`
+    Flags:
+    - `--port <number>` — HTTP port (default 4444).
+    - `--host <address>` — bind address (default 127.0.0.1).
+    - `--base <path>` — base directory (default cwd, must contain `.reqlan`).
+    - `--export-dir <path>` — optional mirror directory for static export ([serve_export_mirror]).
+    - `--no-watch` — disable file watch and live reload ([serve_watch]).
+    - `--no-live-reload` — disable SSE and client injection ([serve_live_reload]).
+    - `--proto` — enable protobuf API endpoints ([serve_proto_api]).
+    - `--open` — open browser on start.
+    - `--url-base <path>` — mount prefix for asset/page links (same as [html_export_url_base]).
+    - `--header-href <url>` / `--header-label <text>` — topbar home link (same as [html_export_header_link]).
+    - `--exclude-secret` — omit `*.secret.rq` files (same as export).
+    - `--exclude-ignored` — omit paths matched by `.reqlan/.rqignore` (same as export).
+    - `--include-print-pages` / `--no-print-pages` — control print page family.
+    - `--include-graph-page` / `--no-graph-page` — control graph page family.
+    - `--include-file-pages` / `--no-file-pages` — control file page family.
+    - `--include-code-file-pages` / `--no-code-file-pages` — control code file page family.
+    - `--include-cluster-pages` / `--no-cluster-pages` — control cluster page family.
+    - `--include-attribute-pages` / `--no-attribute-pages` — control attribute page family.
+    - `--include-folder-pages` / `--no-folder-pages` — control folder page family.
+    - `--runtime-mode <interactive|document|print>` — select render mode (default interactive).
+    - `--cors` — enable CORS for cross-origin protobuf/API access.
+    Behaviour:
+    - On start, run a soft [soft_sync] via [headless_sync_on_ready] to prime the index.
+    - If `--no-watch` is not set, install [watcher_incremental] for `.rq` and allowlisted code files.
+    - Bind the HTTP listener immediately; stage the export snapshot in the background ([serve_on_demand]).
+    - Serve pages from the on-disk page cache under `<base>/.reqlan/serve-cache/<exportName>-<port>`, rendering on demand per route; the cache is keyed by the actual bound port so concurrent serve sessions on the same workspace never share (and wipe) each other's rendered pages ([serve_on_demand]).
+    - Serve the same static assets and data as [html_export] from the cache for parity ([serve_render_parity]).
+    - When files change, re-run incremental sync, restage the snapshot, invalidate the cache, re-render pages with open connections, and push reload via SSE ([serve_watch]).
+    - Optional `--export-dir` writes a byte-for-byte static mirror on every rebuild ([serve_export_mirror]).
+    - Protobuf API on `/__reqlan__/proto` when `--proto` is set ([serve_proto_api]).
+    - SSE endpoint at `/__reqlan__/events` for live reload ([serve_live_reload]).
+    - Exit status 0 on graceful shutdown, non-zero on bind or base errors.
+    @status incomplete
+    @implementation (
+        [serve_cli]
+        [serve_server]
+        ["../../packages/cli/src/runtime.ts"]
+        ["../../crates/reqlan-analytical/src/api.rs"]
+    )
+    @tests (
+        ["../../packages/cli/test/serve.test.ts:serve command accepts all flags"]
+        ["../../packages/cli/test/serve.test.ts:serve starts and serves index.html at root"]
+        ["../../packages/cli/test/serve.test.ts:serve respects url-base and header-link"]
+        ["../../packages/cli/test/serve.test.ts:serve export-dir mirrors every rebuild"]
+    )
+}
+
+serve_watch {
+    Recursive file watch and incremental sync for the active base.
+    Uses the same [watcher_incremental] machinery as the editor.
+    Watches `.rq` files and allowlisted code file globs from the base config; ignores the serve page cache and index artifacts so rebuilds do not loop.
+    On file create/change/delete: re-parse and re-persist only that path via the native single-file index.
+    On `.reqlan` marker create/delete: re-run base discovery and re-scan.
+    Rebuild is non-blocking: the server keeps serving the last-good staged snapshot while the incremental pass and restage run.
+    A rebuild restages the export snapshot, then invalidates the whole page cache: a global-snapshot rebuild can change any page, so a precise per-page closure is not computable ([serve_on_demand]).
+    After invalidation, pages with open SSE connections are re-rendered eagerly so their reload lands on fresh bytes; every other page renders on demand when next requested.
+    Must not walk nested child bases — they are separate bases per [base].
+    @status incomplete
+    @implementation (
+        [serve_server]
+        ["../../packages/analytical/src/index-store/workspace-index-sync.ts"]
+        ["../../crates/reqlan-index/src/sync.rs"]
+        ["../../crates/reqlan-napi/src/analysis.rs"]
+        [serve_cli]
+    )
+    @tests (
+        ["../../packages/cli/test/serve.test.ts:serve command starts server and watches base"]
+        ["../../packages/cli/test/serve.test.ts:sse endpoint streams reload events"]
+    )
+}
+
+serve_render_parity {
+    Byte-for-byte parity between the live server and `reqlan export`.
+    The server reuses the exact same render pipeline: [export_pipeline] → [html_export] → `plan_pages`/`render_planned_page`.
+    Every served page is rendered by the same `render_planned_page` call that `write_html_export` uses, so the cache page set and bytes are identical to what `reqlan export` would write.
+    Duplicate page paths resolve to the last planned page, matching the export's sequential last-write-wins order.
+    Served responses for `/`, `/ideas.html`, `/ideas/...`, `/assets/...`, `/data/...` must be identical to the static files `reqlan export` would write.
+    The only difference is the injection of the live-reload client script ([serve_live_reload]) and the optional extra scripts hook ([html_export_extra_scripts]), applied at read time in interactive mode.
+    The `generatedAt` field reflects the snapshot build time, so separately staged snapshots differ in that field only; content bytes are identical.
+    The server must not have a separate render path; it stages the export snapshot and renders cache pages through the export planner.
+    Cache the last-good rendered snapshot so the server never serves partial state during a rebuild.
+    @status incomplete
+    @implementation (
+        [export_html]
+        ["../../packages/analytical/src/native/native-analysis-api.ts"]
+        [serve_cli]
+        [serve_server]
+    )
+    @tests (
+        ["../../packages/cli/test/serve.test.ts:live server matches export output byte for byte"]
+    )
+}
+
+serve_on_demand {
+    On-demand, file-backed serving for large bases ([serve_render_parity]).
+    The server binds its HTTP listener immediately; the export snapshot is staged in the background and requests before it is ready fail with 503 (Retry-After).
+    Startup wipes the page cache under `<base>/.reqlan/serve-cache/<exportName>-<port>`; the served site lives only in these files, never in memory.
+    Page rendering is Next.js-style: startup stages the snapshot, the first page request renders that page into the cache, and subsequent navigation renders further pages on demand.
+    A route is looked up against the trusted planned page paths (`plan_pages`), never by touching the filesystem with a raw client route; traversal attempts (`..` segments) are rejected.
+    Pages are rendered by the native engine straight to disk via an atomic temp-file rename; page bytes never cross the napi boundary.
+    The server streams non-HTML cache files and reads only small HTML pages (to inject the live-reload client at read time, [serve_live_reload]).
+    When `--export-dir` is set, the full page set is rendered eagerly so the mirror is complete ([serve_export_mirror]).
+    @status incomplete
+    @implementation (
+        [export_html]
+        ["../../crates/reqlan-analytical/src/api.rs"]
+        ["../../crates/reqlan-analytical/src/render_request.rs"]
+        ["../../crates/reqlan-napi/src/analysis.rs"]
+        ["../../packages/analytical/src/native/native-analysis-api.ts"]
+        [serve_server]
+    )
+    @tests (
+        ["../../packages/cli/test/serve.test.ts:live server matches export output byte for byte"]
+        ["../../packages/cli/test/serve.test.ts:serve starts and serves index.html at root"]
+    )
+}
+
+serve_live_reload {
+    SSE endpoint at `/__reqlan__/events` and reload client injection.
+    The server holds an event channel per connected client, keyed by the page the client has open (the client script passes its route as a query parameter).
+    On each successful rebuild, it re-renders the connected pages eagerly and sends a `reload` event ([serve_watch]).
+    The client is a tiny inline script injected via [html_export_extra_scripts] that opens the SSE connection, listens for `reload`, and calls `location.reload()`.
+    The SSE endpoint must set `Content-Type: text/event-stream`, `Cache-Control: no-cache`, `Connection: keep-alive`.
+    The client script must be injected only in interactive runtime mode ([html_export_runtime_modes]).
+    The SSE path is fixed at `/__reqlan__/events` so it does not collide with export page paths.
+    The server must handle multiple concurrent clients and clean up on disconnect.
+    When `--no-live-reload` is set, the endpoint returns 404 and the client script is not injected.
+    @status incomplete
+    @implementation (
+        [serve_cli]
+        [serve_server]
+        ["../../packages/analytical/src/native/native-analysis-api.ts"]
+    )
+    @tests (
+        ["../../packages/cli/test/serve.test.ts:sse endpoint streams reload events"]
+        ["../../packages/cli/test/serve.test.ts:live reload client injected in interactive mode only"]
+    )
+}
+
+serve_proto_api {
+    Protobuf API for the serve engine surface.
+    Schema: `reqlan-analytical` protobuf `serve_api.proto` (`RenderHtmlRequest`/`RenderHtmlResponse`, `ServeApiRequest`/`ServeApiResponse`).
+    `ServeApiRequest.name` selects the engine entry point; `payload` carries a JSON-encoded argument object and the response `payload` carries a JSON-encoded result. DTOs use camelCase field names.
+    Implemented endpoints: `search`, `list_ideas`, `local_graph`, `completion_status`, `katz_centrality`, `deprecation_impact`, `export`. Unknown names fail with `unknown_serve_api`.
+    The native napi binding exposes the on-demand serve surface (`serveStageSnapshot`/`serveRenderPage`/`serveRenderAll`/`serveDropSnapshot`, [serve_on_demand]) and `serveApi`; the TypeScript facade dispatches to them.
+    Transport wiring of this API into the serve HTTP server (protobuf endpoints on `/__reqlan__` routes and a `--proto` flag) is not implemented yet; [native_analysis_api] provides the engine side only.
+    @status incomplete
+    @implementation (
+        ["../../crates/reqlan-analytical/proto/serve_api.proto"]
+        ["../../crates/reqlan-analytical/src/proto.rs"]
+        ["../../crates/reqlan-analytical/src/serve_api.rs"]
+        ["../../crates/reqlan-analytical/src/render_request.rs"]
+        ["../../crates/reqlan-analytical/src/api.rs"]
+        ["../../crates/reqlan-napi/src/analysis.rs"]
+        ["../../packages/analytical/src/native/load-native.ts"]
+        ["../../packages/analytical/src/native/native-analysis-api.ts"]
+    )
+    @tests (
+        ["../../packages/cli/test/serve.test.ts:serve protobuf API dispatches over the native engine"]
+    )
+}
+
+serve_export_mirror {
+    Optional `--export-dir <path>` mirror: on every successful stage or rebuild, write the exact same static site to the given directory.
+    The mirror is a full render of the staged snapshot into the page cache followed by an atomic directory copy ([serve_on_demand]), so the output is byte-for-byte identical to `reqlan export` ([serve_render_parity]).
+    The mirror copy is atomic: copy to a temp sibling directory, then rename into place.
+    The mirror respects all page family flags (graph, print, file, code-file, cluster, attribute, folder).
+    If the directory does not exist, create it. If it exists, replace contents.
+    The mirror is written after the snapshot is staged and before the SSE reload event is sent.
+    When `--no-watch` is set, the mirror is written once on start and the server exits after writing (or stays running if combined with other flags).
+    @status incomplete
+    @implementation (
+        [export_html]
+        [serve_cli]
+        [serve_server]
+    )
+    @tests (
+        ["../../packages/cli/test/serve.test.ts:export dir mirror matches export command"]
+        ["../../packages/cli/test/serve.test.ts:serve export-dir mirrors every rebuild"]
+    )
+}

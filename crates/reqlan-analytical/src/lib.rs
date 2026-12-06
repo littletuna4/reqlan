@@ -7,7 +7,10 @@ mod api;
 mod click;
 mod click_sessions;
 mod diff;
+pub mod proto;
+mod render_request;
 mod rope;
+mod serve_api;
 mod types;
 mod workspace_index;
 
@@ -18,6 +21,7 @@ pub use diff::{
 };
 pub use reqlan_index::FileIssueDraft;
 pub use rope::{rope, RopeOptions, RopeTuning};
+pub use serve_api::dispatch;
 pub use types::*;
 pub use workspace_index::{
     FileIssueDto, IndexState, SyncProgressState, SyncResultDto, WorkspaceIndexError,

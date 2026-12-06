@@ -153,6 +153,16 @@ export interface CheckReport {
 export type { ClickResult, RopeOptions, RopeTuning };
 export type NameAmbiguity = NativeNameAmbiguity;
 
+// Proto-decoded payloads cross the native boundary as JSON.
+export interface InteractionResultDto {
+    name: string;
+    payload: number[];
+}
+export interface ServeApiResponseDto {
+    payload: number[];
+    interactions: InteractionResultDto[];
+}
+
 export interface InteractionDescriptor {
     name: string;
     description: string;
@@ -191,6 +201,21 @@ export class NativeAnalysisApi {
 
     async ensureReady(recordFileEvents?: boolean): Promise<void> {
         this.native.ensureReady(recordFileEvents ?? this.recordFileEventsOnReady);
+    }
+
+    /**
+     * Re-sync the workspace index so subsequent reads see on-disk changes.
+     * Incremental (mtime-based) unless `hard` is set.
+     * rq:["../../../../reqlan rq/cli/serve.rq".serve_watch]
+     */
+    async sync(hard = false): Promise<void> {
+        const sync = this.native.sync;
+        if (typeof sync !== 'function') {
+            throw new Error(
+                'Native engine predates the `sync` binding. Rebuild crates/reqlan-napi or refresh the staged host binary.'
+            );
+        }
+        sync.call(this.native, hard);
     }
 
     async searchRequirements(
@@ -381,6 +406,52 @@ export class NativeAnalysisApi {
         _onProgress?: ExportProgressCallback
     ): Promise<ExportResult> {
         return this.exportFormat('html', request);
+    }
+
+    /**
+     * Stage the serve snapshot for on-demand rendering. Heavy, runs as a background task.
+     * Drops any previously staged snapshot first, so watch-mode edits re-render from fresh index state.
+     * rq:["../../../../reqlan rq/cli/serve.rq".serve_on_demand]
+     */
+    async primeServeSnapshot(
+        request: Omit<ExportRequest, 'workspaceRoot'> & { workspaceRoot?: string }
+    ): Promise<void> {
+        const dto = this.toExportDto('html', request);
+        await this.native.serveStageSnapshot(dto);
+    }
+
+    /** Drop the staged serve snapshot; the next `primeServeSnapshot` rebuilds it from the index. */
+    dropServeSnapshot(): void {
+        this.native.serveDropSnapshot();
+    }
+
+    /**
+     * Render one route (e.g. `/ideas/foo.html`) into `cacheDir`; `false` when the route is unknown.
+     * rq:["../../../../reqlan rq/cli/serve.rq".serve_on_demand]
+     */
+    async renderServePage(cacheDir: string, route: string): Promise<boolean> {
+        const normalized = route.replace(/\\/g, '/').replace(/^\/+/, '');
+        return this.native.serveRenderPage(cacheDir, normalized);
+    }
+
+    /**
+     * Render every planned page into `cacheDir`; used by the export mirror.
+     * rq:["../../../../reqlan rq/cli/serve.rq".serve_export_mirror]
+     */
+    async renderServePages(cacheDir: string): Promise<number> {
+        return this.native.serveRenderAll(cacheDir);
+    }
+
+    /**
+     * Named dispatch over the serve protobuf API; the payload is JSON-encoded.
+     * rq:["../../../../reqlan rq/cli/serve.rq".serve_proto_api]
+     */
+    async serveApi(request: { name: string; payload: Buffer }): Promise<Buffer> {
+        const response = this.native.serveApi({
+            name: request.name,
+            payload: Array.from(request.payload)
+        }) as ServeApiResponseDto;
+        return Buffer.from(response.payload);
     }
 
     async exportMarkdown(
@@ -587,10 +658,10 @@ export class NativeAnalysisApi {
         return lines.join('\n');
     }
 
-    private exportFormat(
+    private toExportDto(
         format: string,
         request: Omit<ExportRequest, 'workspaceRoot'> & { workspaceRoot?: string }
-    ): ExportResult {
+    ): ExportRequestDto {
         const dto: ExportRequestDto = {
             format,
             outputDir: request.outputDir,
@@ -618,6 +689,14 @@ export class NativeAnalysisApi {
             urlBase: request.urlBase,
             headerLink: request.headerLink
         };
+        return dto;
+    }
+
+    private exportFormat(
+        format: string,
+        request: Omit<ExportRequest, 'workspaceRoot'> & { workspaceRoot?: string }
+    ): ExportResult {
+        const dto = this.toExportDto(format, request);
         const result = this.native.exportGraph(dto) as ExportResultDto;
         return {
             outputDir: result.outputDir,
