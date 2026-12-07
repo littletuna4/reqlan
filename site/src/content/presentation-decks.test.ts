@@ -1,6 +1,7 @@
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_pack_format]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_unsplash]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener]
+// rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_presenter_card]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".vanilla_reveal_deck]
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -52,13 +53,26 @@ describe("presentation deck schema", () => {
     );
   });
 
-  it("centers the intro opener", () => {
+  it("lays out the intro title slide", () => {
     const html = introHtml();
     assert.match(html, /class="bg-brand-dark slide-role-opener"[^>]*data-slide-id="title"/);
+    assert.match(
+      html,
+      /data-slide-id="title"[\s\S]*class="slide-layout slide-layout--title"[\s\S]*<h2>reqlan<\/h2>[\s\S]*class="subtitle">quality code at agentic velocity<\/p>[\s\S]*class="title-card title-card--brand"[\s\S]*reqlan-qr\.svg[\s\S]*href="https:\/\/reqlan\.com\/"[\s\S]*href="https:\/\/github\.com\/littletuna4\/reqlan"/,
+    );
     const rest = html.replace(
       /<section\b[^>]*data-slide-id="title"[\s\S]*?<\/section>/,
       "",
     );
     assert.equal(rest.includes("slide-role-opener"), false);
+    assert.equal(rest.includes("slide-layout--title"), false);
+  });
+
+  it("shows a presenter card on the intro title slide", () => {
+    const html = introHtml();
+    assert.match(
+      html,
+      /data-slide-id="title"[\s\S]*class="title-card title-card--brand"[\s\S]*class="presenter-card" href="https:\/\/tony\.is-a\.dev\/"[\s\S]*class="presenter-card__placeholder"[^>]*>TC<\/span>[\s\S]*src="https:\/\/tony\.is-a\.dev\/assets\/headshots\/anthony-cerqui\.png"[\s\S]*referrerpolicy="no-referrer"[\s\S]*Tony Cerqui[\s\S]*Process engineer &amp; software developer/,
+    );
   });
 });

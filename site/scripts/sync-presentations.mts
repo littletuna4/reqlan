@@ -13,6 +13,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 
 import { parseJsonc } from "../src/lib/parse-jsonc.ts";
 import {
+  copyRevealDeckHtml,
   presentationSourceDir,
   revisionTokenFromSource,
   writePresentationsRevision,
@@ -180,6 +181,7 @@ export function syncPresentationsForDev(): void {
     return;
   }
   emitAuthoredJson();
+  copyRevealDeckHtml(resolve(sourceDir, "decks"), resolve(targetDir, "decks"));
   syncAssetsInPlace();
   if (publishRevision()) {
     console.log("Updated presentations for dev");

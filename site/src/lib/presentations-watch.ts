@@ -1,6 +1,14 @@
 // rq:["../../../reqlan rq/site/site.rq".sync_presentations]
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 
 export const presentationsRevisionRelativePath =
@@ -97,6 +105,38 @@ export function writePresentationsRevision(siteDir: string, token: string): bool
   mkdirSync(join(siteDir, "src/content"), { recursive: true });
   writeFileSync(file, next);
   return true;
+}
+
+/** Copy reveal deck folders (index.html plus slide html) into the public decks dir. */
+export function copyRevealDeckHtml(sourceDecksDir: string, targetDecksDir: string): void {
+  if (!existsSync(sourceDecksDir)) return;
+  mkdirSync(targetDecksDir, { recursive: true });
+  const sourceNames = new Set<string>();
+  for (const entry of readdirSync(sourceDecksDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const sourceDeck = join(sourceDecksDir, entry.name);
+    const names = readdirSync(sourceDeck).filter((name) => name.endsWith(".html"));
+    if (!names.includes("index.html")) continue;
+    sourceNames.add(entry.name);
+    const targetDeck = join(targetDecksDir, entry.name);
+    mkdirSync(targetDeck, { recursive: true });
+    const authored = new Set(names);
+    for (const name of names) {
+      cpSync(join(sourceDeck, name), join(targetDeck, name));
+    }
+    for (const name of readdirSync(targetDeck)) {
+      if (name.endsWith(".html") && !authored.has(name)) {
+        rmSync(join(targetDeck, name));
+      }
+    }
+  }
+  for (const entry of readdirSync(targetDecksDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || sourceNames.has(entry.name)) continue;
+    const targetDeck = join(targetDecksDir, entry.name);
+    if (existsSync(join(targetDeck, "index.html"))) {
+      rmSync(targetDeck, { recursive: true, force: true });
+    }
+  }
 }
 
 export function ensurePresentationsRevision(siteDir: string): void {

@@ -1,14 +1,16 @@
 // rq:["../../../reqlan rq/site/site.rq".sync_presentations]
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import {
   ensurePresentationsRevision,
   presentationEventPath,
   presentationsRevisionRelativePath,
+  copyRevealDeckHtml,
   revisionTokenFromSource,
   watchedPresentationPath,
   writePresentationsRevision,
@@ -62,6 +64,48 @@ describe("presentations dev watch", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("copies reveal deck html into the public decks folder", () => {
+    const root = mkdtempSync(join(tmpdir(), "reqlan-reveal-copy-"));
+    const source = join(root, "source");
+    const target = join(root, "public");
+    try {
+      mkdirSync(join(source, "intro-reqlan"), { recursive: true });
+      writeFileSync(join(source, "intro-reqlan", "index.html"), "<html></html>\n");
+      writeFileSync(join(source, "intro-reqlan", "01-title.html"), "<section>a</section>\n");
+      writeFileSync(join(source, "intro-reqlan", "02-old.html"), "<section>old</section>\n");
+      writeFileSync(join(source, "a.jsonc"), "{}\n");
+      copyRevealDeckHtml(source, target);
+      assert.equal(
+        readFileSync(join(target, "intro-reqlan", "01-title.html"), "utf8"),
+        "<section>a</section>\n",
+      );
+      assert.equal(existsSync(join(target, "a.jsonc")), false);
+      writeFileSync(join(source, "intro-reqlan", "01-title.html"), "<section>b</section>\n");
+      rmSync(join(source, "intro-reqlan", "02-old.html"));
+      copyRevealDeckHtml(source, target);
+      assert.equal(
+        readFileSync(join(target, "intro-reqlan", "01-title.html"), "utf8"),
+        "<section>b</section>\n",
+      );
+      assert.equal(existsSync(join(target, "intro-reqlan", "02-old.html")), false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("remounts the player when the presentation revision changes", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const page = readFileSync(
+      join(here, "../app/presentations/player/page.tsx"),
+      "utf8",
+    );
+    const player = readFileSync(join(here, "../components/PresentationPlayer.tsx"), "utf8");
+    assert.match(page, /key=\{presentationsRevision\}/);
+    assert.match(page, /revision=\{presentationsRevision\}/);
+    assert.match(player, /function dropLiveReveal\(/);
+    assert.match(player, /cache: "reload"/);
   });
 
   it("writes the revision module once per token", () => {

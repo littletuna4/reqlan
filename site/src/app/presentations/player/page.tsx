@@ -1,6 +1,8 @@
+// rq:["../../../../../reqlan rq/site/site.rq".sync_presentations]
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { presentationsRevision } from "@/content/presentations-revision";
 import { pages } from "@/content/meta";
 import { pageMetadata } from "@/lib/site-metadata";
 import { PresentationPlayer } from "@/components/PresentationPlayer";
@@ -19,7 +21,10 @@ export default function PresentationPlayerPage() {
       <Suspense
         fallback={<p className={styles.loading}>Loading deck…</p>}
       >
-        <PresentationPlayer />
+        <PresentationPlayer
+          key={presentationsRevision}
+          revision={presentationsRevision}
+        />
       </Suspense>
     </main>
   );

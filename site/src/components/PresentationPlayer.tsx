@@ -9,7 +9,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { parseAsInteger, useQueryState } from "nuqs";
 
-import { presentationsRevision } from "@/content/presentations-revision";
 import { highlightRqHtml } from "@/lib/rq-highlight";
 import { sitePath } from "@/lib/paths";
 import { unsplashImageUrl, unsplashPosition, type UnsplashPosition } from "@/lib/unsplash-slide";
@@ -278,18 +277,39 @@ function ensureStylesheet(href: string, datasetKey: string): void {
 
 function loadScript(src: string): Promise<void> {
   const existing = document.querySelector(`script[data-rq-reveal-src="${src}"]`);
-  if (existing) {
-    return Promise.resolve();
+  if (existing instanceof HTMLScriptElement) {
+    if (existing.dataset.rqRevealLoaded === "1") return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener(
+        "error",
+        () => reject(new Error(`Failed to load ${src}`)),
+        { once: true },
+      );
+    });
   }
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = src;
-    script.async = true;
+    script.async = false;
     script.dataset.rqRevealSrc = src;
-    script.onload = () => resolve();
+    script.onload = () => {
+      script.dataset.rqRevealLoaded = "1";
+      resolve();
+    };
     script.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.head.appendChild(script);
   });
+}
+
+/** Reveal's first initialize() binds that .reveal node for the life of the script. A later mount has a new node, so the script must load again. */
+function dropLiveReveal(): void {
+  if (!window.Reveal?.isReady?.()) return;
+  document.querySelectorAll("script[data-rq-reveal-src]").forEach((node) => {
+    node.remove();
+  });
+  delete window.Reveal;
+  delete window.RevealHighlight;
 }
 
 function isFullscreenElement(node: Element | null): boolean {
@@ -335,9 +355,15 @@ declare global {
   }
 }
 
+let revealBootId = 0;
+
 function deckFetchInit(): RequestInit {
+  if (process.env.NODE_ENV !== "development") {
+    return { cache: "default" };
+  }
   return {
-    cache: process.env.NODE_ENV === "development" ? "no-store" : "default",
+    cache: "reload",
+    headers: { "cache-control": "no-cache" },
   };
 }
 
@@ -386,8 +412,7 @@ async function loadDeck(deckId: string, revision: string): Promise<Deck | Return
   return (await response.json()) as Deck;
 }
 
-export function PresentationPlayer() {
-  const revision = presentationsRevision;
+export function PresentationPlayer({ revision }: { revision: string }) {
   const searchParams = useSearchParams();
   const deckId = searchParams.get("deck") || "gs-01-why-reqlan";
   const embedded = searchParams.get("embed") === "1";
@@ -534,6 +559,8 @@ export function PresentationPlayer() {
     let onSlideChanged: (() => void) | null = null;
 
     async function boot() {
+      const bootId = ++revealBootId;
+      const stale = () => cancelled || bootId !== revealBootId;
       setError(null);
       setIndex(0);
       setTotal(0);
@@ -549,12 +576,14 @@ export function PresentationPlayer() {
           "reveal",
         );
 
+        dropLiveReveal();
         await loadScript(sitePath("/presentations/vendor/reveal.js/reveal.js"));
         await loadScript(
           sitePath(
             "/presentations/vendor/reveal.js/plugin/highlight/highlight.js",
           ),
         );
+        if (stale()) return;
         const RevealCtor = window.Reveal;
         const RevealHighlight = window.RevealHighlight;
         if (!RevealCtor) {
@@ -565,7 +594,7 @@ export function PresentationPlayer() {
         }
 
         const deck = await loadDeck(deckId, revision);
-        if (cancelled || !slidesRef.current || !rootRef.current) return;
+        if (stale() || !slidesRef.current || !rootRef.current) return;
 
         const revealRoot = rootRef.current.querySelector(".reveal");
         if (!(revealRoot instanceof HTMLElement)) {
@@ -582,7 +611,6 @@ export function PresentationPlayer() {
           slidesRef.current.innerHTML = (structured.slides || []).map(renderSlide).join("\n");
         }
 
-        // Singleton initialize mutates window.Reveal into the live deck API.
         await RevealCtor.initialize({
           embedded: true,
           // Parent tutorial URL (or standalone ?slide=) owns position — not Reveal hash.
@@ -608,7 +636,10 @@ export function PresentationPlayer() {
           plugins: [RevealHighlight],
         });
 
-        if (cancelled) return;
+        if (stale()) {
+          window.Reveal?.destroy?.();
+          return;
+        }
 
         const api = window.Reveal;
         if (!api?.next && !api?.navigateNext) {
@@ -639,7 +670,7 @@ export function PresentationPlayer() {
         revealRoot.tabIndex = 0;
         revealRoot.focus({ preventScroll: true });
       } catch (err) {
-        if (!cancelled) {
+        if (!stale()) {
           setError(err instanceof Error ? err.message : String(err));
         }
       }

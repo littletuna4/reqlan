@@ -545,6 +545,8 @@ sync_presentations {
     Authored decks keep `$schema` per ["../marketing_and_media/tutorials.rq".slide_pack_format].
     Site `dev` watches ["../../presentations/decks/"], reveal deck HTML under that folder, ["../../presentations/assets/"], and ["../../presentations/manifest.jsonc"].
     A change to a watched file refreshes runtime JSON and copied assets.
+    A change to reveal deck HTML copies that folder into `public/presentations/decks/`.
+    The player page remounts on the new revision, loads Reveal again, and reads the deck from the network.
     Dev keeps the vendored player in place until the next full sync.
     The sync writes a presentation revision module.
     Next then reloads the tutorial pages, the showcase presentations list, and the player.
@@ -558,11 +560,14 @@ sync_presentations {
         ["../../site/src/content/tutorials.ts"]
         ["../../site/src/content/showcases/presentations/index.ts"]
         ["../../site/src/components/PresentationPlayer.tsx"]
+        ["../../site/src/app/presentations/player/page.tsx"]
         ["../../site/src/lib/parse-jsonc.ts"]
     )
     @tests (
         ["../../site/src/lib/presentations-watch.test.ts:watches deck, asset, and manifest paths"]
         ["../../site/src/lib/presentations-watch.test.ts:changes the revision token when a watched file changes"]
+        ["../../site/src/lib/presentations-watch.test.ts:copies reveal deck html into the public decks folder"]
+        ["../../site/src/lib/presentations-watch.test.ts:remounts the player when the presentation revision changes"]
     )
 }
 

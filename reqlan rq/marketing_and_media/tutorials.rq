@@ -183,6 +183,7 @@ slide_opener {
     The opener is centered on the slide, across and down.
     The logo, heading, and body are larger than on other slides.
     Other slides stay left-aligned at the normal size.
+    The intro title slide does not use that center layout. See [intro_presenter_card].
     The intro opener section has class slide-role-opener.
     The field is defined in ["../../presentations/deck.schema.json"].
     Implemented in ["../../site/src/components/PresentationPlayer.tsx"],
@@ -191,7 +192,32 @@ slide_opener {
     aligns with [slide_visual_system]
     @status done
     @tests (
-        ["../../site/src/content/presentation-decks.test.ts:centers the intro opener"]
+        ["../../site/src/content/presentation-decks.test.ts:lays out the intro title slide"]
+    )
+}
+
+intro_presenter_card {
+    The intro title slide is left-aligned.
+    The main pane is wider than the card column by the golden ratio, 1.618 to 1.
+    The left side is a dark card with a thin aqua border. It shows a large reqlan logo, the title reqlan, the subtitle "quality code at agentic velocity", and one short description in light text.
+    The right side has two cards, one above the other.
+    The link card is taller than the presenter card by the golden ratio, 1.618 to 1.
+    The large card shows a QR code for https://reqlan.com/ and the links reqlan.com and github.com/littletuna4/reqlan.
+    The QR image is ["../../presentations/assets/reqlan-qr.svg"].
+    The small card stacks a large presenter photo above the name and the title from [site_reqs.founder_note_section].
+    The photo loads from the maker site. The repo does not store the photo file.
+    The photo request sends no referrer, so a local http page can load it.
+    When the photo does not load, the card shows the initials TC.
+    The small card links to the maker site.
+    The three cards use a dark panel, light text, and a thin aqua border so they stay in the brand palette and stay readable on the dark slide.
+    The slide is ["../../presentations/decks/intro-reqlan/01-title.html"].
+    Style is in ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [slide_opener]
+    aligns with [site_reqs.founder_note_section]
+    @status done
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:lays out the intro title slide"]
+        ["../../site/src/content/presentation-decks.test.ts:shows a presenter card on the intro title slide"]
     )
 }
 
