@@ -3,6 +3,7 @@
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_unsplash]
+// rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".vanilla_reveal_deck]
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -12,6 +13,12 @@ import { presentationsRevision } from "@/content/presentations-revision";
 import { highlightRqHtml } from "@/lib/rq-highlight";
 import { sitePath } from "@/lib/paths";
 import { unsplashImageUrl, unsplashPosition, type UnsplashPosition } from "@/lib/unsplash-slide";
+import {
+  assembleRevealFolder,
+  deckKind,
+  parseRevealIndex,
+  vanillaRevealHtml,
+} from "@/lib/vanilla-reveal";
 import "@/styles/reveal-player.css";
 
 const MSG_SOURCE = "reqlan-tutorial";
@@ -50,6 +57,7 @@ type Slide = {
 type Deck = {
   id?: string;
   title?: string;
+  format?: string;
   transition?: string;
   slides?: Slide[];
 };
@@ -327,6 +335,57 @@ declare global {
   }
 }
 
+function deckFetchInit(): RequestInit {
+  return {
+    cache: process.env.NODE_ENV === "development" ? "no-store" : "default",
+  };
+}
+
+async function fetchDeckText(url: string): Promise<string | undefined> {
+  const response = await fetch(url, deckFetchInit());
+  if (response.status === 404) return undefined;
+  if (!response.ok) {
+    throw new Error(`Deck request failed: ${response.status}`);
+  }
+  return response.text();
+}
+
+async function loadDeck(deckId: string, revision: string): Promise<Deck | ReturnType<typeof assembleRevealFolder>> {
+  const rev = encodeURIComponent(revision);
+  const indexUrl = sitePath(
+    `/presentations/decks/${encodeURIComponent(deckId)}/index.html?rev=${rev}`,
+  );
+  const indexHtml = await fetchDeckText(indexUrl);
+  if (indexHtml !== undefined) {
+    const index = parseRevealIndex(indexHtml);
+    if (index.id !== deckId) {
+      throw new Error(`Deck id ${index.id} does not match ${deckId}`);
+    }
+    const files = new Map<string, string>();
+    for (const href of index.hrefs) {
+      const body = await fetchDeckText(
+        sitePath(
+          `/presentations/decks/${encodeURIComponent(deckId)}/${href}?rev=${rev}`,
+        ),
+      );
+      if (body === undefined) {
+        throw new Error(`Missing slide ${href}`);
+      }
+      files.set(href, body);
+    }
+    return assembleRevealFolder(indexHtml, files);
+  }
+
+  const response = await fetch(
+    sitePath(`/presentations/decks/${encodeURIComponent(deckId)}.json?rev=${rev}`),
+    deckFetchInit(),
+  );
+  if (!response.ok) {
+    throw new Error(`Deck not found: ${deckId}`);
+  }
+  return (await response.json()) as Deck;
+}
+
 export function PresentationPlayer() {
   const revision = presentationsRevision;
   const searchParams = useSearchParams();
@@ -505,19 +564,7 @@ export function PresentationPlayer() {
           throw new Error("Reveal Highlight plugin failed to load");
         }
 
-        const response = await fetch(
-          sitePath(
-            `/presentations/decks/${encodeURIComponent(deckId)}.json?rev=${encodeURIComponent(revision)}`,
-          ),
-          {
-            cache:
-              process.env.NODE_ENV === "development" ? "no-store" : "default",
-          },
-        );
-        if (!response.ok) {
-          throw new Error(`Deck not found: ${deckId}`);
-        }
-        const deck = (await response.json()) as Deck;
+        const deck = await loadDeck(deckId, revision);
         if (cancelled || !slidesRef.current || !rootRef.current) return;
 
         const revealRoot = rootRef.current.querySelector(".reveal");
@@ -527,9 +574,13 @@ export function PresentationPlayer() {
 
         setDeckTitle(deck.title || deckId);
         document.title = `reqlan · ${deck.title || deckId}`;
-        slidesRef.current.innerHTML = (deck.slides || [])
-          .map(renderSlide)
-          .join("\n");
+        const kind = deckKind(deck);
+        if (kind === "reveal") {
+          slidesRef.current.innerHTML = vanillaRevealHtml(deck);
+        } else {
+          const structured = deck as Deck;
+          slidesRef.current.innerHTML = (structured.slides || []).map(renderSlide).join("\n");
+        }
 
         // Singleton initialize mutates window.Reveal into the live deck API.
         await RevealCtor.initialize({

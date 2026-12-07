@@ -1,8 +1,15 @@
 // rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system]
 // rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener]
 // rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_unsplash]
+// rq:["../../reqlan rq/marketing_and_media/tutorials.rq".vanilla_reveal_deck]
 import Reveal from "../vendor/reveal.js/reveal.esm.js";
 import RevealHighlight from "../vendor/reveal.js/plugin/highlight/highlight.esm.js";
+import {
+  assembleRevealFolder,
+  deckKind,
+  parseRevealIndex,
+  vanillaRevealHtml,
+} from "./vanilla-reveal.js";
 
 const ASSET_EXT = {
   logo: "svg",
@@ -261,6 +268,36 @@ function renderSlide(slide) {
   return `<section data-transition="${escapeHtml(transition)}" class="${sectionClass}" data-slide-id="${escapeHtml(slide.id || "")}">${bodyHtml}${notes}</section>`;
 }
 
+async function loadDeck(deckId) {
+  const indexResponse = await fetch(
+    `../decks/${encodeURIComponent(deckId)}/index.html`,
+  );
+  if (indexResponse.ok) {
+    const indexHtml = await indexResponse.text();
+    const index = parseRevealIndex(indexHtml);
+    if (index.id !== deckId) {
+      throw new Error(`Deck id ${index.id} does not match ${deckId}`);
+    }
+    const files = new Map();
+    for (const href of index.hrefs) {
+      const slideResponse = await fetch(
+        `../decks/${encodeURIComponent(deckId)}/${href}`,
+      );
+      if (!slideResponse.ok) {
+        throw new Error(`Missing slide ${href}`);
+      }
+      files.set(href, await slideResponse.text());
+    }
+    return assembleRevealFolder(indexHtml, files);
+  }
+
+  const response = await fetch(`../decks/${encodeURIComponent(deckId)}.jsonc`);
+  if (!response.ok) {
+    throw new Error(`Deck not found: ${deckId}`);
+  }
+  return parseJsonc(await response.text());
+}
+
 function showError(message) {
   const el = document.getElementById("deck-error");
   el.style.display = "block";
@@ -274,11 +311,7 @@ async function main() {
 
   let deck;
   try {
-    const response = await fetch(`../decks/${encodeURIComponent(deckId)}.jsonc`);
-    if (!response.ok) {
-      throw new Error(`Deck not found: ${deckId}`);
-    }
-    deck = parseJsonc(await response.text());
+    deck = await loadDeck(deckId);
   } catch (error) {
     showError(error instanceof Error ? error.message : String(error));
     return;
@@ -286,7 +319,23 @@ async function main() {
 
   document.title = `reqlan · ${deck.title || deckId}`;
   const slidesRoot = document.getElementById("slides");
-  slidesRoot.innerHTML = (deck.slides || []).map(renderSlide).join("\n");
+  let kind;
+  try {
+    kind = deckKind(deck);
+  } catch (error) {
+    showError(error instanceof Error ? error.message : String(error));
+    return;
+  }
+  if (kind === "reveal") {
+    try {
+      slidesRoot.innerHTML = vanillaRevealHtml(deck);
+    } catch (error) {
+      showError(error instanceof Error ? error.message : String(error));
+      return;
+    }
+  } else {
+    slidesRoot.innerHTML = (deck.slides || []).map(renderSlide).join("\n");
+  }
 
   await Reveal.initialize({
     hash: true,

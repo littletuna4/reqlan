@@ -16,7 +16,9 @@ import {
 
 describe("presentations dev watch", () => {
   it("watches deck, asset, and manifest paths", () => {
-    assert.equal(watchedPresentationPath("decks/intro-reqlan.jsonc"), true);
+    assert.equal(watchedPresentationPath("decks/gs-01-why-reqlan.jsonc"), true);
+    assert.equal(watchedPresentationPath("decks/intro-reqlan/index.html"), true);
+    assert.equal(watchedPresentationPath("decks/intro-reqlan/01-title.html"), true);
     assert.equal(watchedPresentationPath("assets/logo.svg"), true);
     assert.equal(watchedPresentationPath("assets/shots/activity-bar.png"), true);
     assert.equal(watchedPresentationPath("manifest.jsonc"), true);
@@ -26,7 +28,10 @@ describe("presentations dev watch", () => {
     assert.equal(watchedPresentationPath("package.json"), false);
     assert.equal(watchedPresentationPath("decks/notes.txt"), false);
     assert.equal(watchedPresentationPath("decks/nested/extra.jsonc"), false);
-    assert.equal(presentationEventPath("decks", "intro-reqlan.jsonc"), "decks/intro-reqlan.jsonc");
+    assert.equal(
+      presentationEventPath("decks/intro-reqlan", "01-title.html"),
+      "decks/intro-reqlan/01-title.html",
+    );
     assert.equal(presentationEventPath("", "manifest.jsonc"), "manifest.jsonc");
   });
 
@@ -49,6 +54,11 @@ describe("presentations dev watch", () => {
       assert.equal(revisionTokenFromSource(dir), second);
       writeFileSync(join(dir, "assets/logo.svg"), "<svg></svg>\n");
       assert.notEqual(revisionTokenFromSource(dir), second);
+      mkdirSync(join(dir, "decks", "intro-reqlan"));
+      writeFileSync(join(dir, "decks", "intro-reqlan", "01-title.html"), "<section></section>\n");
+      const withSlide = revisionTokenFromSource(dir);
+      writeFileSync(join(dir, "decks", "intro-reqlan", "01-title.html"), "<section> </section>\n");
+      assert.notEqual(revisionTokenFromSource(dir), withSlide);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

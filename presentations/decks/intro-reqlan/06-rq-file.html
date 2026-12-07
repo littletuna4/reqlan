@@ -1,0 +1,9 @@
+<section data-transition="none" class="bg-brand-panel" data-slide-id="rq-file"><div class="slide-layout slide-layout--copy"><h2>What an .rq file looks like</h2>
+<p class="body">A name, a short body, links to ideas, code and tests. Names survive threads — paragraphs don't.</p>
+<pre class="code" data-lang="rq"><span class="code-label">reqlan.com example — session_refresh</span><code class="language-rq nohighlight" data-noescape>session_refresh {
+    refresh tokens rotate on use
+    aligns with [session.session_expiry] and [login]
+    implemented in [&quot;./src/auth/session.ts&quot;.rotateRefresh]
+    proven by [&quot;./src/auth/session.test.ts:rejects reused refresh token&quot;]
+    @status in-progress
+}</code></pre></div><aside class="notes">2 minutes. Walk the three link types plus a status tag: aligns with (idea), implemented in (code symbol), proven by (test), @status. 'session_refresh' beats 'that token thing from the deck'.</aside></section>

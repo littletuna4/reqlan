@@ -201,15 +201,5 @@
       "tryThis": "Add [\"../reqs/**/*.rq\".*_checklist] from a surface idea and open the matches panel.",
       "deck": "decks/adv-09-wildcard-references.jsonc",
     },
-    {
-      "id": "intro-reqlan",
-      "slug": "intro-reqlan",
-      "title": "reqlan: quality code at agentic velocity",
-      "series": null,
-      "order": 0,
-      "blurb": "An intro to reqlan — a lightweight toolset for getting the code you actually want at agentic velocity.",
-      "tryThis": "Install the extension, then continue to Your first idea.",
-      "deck": "decks/intro-reqlan.jsonc",
-    },
   ],
 }

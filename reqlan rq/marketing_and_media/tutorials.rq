@@ -129,13 +129,38 @@ slide_pack_format {
     - fragments — optional comma-separated fragment labels (fade-in)
     - notes — speaker notes, usually the VO lines from `@script`
     Authored deck JSONC under ["../../presentations/decks/"] is the editable source of truth derived from `@slides`.
-    Each deck sets `$schema` to ["../../presentations/deck.schema.json"].
+    A structured deck sets `$schema` to ["../../presentations/deck.schema.json"].
+    A vanilla Reveal deck follows [vanilla_reveal_deck].
     Authored catalog JSONC: ["../../presentations/manifest.jsonc"].
     Runtime deck JSON consumed by [site_reqs.presentation_player_route] is generated from those JSONC sources.
     Standalone Reveal shell (optional local serve): ["../../presentations/player/"]
     Site embed and lesson routing follow [site_reqs.tutorials_section] and [site_reqs.presentation_player_route].
     @tests (
-        ["../../site/src/content/presentation-decks.test.ts:points every authored deck at deck.schema.json"]
+        ["../../site/src/content/presentation-decks.test.ts:points every structured deck at deck.schema.json"]
+    )
+}
+
+vanilla_reveal_deck {
+    A reveal deck is a folder of HTML files.
+    index.html names the deck id, title, transition, and slide files.
+    Each slide file is one Reveal section.
+    The player inserts those sections as written.
+    The player does not read content, role, or unsplash fields on that deck.
+    The section data-slide-id is the slide id.
+    A slide link must be a same-folder .html file.
+    A bad section is an error.
+    An unknown format is an error.
+    Structured decks omit this folder and follow [slide_pack_format].
+    The intro deck is ["../../presentations/decks/intro-reqlan/index.html"].
+    Implemented in ["../../site/src/lib/vanilla-reveal.ts"],
+    ["../../presentations/player/vanilla-reveal.js"],
+    ["../../site/src/components/PresentationPlayer.tsx"],
+    and ["../../presentations/player/player.js"].
+    aligns with [slide_pack_format]
+    aligns with [site_reqs.presentation_player_route]
+    @status done
+    @tests (
+        ["../../site/src/lib/vanilla-reveal.test.ts:plays the intro deck as vanilla Reveal sections"]
     )
 }
 
@@ -158,7 +183,7 @@ slide_opener {
     The opener is centered on the slide, across and down.
     The logo, heading, and body are larger than on other slides.
     Other slides stay left-aligned at the normal size.
-    The intro deck sets role opener on title.
+    The intro opener section has class slide-role-opener.
     The field is defined in ["../../presentations/deck.schema.json"].
     Implemented in ["../../site/src/components/PresentationPlayer.tsx"],
     ["../../site/src/styles/reveal-player.css"], ["../../presentations/player/player.js"],
@@ -214,7 +239,7 @@ slide_unsplash {
     right places a 4:5 column to the right of the copy.
     background places the photo behind the copy, under a dark scrim.
     The copy remains the primary content.
-    The intro deck uses right on problem, below on idea, and background on qa.
+    The intro deck puts the problem photo in a right column, the idea photo under the copy, and the qa photo behind the copy.
     The field is defined in ["../../presentations/deck.schema.json"].
     Implemented in ["../../site/src/lib/unsplash-slide.ts"],
     ["../../site/src/components/PresentationPlayer.tsx"],

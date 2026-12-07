@@ -19,6 +19,9 @@ export function watchedPresentationPath(relativePath: string): boolean {
   if (/^decks\/[^/]+\.jsonc$/.test(rel)) {
     return true;
   }
+  if (/^decks\/[^/]+\/[^/]+\.html$/.test(rel)) {
+    return true;
+  }
   if (!rel.startsWith("assets/")) {
     return false;
   }

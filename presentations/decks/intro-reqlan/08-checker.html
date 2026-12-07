@@ -1,0 +1,5 @@
+<section data-transition="fade" class="bg-brand-panel" data-slide-id="checker"><div class="slide-layout slide-layout--copy"><h2>What reqlan check enforces</h2>
+<p class="body">It fails on a link that doesn't resolve — a test pointing at a renamed or deleted idea, or a proven-by link to a test that's gone.</p>
+<pre class="code" data-lang="txt"><span class="code-label">terminal</span><code class="language-plaintext" data-trim>$ reqlan check
+# 2 comment_link issues
+# exit 1</code></pre></div><aside class="notes">2 minutes, plus 1 minute for the demo slide next. Verified against the public repo 27 Nov 2026: reqlan check fails on dangling edges / unresolvable refs, and CI runs it. The terminal output previews what the demo produces.</aside></section>

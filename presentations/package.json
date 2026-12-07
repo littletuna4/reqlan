@@ -1,6 +1,7 @@
 {
   "name": "reqlan-presentations",
   "private": true,
+  "type": "module",
   "description": "Reveal.js tutorial decks for reqlan",
   "dependencies": {
     "reveal.js": "^5.2.1"

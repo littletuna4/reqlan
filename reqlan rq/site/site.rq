@@ -543,7 +543,7 @@ sync_presentations {
     `scripts/sync-presentations.mts` reads authored `*.jsonc` decks and `manifest.jsonc`, emits comment-free `*.json` for the static player, and syncs assets/vendor into `public/presentations/`.
     The sync omits `$schema` from runtime deck JSON and does not copy `*.schema.json`.
     Authored decks keep `$schema` per ["../marketing_and_media/tutorials.rq".slide_pack_format].
-    Site `dev` watches ["../../presentations/decks/"], ["../../presentations/assets/"], and ["../../presentations/manifest.jsonc"].
+    Site `dev` watches ["../../presentations/decks/"], reveal deck HTML under that folder, ["../../presentations/assets/"], and ["../../presentations/manifest.jsonc"].
     A change to a watched file refreshes runtime JSON and copied assets.
     Dev keeps the vendored player in place until the next full sync.
     The sync writes a presentation revision module.
@@ -1359,7 +1359,7 @@ showcase_set (
 showcase_presentations {
     The showcase list shows a Presentations folder under the showcase cards.
     The folder lists standalone decks. These decks are not tutorial lessons.
-    The intro deck is ["../../presentations/decks/intro-reqlan.jsonc"].
+    The intro deck is ["../../presentations/decks/intro-reqlan/index.html"].
     Each link opens the player at `/presentations/player/?deck=<id>`.
     Do not add this deck to ["../../presentations/manifest.jsonc"].
     aligns with [showcase]

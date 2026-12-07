@@ -141,7 +141,7 @@ describe("showcase presentations", () => {
       "utf8",
     );
     assert.match(source, /showcase_presentations/);
-    assert.match(source, /intro-reqlan\.jsonc/);
+    assert.match(source, /intro-reqlan\/index\.html/);
 
     const page = readFileSync(
       join(showcasesDir, "../../views/ShowcaseListPage.tsx"),
