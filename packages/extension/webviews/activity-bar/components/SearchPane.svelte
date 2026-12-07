@@ -4,8 +4,10 @@
     import AddToChatButton from './AddToChatButton.svelte';
     import CollapsiblePane from './CollapsiblePane.svelte';
     import SearchHighlight from './SearchHighlight.svelte';
+    import { SEARCH_FILTER_HELP, SEARCH_FILTER_HINT } from '@reqlan/analytical/search-filter-help';
 
     // rq:["../../../../../reqlan rq/extension/local-context/activitybar-panels/search.rq".search_pane]
+    // rq:["../../../../../reqlan rq/extension/local-context/activitybar-panels/search.rq".search_pane_filters]
     // rq:["../../../../../reqlan rq/extension/local-context/activitybar-panels/search.rq".search_pane_load_more]
     // rq:["../../../../../reqlan rq/extension/local-context/activitybar-panels/search.rq".search_pane_file_hits]
 
@@ -80,6 +82,7 @@
     <div class="search-results">
         {#if !hasQuery}
             <p class="muted pane-status">Type to search ideas or files by name, summary, or tag.</p>
+            <p class="muted pane-status" title={SEARCH_FILTER_HELP}>{SEARCH_FILTER_HINT}</p>
         {:else if error}
             <p class="error-text" role="alert">{error}</p>
         {:else if showInitialLoading}

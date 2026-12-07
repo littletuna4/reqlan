@@ -5,8 +5,10 @@
 //! rq:["../../../reqlan rq/core_analysis/search.rq".contextual_search]
 //! rq:["../../../reqlan rq/core_analysis/search.rq".katz_search]
 //! rq:["../../../reqlan rq/core_analysis/search.rq".unified_search]
+//! rq:["../../../reqlan rq/core_analysis/search_filters.rq".search_filter_syntax]
 
 mod contextual;
+mod filter;
 mod fuzzy;
 mod katz;
 mod semantic;
@@ -16,6 +18,7 @@ pub use contextual::{
     apply_context_distance_scoring, hop_distances_from_centers, normalize_context_ref,
     rerank_matches_with_context, resolve_search_context_refs, CONTEXT_UNREACHABLE_HOP,
 };
+pub use filter::{parse_search_query, AttributeFilter, FilterTest, SearchQuery};
 pub use fuzzy::{
     file_basename, filter_and_score_files, filter_and_score_ideas, fuzzy_search, fuzzy_subsequence,
     match_query_tokens, normalize_search_separators, search_ideas, search_index,

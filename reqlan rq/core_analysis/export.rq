@@ -7,6 +7,7 @@ export_pipeline {
     Hosts (extension webview, CLI) assemble an `ExportRequest` and call `NativeAnalysisApi.exportHtml` / `exportMarkdown` / `exportJson` / `exportCsv` — they do not reimplement writers.
     Formats: ["./html_export.rq".html_export], [markdown_export], [json_export], [csv_export], [pdf_export].
     Progress phases (snapshot, then write completed/total) are reported to hosts for loading UI.
+    `ExportRequest.filter` (CLI `reqlan export --filter`) keeps ideas that match ["./search_filters.rq".search_filter_syntax] filters.
     Consumed under [analysis_scope].
     Rust port of snapshot + writers: ["./rust_port.rq".export_rust].
     @status done

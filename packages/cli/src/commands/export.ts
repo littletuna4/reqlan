@@ -2,6 +2,7 @@
  * rq:["../../../../reqlan rq/cli/cli_package.rq".commands]
  * rq:["../../../../reqlan rq/core_analysis/export.rq".export_pipeline]
  * rq:["../../../../reqlan rq/extension/export/export.rq".cli_command_preview]
+ * rq:["../../../../reqlan rq/core_analysis/search_filters.rq".search_filter_help]
  */
 import { Command, Option } from 'clipanion';
 import { resolve } from 'node:path';
@@ -57,6 +58,9 @@ abstract class ExportBaseCommand extends Command {
     });
     excludeIgnored = Option.Boolean('--exclude-ignored', false, {
         description: 'Omit ideas hosted in paths matched by .reqlan/.rqignore'
+    });
+    filter = Option.String('--filter', {
+        description: 'Keep ideas that match search filters, e.g. "has:todo -status:done" (see `reqlan search --help`)'
     });
     cwd = Option.String('--cwd', {
         description: 'Workspace root (default: walk from cwd, or REQLAN_WORKSPACE)'
@@ -131,6 +135,7 @@ abstract class ExportBaseCommand extends Command {
             includePrintPages: true,
             excludeSecretFiles: this.excludeSecret,
             excludeIgnoredFiles: this.excludeIgnored,
+            filter: this.filter?.trim() || undefined,
             ...this.formatFields()
         };
 
@@ -208,6 +213,7 @@ export class ExportHtmlCommand extends ExportBaseCommand {
         examples: [
             ['Workspace HTML export', '$0 export --output ./reqlan-export --name workspace'],
             ['Public non-secret graph', '$0 export html --exclude-secret --output ./out --name spec'],
+            ['Only open work', '$0 export html --filter "has:todo -status:done" --output ./out --name todo'],
             [
                 'Site embed with mount + home link',
                 '$0 export html --exclude-secret --url-base /spec --header-href / --header-label reqlan --output ./out --name spec'

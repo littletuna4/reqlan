@@ -613,7 +613,7 @@ export class NativeAnalysisApi {
             includeFolderPages: request.includeFolderPages ?? true,
             includeAttributePages: request.includeAttributePages ?? true,
             includePrintPages: request.includePrintPages ?? true,
-            attributeFilters: request.attributeFilters ?? [],
+            filter: request.filter,
             maxGraphNodes: request.maxGraphNodes,
             urlBase: request.urlBase,
             headerLink: request.headerLink

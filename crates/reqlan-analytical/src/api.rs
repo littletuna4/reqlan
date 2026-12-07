@@ -9,22 +9,20 @@ use crate::types::{
 };
 use reqlan_export::{
     build_export_snapshot, write_csv_export, write_html_export, write_json_export,
-    write_markdown_export, AttributeFilter as ExportAttributeFilter, ExportFormat,
-    ExportHeaderLink, ExportRequest,
+    write_markdown_export, ExportFormat, ExportHeaderLink, ExportRequest,
 };
 use reqlan_index::ignore::{application_memory_path, ideas_index_path};
 use reqlan_index::sync::{
     sync_workspace, to_indexed_uri, SyncFileEvent, SyncOptions, SyncProgress, SyncResult,
 };
-use reqlan_index::EdgeRecord;
 use reqlan_index::{
     check_references, is_deprecated, list_broken_references, parse_attributes, path_glob_matches,
     CheckReferencesOptions, IndexStore, ListBrokenReferencesOptions, SparseWildcardHandling,
     StoreError,
 };
 use reqlan_search::{
-    citation_edge_pairs, hop_distances_from_centers, katz_centrality, resolve_search_context_refs,
-    unified_search, UnifiedSearchOptions, CONTEXT_UNREACHABLE_HOP,
+    citation_edge_pairs, katz_centrality, resolve_search_context_refs, unified_search,
+    UnifiedSearchOptions,
 };
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
@@ -231,7 +229,6 @@ impl AnalysisRuntime {
             resolve_search_context_refs(&self.store, &self.workspace_root, &context_refs)?
         };
 
-        // Run unified search
         let result = unified_search(
             &self.store,
             query,
@@ -239,22 +236,7 @@ impl AnalysisRuntime {
             use_katz,
             UnifiedSearchOptions { limit: Some(limit), offset: 0, require_query: false },
         )?;
-
-        // Apply context reranking
-        let ranked = if context_refs.is_empty() {
-            result.hits
-        } else {
-            rerank_unified_with_context(&self.store, result.hits, &context_refs)?
-        };
-
-        // Apply Katz bias
-        let ranked = if use_katz { apply_katz_to_unified(ranked, &self.store)? } else { ranked };
-
-        // Convert to RequirementMatch
-        let matches: Vec<RequirementMatch> =
-            ranked.into_iter().take(limit).map(convert_to_match).collect();
-
-        Ok(matches)
+        Ok(result.hits.into_iter().map(convert_to_match).collect())
     }
 
     /// Inbound Katz centrality for every indexed idea. The top score is 1.
@@ -647,15 +629,7 @@ impl AnalysisRuntime {
             include_folder_pages: request.include_folder_pages,
             include_attribute_pages: request.include_attribute_pages,
             include_print_pages: request.include_print_pages,
-            attribute_filters: request
-                .attribute_filters
-                .into_iter()
-                .map(|f| ExportAttributeFilter {
-                    key: f.key,
-                    value: f.value,
-                    not_present: f.not_present,
-                })
-                .collect(),
+            filter: request.filter,
             max_graph_nodes: request.max_graph_nodes.map(|n| n as usize),
             url_base: request.url_base,
             header_link: request
@@ -887,100 +861,4 @@ fn convert_to_match(hit: reqlan_search::UnifiedSearchHit) -> RequirementMatch {
         score: Some(hit.score),
         reasons: Some(hit.reasons),
     }
-}
-
-fn rerank_unified_with_context(
-    store: &IndexStore,
-    matches: Vec<reqlan_search::UnifiedSearchHit>,
-    context_idea_ids: &[String],
-) -> Result<Vec<reqlan_search::UnifiedSearchHit>, StoreError> {
-    if matches.is_empty() {
-        return Ok(matches);
-    }
-
-    // Get all edges for hop distance computation
-    let hop_edges: Vec<(String, String)> = store
-        .get_all_edges()?
-        .into_iter()
-        .filter_map(|edge: EdgeRecord| edge.target_id.map(|target| (edge.source_id, target)))
-        .collect();
-
-    let distances = hop_distances_from_centers(context_idea_ids, &hop_edges);
-
-    // For files, compute min hop over their contained ideas
-    let mut file_to_ideas: HashMap<String, Vec<String>> = HashMap::new();
-    let all_ideas = store.list_all_ideas()?;
-    for idea in all_ideas {
-        file_to_ideas.entry(idea.file_uri).or_default().push(idea.id);
-    }
-
-    let mut ranked = Vec::with_capacity(matches.len());
-    for mut hit in matches {
-        let hop = match hit.kind {
-            reqlan_search::UnifiedHitKind::Idea => distances.get(&hit.id).copied(),
-            reqlan_search::UnifiedHitKind::File => {
-                if let Some(child_ids) = file_to_ideas.get(&hit.file_uri) {
-                    child_ids.iter().filter_map(|id| distances.get(id)).min().copied()
-                } else {
-                    None
-                }
-            }
-        };
-        let effective = hop.unwrap_or(CONTEXT_UNREACHABLE_HOP);
-        let reason = hop
-            .map(|h| format!("context:{} hops", h))
-            .unwrap_or_else(|| "context:unreachable".into());
-        hit.score *= 0.5_f64.powi(effective as i32);
-        hit.reasons.push(reason);
-        ranked.push(hit);
-    }
-
-    ranked.sort_by(|left, right| {
-        right.score.partial_cmp(&left.score).unwrap_or(std::cmp::Ordering::Equal)
-    });
-
-    Ok(ranked)
-}
-
-fn apply_katz_to_unified(
-    matches: Vec<reqlan_search::UnifiedSearchHit>,
-    store: &IndexStore,
-) -> Result<Vec<reqlan_search::UnifiedSearchHit>, StoreError> {
-    // Get all idea ids from matches
-    let node_ids: Vec<String> = matches
-        .iter()
-        .filter(|hit| hit.kind == reqlan_search::UnifiedHitKind::Idea)
-        .map(|hit| hit.id.clone())
-        .collect();
-
-    if node_ids.is_empty() {
-        return Ok(matches);
-    }
-
-    // Get edges among these ideas
-    let edges: Vec<(String, String)> = store
-        .get_all_edges()?
-        .into_iter()
-        .filter_map(|edge: EdgeRecord| edge.target_id.map(|target| (edge.source_id, target)))
-        .filter(|(s, t)| node_ids.iter().any(|id| id == s) && node_ids.iter().any(|id| id == t))
-        .collect();
-
-    let katz_scores: HashMap<String, f64> = katz_centrality(&node_ids, &edges);
-
-    let mut ranked = Vec::with_capacity(matches.len());
-    for mut hit in matches {
-        if hit.kind == reqlan_search::UnifiedHitKind::Idea {
-            if let Some(katz) = katz_scores.get(&hit.id) {
-                hit.score *= 1.0 + katz;
-                hit.reasons.push(format!("katz:{:.3}", katz));
-            }
-        }
-        ranked.push(hit);
-    }
-
-    ranked.sort_by(|left, right| {
-        right.score.partial_cmp(&left.score).unwrap_or(std::cmp::Ordering::Equal)
-    });
-
-    Ok(ranked)
 }

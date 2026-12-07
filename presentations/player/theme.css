@@ -344,7 +344,8 @@ body {
 .reveal .slide-layout--title {
   display: grid;
   grid-template-columns: 1.618fr 1fr;
-  gap: 1rem 1.35rem;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.7rem 1.35rem;
   align-items: stretch;
   height: 100%;
   min-height: 0;
@@ -461,6 +462,26 @@ body {
 .reveal .title-links a:hover,
 .reveal .title-links a:focus-visible {
   color: var(--rq-cream);
+}
+
+.reveal .title-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0.22rem 1rem;
+  color: color-mix(in srgb, var(--rq-cream) 86%, transparent);
+  background: var(--rq-panel);
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 62%, transparent);
+  border-radius: 12px;
+  font-size: 0.42em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.reveal .title-footer time {
+  color: var(--rq-aqua);
 }
 
 .reveal .slide-layout--title .presenter-card {

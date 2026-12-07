@@ -19,6 +19,7 @@ fn summary(name: &str, file_uri: &str, text: &str, tags: &[&str]) -> IdeaSummary
         git_created_at: None,
         git_modified_at: None,
         git_change_count: None,
+        attributes: Default::default(),
     }
 }
 
@@ -31,7 +32,7 @@ fn to_record(idea: &IdeaSummary) -> IdeaRecord {
         line_start: idea.line_start,
         line_end: idea.line_start,
         summary: idea.summary.clone(),
-        attributes_json: "{}".into(),
+        attributes_json: serde_json::to_string(&idea.attributes).unwrap(),
         content_hash: "x".into(),
         git_created_at: None,
         git_modified_at: None,
@@ -193,4 +194,29 @@ fn unified_search_word_order_boost() {
 
     let auth_config = auth_config.unwrap();
     assert!(auth_config.reasons.iter().any(|r| r == "ordered_words"));
+}
+
+// rq:["../../../reqlan rq/core_analysis/search_filters.rq".search_filter_scope]
+#[test]
+fn unified_search_applies_filters() {
+    let mut done = summary("cache_done", "a.rq", "cache layer", &[]);
+    done.attributes.insert("status".into(), reqlan_index::AttributeValue::Text("done".into()));
+    let mut open = summary("cache_open", "b.rq", "cache layer", &[]);
+    open.attributes.insert("todo".into(), reqlan_index::AttributeValue::Text("x".into()));
+    let mut store = IndexStore::open_in_memory().unwrap();
+    persist(&mut store, &[done, open], &[]);
+    store.upsert_document("src/cache.rq", "x", &[], &[], None).unwrap();
+
+    let required = UnifiedSearchOptions { limit: Some(8), offset: 0, require_query: true };
+    let names = |query: &str| -> Vec<String> {
+        unified_search(&store, query, None, false, required.clone())
+            .unwrap()
+            .hits
+            .into_iter()
+            .map(|hit| hit.name)
+            .collect()
+    };
+    assert_eq!(names("cache has:todo"), vec!["cache_open"]);
+    assert_eq!(names("cache -has:todo"), vec!["cache_done"]);
+    assert_eq!(names("status:done"), vec!["cache_done"]);
 }

@@ -58,7 +58,7 @@ describe("presentation deck schema", () => {
     assert.match(html, /class="bg-brand-dark slide-role-opener"[^>]*data-slide-id="title"/);
     assert.match(
       html,
-      /data-slide-id="title"[\s\S]*class="slide-layout slide-layout--title"[\s\S]*<h2>reqlan<\/h2>[\s\S]*class="subtitle">quality code at agentic velocity<\/p>[\s\S]*class="title-card title-card--brand"[\s\S]*reqlan-qr\.svg[\s\S]*href="https:\/\/reqlan\.com\/"[\s\S]*href="https:\/\/github\.com\/littletuna4\/reqlan"/,
+      /data-slide-id="title"[\s\S]*class="slide-layout slide-layout--title"[\s\S]*<h2>reqlan<\/h2>[\s\S]*class="subtitle">quality code at agentic velocity<\/p>[\s\S]*class="title-card title-card--brand"[\s\S]*reqlan-qr\.svg[\s\S]*href="https:\/\/reqlan\.com\/"[\s\S]*href="https:\/\/github\.com\/littletuna4\/reqlan"[\s\S]*class="title-footer"[\s\S]*datetime="2026-12-07"[\s\S]*7 December 2026[\s\S]*class="title-footer__context">Brisbane</,
     );
     const rest = html.replace(
       /<section\b[^>]*data-slide-id="title"[\s\S]*?<\/section>/,

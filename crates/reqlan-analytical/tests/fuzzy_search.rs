@@ -85,3 +85,33 @@ fn workspace_index_fuzzy_search_includes_comment_code_files() {
 
     std::fs::remove_dir_all(&root).ok();
 }
+
+// rq:["../../../reqlan rq/core_analysis/search_filters.rq".search_filter_scope]
+#[test]
+fn workspace_index_fuzzy_search_applies_attribute_filters() {
+    let root = scratch("fuzzy-filters");
+    std::fs::write(
+        root.join("todo.rq"),
+        "open {\n    a\n    @status draft\n    @todo x\n}\nshipped {\n    b\n    @status done\n}\n",
+    )
+    .unwrap();
+    let storage = root.join(".reqlan-index");
+    std::fs::create_dir_all(&storage).unwrap();
+    let mut runtime = WorkspaceIndexRuntime::open(&root, Some(&storage)).unwrap();
+    runtime.ensure_ready().unwrap();
+
+    let mut names = |query: &str| -> Vec<String> {
+        runtime
+            .fuzzy_search(query, Some(8), true, None)
+            .unwrap()
+            .hits
+            .into_iter()
+            .map(|hit| hit.name)
+            .collect()
+    };
+    assert_eq!(names("status:done -has:todo"), vec!["shipped"]);
+    assert_eq!(names("has:todo"), vec!["open"]);
+    assert_eq!(names("op status~dra"), vec!["open"]);
+
+    std::fs::remove_dir_all(&root).ok();
+}

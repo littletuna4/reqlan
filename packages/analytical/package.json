@@ -37,6 +37,10 @@
     "./defaults": {
       "types": "./out/core/defaults.d.ts",
       "default": "./out/core/defaults.js"
+    },
+    "./search-filter-help": {
+      "types": "./out/core/search-filter-help.d.ts",
+      "default": "./out/core/search-filter-help.js"
     }
   },
   "scripts": {

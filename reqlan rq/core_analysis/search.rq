@@ -8,6 +8,7 @@ import "../../packages/cli/src/commands/search.ts" as search_cli
 search {
     Search over the requirement graph — find ideas by name, body, tags, and related signals.
     Surfaces: [fuzzy_search], [file_search], [contextual_search], [semantic_search], [katz_search].
+    Attribute filters in the query: ["./search_filters.rq".search_filter_syntax].
     Consumed by CLI `reqlan search`, MCP/chat tools, Ideas Summary, and the activity-bar search pane.
     Rust ranking engine: ["./rust_port.rq".search_rust].
     @todo flesh out shared search UX / ranking contract across surfaces
@@ -21,6 +22,7 @@ fuzzy_search {
     Ranking engine: ["./rust_port.rq".search_rust] `reqlan-search` (`fuzzy_search` / `search_ideas`).
     Also returns [file_search] hits mixed into the same ranked list (kind `file`).
     Pagination: [fuzzy_search_pages].
+    Applies ["./search_filters.rq".search_filter_syntax] before ranking.
     Activity-bar search calls [native_workspace_index] `NativeWorkspaceIndex.fuzzySearch` so the host never copies the idea catalog into JS.
     Client-side highlight helpers stay in [fuzzy_search_impl].
     @tests (
@@ -153,6 +155,7 @@ unified_search {
     Applies Katz centrality bias: score *= (1 + katzScore) for idea hits.
     Dynamic candidate cap: limit * 8 (min 16) for non-empty query; 400 for empty query.
     
+    Applies ["./search_filters.rq".search_filter_syntax] before scoring.
     Consumed by CLI `reqlan search` via [native_analysis_api] `searchRequirements`.
     @implementation (
         ["../../crates/reqlan-search/src/unified.rs"]

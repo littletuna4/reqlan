@@ -209,7 +209,12 @@ intro_presenter_card {
     The photo request sends no referrer, so a local http page can load it.
     When the photo does not load, the card shows the initials TC.
     The small card links to the maker site.
-    The three cards use a dark panel, light text, and a thin aqua border so they stay in the brand palette and stay readable on the dark slide.
+    A thin footer card spans the width of the slide, under the main pane and the two cards.
+    The footer shows the talk date and the talk context on one line.
+    The date is 7 December 2026.
+    The context is Brisbane.
+    The footer uses the same dark panel, light text, and thin aqua border as the other cards.
+    The three cards and the footer stay in the brand palette and stay readable on the dark slide.
     The slide is ["../../presentations/decks/intro-reqlan/01-title.html"].
     Style is in ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
     aligns with [slide_opener]

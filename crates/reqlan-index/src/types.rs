@@ -235,6 +235,8 @@ pub struct IdeaSummary {
     pub git_modified_at: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub git_change_count: Option<i64>,
+    #[serde(skip)]
+    pub attributes: IdeaAttributeMap,
 }
 
 pub const FILTER_NOT_PRESENT: &str = "__not_present__";
@@ -322,6 +324,7 @@ pub fn to_summary(record: &IdeaRecord) -> IdeaSummary {
         git_created_at: record.git_created_at.clone(),
         git_modified_at: record.git_modified_at.clone(),
         git_change_count: record.git_change_count,
+        attributes,
     }
 }
 

@@ -1,4 +1,4 @@
-use reqlan_index::{IdeaKind, IdeaSummary, IndexStore, FILTER_NOT_PRESENT};
+use reqlan_index::{AttributeValue, IdeaKind, IdeaSummary, IndexStore, FILTER_NOT_PRESENT};
 use reqlan_search::{
     filter_and_score_files, filter_and_score_ideas, fuzzy_search, match_query_tokens,
     normalize_search_separators, search_ideas, search_index, split_search_tokens, FuzzyHitKind,
@@ -24,6 +24,7 @@ fn idea_kind(name: &str, summary: &str, kind: IdeaKind) -> IdeaSummary {
         git_created_at: None,
         git_modified_at: None,
         git_change_count: None,
+        attributes: Default::default(),
     }
 }
 
@@ -235,4 +236,51 @@ fn pages_ranked_hits_with_offset_and_truncated() {
     );
     assert_eq!(last.hits.len(), 1);
     assert!(!last.truncated);
+}
+
+fn idea_with(name: &str, attributes: &[(&str, &str)]) -> IdeaSummary {
+    IdeaSummary {
+        attributes: attributes
+            .iter()
+            .map(|(key, value)| ((*key).to_string(), AttributeValue::Text((*value).to_string())))
+            .collect(),
+        ..idea(name, "cache layer")
+    }
+}
+
+// rq:["../../../reqlan rq/core_analysis/search_filters.rq".search_filter_scope]
+#[test]
+fn filters_restrict_hits_and_exclude_files() {
+    let ideas = vec![
+        idea_with("cache_done", &[("status", "done")]),
+        idea_with("cache_open", &[("status", "draft"), ("todo", "x")]),
+        idea_kind("cache_set", "cache layer", IdeaKind::Ideaset),
+    ];
+    let files = vec!["src/cache.rq".to_string()];
+    let options = SearchIdeasOptions { limit: Some(8), require_query: true, offset: 0 };
+
+    let unfiltered = search_index(&ideas, &files, "cache", options);
+    assert!(unfiltered.hits.iter().any(|hit| hit.kind == FuzzyHitKind::File));
+
+    let filtered = search_index(&ideas, &files, "cache -status:done", options);
+    let names: Vec<_> = filtered.hits.iter().map(|hit| hit.name.as_str()).collect();
+    assert_eq!(names, vec!["cache_open"]);
+}
+
+// rq:["../../../reqlan rq/core_analysis/search_filters.rq".search_filter_scope]
+#[test]
+fn filters_without_text_list_matches_even_when_query_required() {
+    let ideas = vec![
+        idea_with("beta", &[("todo", "x")]),
+        idea_with("alpha", &[("todo", "y")]),
+        idea_with("gamma", &[]),
+    ];
+    let result = search_index(
+        &ideas,
+        &["src/todo.rq".to_string()],
+        "has:todo",
+        SearchIdeasOptions { limit: Some(8), require_query: true, offset: 0 },
+    );
+    let names: Vec<_> = result.hits.iter().map(|hit| hit.name.as_str()).collect();
+    assert_eq!(names, vec!["alpha", "beta"]);
 }

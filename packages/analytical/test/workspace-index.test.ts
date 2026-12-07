@@ -360,4 +360,20 @@ describe('WorkspaceIndex', () => {
         }
         await index.deactivate();
     });
+
+    // rq:["../../../reqlan rq/core_analysis/search_filters.rq".search_filter_scope]
+    test('fuzzySearch applies attribute filters', async () => {
+        const root = await writeWorkspace({
+            'todo.rq': 'open {\n    a\n    @status draft\n    @todo x\n}\nshipped {\n    b\n    @status done\n}\n'
+        });
+        const index = new WorkspaceIndex(join(root, '.reqlan'), root);
+        await index.activate();
+
+        const names = (query: string) =>
+            index.fuzzySearch(query, { limit: 8, requireQuery: true }).hits.map(hit => hit.name);
+        expect(names('status:done -has:todo')).toEqual(['shipped']);
+        expect(names('has:todo')).toEqual(['open']);
+        expect(names('op status~dra')).toEqual(['open']);
+        await index.deactivate();
+    });
 });

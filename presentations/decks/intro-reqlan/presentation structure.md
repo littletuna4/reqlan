@@ -19,8 +19,9 @@
 - sub sub title: a light weight toolset that helps deliver detailed, coherent, long lasting specification that align with the system you actually want.
 - author card: photo, name, title
 - links and qr
+- thin footer card: date, context
 
--Layout as left aligned main with a large logo, then two cards on the right: a large one for the qr and links, a smaller one underneath with the headshot above the name and title.
+-Layout as left aligned main with a large logo, then two cards on the right: a large one for the qr and links, a smaller one underneath with the headshot above the name and title. A thin footer card spans the bottom and shows the date and the context.
 
 ## Phase 2: Audience Alignment
 
@@ -52,6 +53,7 @@
 - Gather requirements
 - translate requirements into specification
 - Understand things deeply
+- track todo list/project charter
 
 ### What are the trends in software systems:
 
@@ -59,10 +61,17 @@
   - relays & actions -> machine code -> assembly language -> intermediate language -> low level lang -> high level lang -> some objective
   - with engineering, we might add a specification, contracts, mgmt.
   - the better you understand this stack, the better you can operate the higher level tools.
+  - assertion -> responsibility/acceptance for automated desicion making is a function of trust, not of determinism. determinism is just one piece of what makes a systme trustworthy.
 - Declaritive vs imperitive system design.
-  - The gold standard of a tool is a declaritive language
+  - Assertion: The gold standard of a tool is a declaritive language
 
-Assertion -> the ide, lsps etc will not be replaced by chat window, because there is still value in understanding how things work.
+- assertion: there will be more personal software - make sense to keep requirements beside code in a context a harness can easily access it.
+
+- Assertion -> the ide, lsps etc will not be replaced by chat window, because there is still value in understanding how things work. (And even if super intelligence comes along and makes us understanding systems redundant - technical people will still like to.)
+
+- questionable assertion -> LLMs will speak text
+  - they do wel
+  - computer use is currently developing much slower than verifiable tools
 
 ## Phase 3: Hello reqlan
 
@@ -77,7 +86,11 @@ Assertion -> the ide, lsps etc will not be replaced by chat window, because ther
 
 ### Why not markdown
 
-- D.R.Y. remains
+- poor listing
+  - this started because i was designing an application, and managing a todo list became long and unruly
+  - semantics are webby - not listy
+  - status tracking etc requires static analsysis or an application - why not bake it into the text.
+- maintaining D.R.Y. specifications is a bit clunky.
 - poor atomicity.
 - competing standards
 - built for readmes - not specification.
@@ -110,6 +123,7 @@ Also, it can be:
 - refernences
 - import aliasaes
 - familiar syntax
+- incode comment references
 
 ### Bases and an example project
 
@@ -135,9 +149,22 @@ Also, it can be:
   - `reqlan click`
 - graph visualisaion
 
+premise of click:
+
+- read atomic "ideas" not whole files and guests a line numbers
+- c
+
+premise of rope:
+
+-> assertions: verifiability
+-> untested assertion: context efficiency of atomic semantics search/navigation
+
 ### Export
 
 - static html exports
+- md
+- json...
+- example qr reqlan.com/spec
 
 ### Agentic interfaces
 
@@ -150,11 +177,19 @@ Also, it can be:
   - Improves the verifiability of your specs (at least topologically)
 - Ingestion files
   - for imperitive requirments.
+- js test requiring rq integratoin
 
 ### Known limitations:
 
-- LLM training
-  - llms don't have fantastic in-weight - takes some time to build it in context.
+- traction
+  - LLM training
+    - llms don't have fantastic in-weight syntax support
+      - some initial manual effort required to develop repo patterns, then they seem to do ok.
+- symbolic references
+- skills don't really lean on context efficient `click` and `rope` functions.
+  - not benchmarked -> still uncertain
+- wildcard links pretty untested (I just haven't really used them)
+- alot of this was built in my ai-psychosis phase - although I do remain confident in it as a consequence of daily use, and test converage.
 
 ## Phase 4: Under the hood.
 
@@ -164,9 +199,21 @@ Also, it can be:
 - core language analysis
   - parser
     - tokeniser
-    -
+- lang
 - lsp
   - linker
-- cli
+- cli & utilities
+  - check...
+- ci-cd
 
-### How to support
+### Thankyou questions support/links
+
+- Thankyou question
+- link/prompt to star on github
+- issues welcome for now
+- linkedin
+- link to the presentation
+- recommended books:
+  - Six Degrees: The Science of a Connected Age by Duncan J. Watts
+
+similar layout to title slide.

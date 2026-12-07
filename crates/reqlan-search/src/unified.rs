@@ -1,7 +1,11 @@
+//! rq:["../../../reqlan rq/core_analysis/search.rq".unified_search]
+//! rq:["../../../reqlan rq/core_analysis/search_filters.rq".search_filter_scope]
+
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 use crate::contextual::{hop_distances_from_centers, CONTEXT_UNREACHABLE_HOP};
+use crate::filter::parse_search_query;
 use crate::fuzzy::{file_basename, file_stem, match_query_tokens, split_search_tokens};
 use crate::katz::katz_centrality;
 use reqlan_index::{EdgeRecord, IdeaKind, IdeaSummary, IndexStore, StoreError};
@@ -173,8 +177,10 @@ pub fn unified_search(
     let require_query = options.require_query;
     let context_idea_ids: &[String] = context_idea_ids.unwrap_or(&[]);
 
-    let raw_needle = query.trim().to_lowercase();
-    if raw_needle.is_empty() && require_query {
+    let parsed = parse_search_query(query);
+    let text = parsed.text.as_str();
+    let raw_needle = text.trim().to_lowercase();
+    if raw_needle.is_empty() && require_query && !parsed.has_filters() {
         return Ok(UnifiedSearchResult { hits: vec![], total: 0, truncated: false });
     }
 
@@ -182,13 +188,18 @@ pub fn unified_search(
         if raw_needle.is_empty() { 400 } else { ((limit as f64) * 8.0).max(16.0) as usize };
 
     let ideas = store.list_all_ideas()?;
-    let files = store.list_document_uris()?;
+    let files = if parsed.has_filters() { Vec::new() } else { store.list_document_uris()? };
 
     let mut candidates: Vec<UnifiedSearchHit> =
         Vec::with_capacity(ideas.len().min(candidate_cap) + files.len().min(candidate_cap / 4));
 
     for idea in ideas {
-        let (score, reasons) = unified_text_score(store, &idea, &idea.file_uri, query);
+        if parsed.has_filters()
+            && (idea.kind == IdeaKind::Ideaset || !parsed.matches(&idea.attributes))
+        {
+            continue;
+        }
+        let (score, reasons) = unified_text_score(store, &idea, &idea.file_uri, text);
         if score > 0.0 {
             candidates.push(UnifiedSearchHit {
                 id: idea.id,
@@ -220,9 +231,10 @@ pub fn unified_search(
                 git_created_at: None,
                 git_modified_at: None,
                 git_change_count: None,
+                attributes: Default::default(),
             },
             &file_uri,
-            query,
+            text,
         );
         if score > 0.0 {
             candidates.push(UnifiedSearchHit {

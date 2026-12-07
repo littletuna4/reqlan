@@ -1,0 +1,122 @@
+from "./search.rq" import search, fuzzy_search, unified_search
+from "./export.rq" import export_pipeline
+import "../../crates/reqlan-search/src/filter.rs" as filter_impl
+import "../../packages/analytical/src/core/search-filter-help.ts" as filter_help_impl
+
+search_filter_syntax {
+    A search query is a list of terms separated by whitespace.
+    A term that has the form of a filter is an attribute filter. All other terms are free text.
+    Free text is ranked by [search] as usual.
+    All filters must match (AND).
+    A quoted phrase (`"a:b"`) is always free text.
+    A quoted value (`owner:"Jane Doe"`) is one value.
+    A term with no key or no value (`has:`, `status:`, `:done`) is free text.
+    Filter forms: [search_filter_has], [search_filter_fuzzy_key], [search_filter_exact_value], [search_filter_fuzzy_value], [search_filter_negation].
+    Value rules: [search_filter_value_match]. Result rules: [search_filter_scope]. Help: [search_filter_help].
+    [fuzzy_search], [unified_search], and [export_pipeline] parse the query with one parser.
+    @implementation ( [filter_impl] )
+    @tests (
+        ["../../crates/reqlan-search/tests/filter.rs:parses_free_text_and_filters_together"]
+        ["../../crates/reqlan-search/tests/filter.rs:quoted_phrase_stays_free_text"]
+        ["../../crates/reqlan-search/tests/filter.rs:quoted_value_is_one_value"]
+        ["../../crates/reqlan-search/tests/filter.rs:malformed_terms_stay_free_text"]
+    )
+    @status done
+}
+
+search_filter_has {
+    `has:key` matches ideas that have the attribute `key`.
+    `has` is a reserved key. It cannot be used as an attribute name in a value filter.
+    @implementation ( [filter_impl] )
+    @tests (
+        ["../../crates/reqlan-search/tests/filter.rs:parses_each_filter_form"]
+        ["../../crates/reqlan-search/tests/filter.rs:has_matches_any_value_kind"]
+    )
+    @status done
+}
+
+search_filter_fuzzy_key {
+    `has:~key` matches ideas that have one or more attributes whose name fuzzy-matches `key`.
+    Fuzzy matching ignores case and separators (`_`, `-`, `.`, whitespace) and accepts a character subsequence.
+    @implementation ( [filter_impl] )
+    @tests (
+        ["../../crates/reqlan-search/tests/filter.rs:parses_each_filter_form"]
+        ["../../crates/reqlan-search/tests/filter.rs:fuzzy_key_matches_subsequence_of_attribute_name"]
+    )
+    @status done
+}
+
+search_filter_exact_value {
+    `key:value` matches ideas whose attribute `key` has the value `value`.
+    @implementation ( [filter_impl] )
+    @tests (
+        ["../../crates/reqlan-search/tests/filter.rs:parses_each_filter_form"]
+        ["../../crates/reqlan-search/tests/filter.rs:exact_value_matches_text_list_and_flag"]
+    )
+    @status done
+}
+
+search_filter_fuzzy_value {
+    `key~value` matches ideas whose attribute `key` has a value that fuzzy-matches `value`.
+    Fuzzy matching is the same as in [search_filter_fuzzy_key].
+    @implementation ( [filter_impl] )
+    @tests (
+        ["../../crates/reqlan-search/tests/filter.rs:parses_each_filter_form"]
+        ["../../crates/reqlan-search/tests/filter.rs:fuzzy_value_ignores_separators_and_accepts_subsequence"]
+    )
+    @status done
+}
+
+search_filter_negation {
+    A `-` before a filter inverts it.
+    `-has:key` matches ideas that do not have the attribute `key`.
+    `-key:value` matches ideas that do not have that value, including ideas that do not have `key`.
+    A `-` before free text is part of the free text.
+    @implementation ( [filter_impl] )
+    @tests (
+        ["../../crates/reqlan-search/tests/filter.rs:negation_inverts_each_form"]
+    )
+    @status done
+}
+
+search_filter_value_match {
+    Value comparison ignores case and trims whitespace.
+    A list value matches when one element matches.
+    A flag value matches `true` or `false`.
+    @implementation ( [filter_impl] )
+    @tests (
+        ["../../crates/reqlan-search/tests/filter.rs:exact_value_matches_text_list_and_flag"]
+    )
+    @status done
+}
+
+search_filter_scope {
+    When a query has one or more filters, the results are ideas only. File hits and ideasets are not returned.
+    A query with filters and no free text returns all ideas that match the filters, ranked by name.
+    @implementation (
+        ["../../crates/reqlan-search/src/fuzzy.rs"]
+        ["../../crates/reqlan-search/src/unified.rs"]
+        ["../../crates/reqlan-export/src/snapshot/filter.rs"]
+    )
+    @tests (
+        ["../../crates/reqlan-search/tests/fuzzy.rs:filters_restrict_hits_and_exclude_files"]
+        ["../../crates/reqlan-search/tests/fuzzy.rs:filters_without_text_list_matches_even_when_query_required"]
+        ["../../crates/reqlan-search/tests/unified.rs:unified_search_applies_filters"]
+        ["../../crates/reqlan-export/tests/json_export.rs:json_export_filter_ands_all_terms"]
+        ["../../crates/reqlan-analytical/tests/fuzzy_search.rs:workspace_index_fuzzy_search_applies_attribute_filters"]
+        ["../../packages/analytical/test/workspace-index.test.ts:fuzzySearch applies attribute filters"]
+    )
+    @status done
+}
+
+search_filter_help {
+    One help text describes [search_filter_syntax] with examples.
+    `reqlan search --help` and the MCP `click` tool description show this text.
+    The activity-bar search hint shows a one-line summary and the full text as a tooltip.
+    `reqlan export --filter` refers to `reqlan search --help`.
+    @implementation ( [filter_help_impl] )
+    @tests (
+        ["../../packages/cli/test/search-help.test.ts"]
+    )
+    @status done
+}

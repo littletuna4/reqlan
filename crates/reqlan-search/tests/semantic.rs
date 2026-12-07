@@ -21,6 +21,7 @@ fn summary(name: &str, file_uri: &str, text: &str, tags: &[&str]) -> IdeaSummary
         git_created_at: None,
         git_modified_at: None,
         git_change_count: None,
+        attributes: Default::default(),
     }
 }
 

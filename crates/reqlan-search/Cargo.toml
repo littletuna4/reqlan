@@ -10,3 +10,6 @@ description = "Fuzzy, contextual, and semantic ranking over the ideas index"
 [dependencies]
 reqlan-index = { path = "../reqlan-index" }
 serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

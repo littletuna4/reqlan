@@ -1,4 +1,8 @@
+/**
+ * rq:["../../../../reqlan rq/core_analysis/search_filters.rq".search_filter_help]
+ */
 import { Command, Option } from 'clipanion';
+import { SEARCH_FILTER_HELP } from '@reqlan/analytical/core';
 import { withAnalysisApi } from '../runtime.js';
 import { emit } from '../output.js';
 
@@ -6,9 +10,12 @@ export class SearchCommand extends Command {
     static override paths = [['search']];
 
     static override usage = Command.Usage({
-        description: 'Search requirements by keyword across names, summaries, tags, and references.',
+        description: 'Search requirements by keyword and attribute filters across names, summaries, tags, and references.',
+        details: SEARCH_FILTER_HELP,
         examples: [
             ['Search ideas', '$0 search "cli package"'],
+            ['Open work that is not done', '$0 search "has:todo -status:done"'],
+            ['Text plus fuzzy value', '$0 search "cache status~prog"'],
             ['Limit results', '$0 search parse --limit 5 --json'],
             [
                 'Bias by context',

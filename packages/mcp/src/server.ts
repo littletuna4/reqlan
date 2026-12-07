@@ -4,6 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import {
   openAnalysisApi,
+  SEARCH_FILTER_HELP,
   type BrokenReferenceDto,
   type CheckOptions,
   type ClickOptions,
@@ -217,6 +218,7 @@ function blank(value: string | undefined): string | undefined {
  * rq:["../../../reqlan rq/extension/agent/skills-and-mcp.rq".mcp_click_retrieval]
  * rq:["../../../reqlan rq/extension/agent/skills-and-mcp.rq".mcp_check]
  * rq:["../../../reqlan rq/extension/agent/skills-and-mcp.rq".mcp_diff]
+ * rq:["../../../reqlan rq/core_analysis/search_filters.rq".search_filter_help]
  */
 export function createReqlanMcpServer(api: McpAnalysisApi): McpServer {
   const server = new McpServer({
@@ -228,11 +230,12 @@ export function createReqlanMcpServer(api: McpAnalysisApi): McpServer {
     "click",
     {
       description:
-        "Canonical search and retrieval. Return compact context for an idea name, path#idea, .rq file, or indexed code file. No match uses search. More than one match is ranked by distance from ideas already in the session. A unique match returns idea content plus outbound, backlink, and sibling names (no edges). A second click on the same centre in this session returns connected content. Always pass sessionKey from the prior click on the next call. Use this tool instead of search, list, file context, local graph, or subtree dumps.",
+        "Canonical search and retrieval. Return compact context for an idea name, path#idea, .rq file, or indexed code file. No match uses search. More than one match is ranked by distance from ideas already in the session. A unique match returns idea content plus outbound, backlink, and sibling names (no edges). A second click on the same centre in this session returns connected content. Always pass sessionKey from the prior click on the next call. Use this tool instead of search, list, file context, local graph, or subtree dumps.\n\n" +
+        SEARCH_FILTER_HELP,
       inputSchema: {
         target: z
           .string()
-          .describe("Idea name, path#idea, .rq file, or indexed code file"),
+          .describe("Idea name, path#idea, .rq file, indexed code file, or search query with attribute filters"),
         sessionKey: z
           .string()
           .optional()

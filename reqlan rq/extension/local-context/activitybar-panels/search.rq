@@ -34,6 +34,7 @@ search_pane {
     [search_progress]
     [search_pane_seed]
     [search_pane_match_highlighting]
+    [search_pane_filters]
     @tests (
         ["../../../../packages/extension/webviews/activity-bar/components/SearchPane.svelte"]
         ["../../../../packages/extension/webviews/activity-bar/state/app.svelte.ts"]
@@ -53,6 +54,15 @@ search_pane_query {
         ["../../../../packages/analytical/test/workspace-index.test.ts:fuzzySearch ranks from the native index without listing all ideas in JS"]
         ["../../../../packages/extension/webviews/activity-bar/state/app.svelte.ts"]
         ["../../../../crates/reqlan-analytical/tests/fuzzy_search.rs:workspace_index_fuzzy_search_ranks_without_exporting_catalog"]
+    )
+    @status done
+}
+
+search_pane_filters {
+    [search_pane] accepts ["../../../core_analysis/search_filters.rq".search_filter_syntax] through [core_search.fuzzy_search].
+    The empty-query hint shows ["../../../core_analysis/search_filters.rq".search_filter_help].
+    @implementation (
+        ["../../../../packages/extension/webviews/activity-bar/components/SearchPane.svelte"]
     )
     @status done
 }

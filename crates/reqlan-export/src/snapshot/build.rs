@@ -66,10 +66,7 @@ pub fn build_export_snapshot(
     } else {
         store.list_all_ideas()?
     };
-    let raw = store.all_idea_records()?;
-    let raw_by_id: HashMap<String, String> =
-        raw.iter().map(|record| (record.id.clone(), record.attributes_json.clone())).collect();
-    let summaries = filter_export_ideas(summaries, &raw_by_id, request);
+    let summaries = filter_export_ideas(summaries, request);
     let edges = store.get_all_edges()?;
     let idea_lookup: HashMap<String, IdeaSummary> =
         summaries.iter().map(|idea| (idea.id.clone(), idea.clone())).collect();
@@ -77,7 +74,7 @@ pub fn build_export_snapshot(
     // rq:["../../../../reqlan rq/core_analysis/html_export.rq".html_export_katz_column]
     let katz_scores = katz_centrality(&node_ids, &citation_edge_pairs(&node_ids, &edges));
 
-    let mut ideas = build_idea_records(&summaries, &raw_by_id, &edges, &idea_lookup, &katz_scores);
+    let mut ideas = build_idea_records(&summaries, &edges, &idea_lookup, &katz_scores);
     let by_status = rollup_statuses(&ideas);
     let by_tag = rollup_tags(&ideas);
     let mut clusters = build_cluster_records(&ideas, &cluster_strategy);

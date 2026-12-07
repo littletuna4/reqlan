@@ -5,12 +5,11 @@ use super::util::{resolve_referenced_file_path, slugify};
 use crate::types::{
     ExportAncestorChain, ExportIdea, ExportIdeaReferenceGroups, ExportReferenceRow,
 };
-use reqlan_index::{parse_attributes, EdgeRecord, IdeaSummary};
+use reqlan_index::{EdgeRecord, IdeaSummary};
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 pub(crate) fn build_idea_records(
     summaries: &[IdeaSummary],
-    raw_by_id: &HashMap<String, String>,
     edges: &[EdgeRecord],
     idea_lookup: &HashMap<String, IdeaSummary>,
     katz_scores: &HashMap<String, f64>,
@@ -18,8 +17,7 @@ pub(crate) fn build_idea_records(
     let mut records: Vec<ExportIdea> = summaries
         .iter()
         .map(|summary| {
-            let attributes =
-                raw_by_id.get(&summary.id).map(|json| parse_attributes(json)).unwrap_or_default();
+            let attributes = summary.attributes.clone();
             let file_segments = summary
                 .file_uri
                 .split('/')

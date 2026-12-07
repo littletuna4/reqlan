@@ -793,6 +793,7 @@ mod tests {
             git_created_at: None,
             git_modified_at: None,
             git_change_count: None,
+            attributes: Default::default(),
         }];
         let source = "// rq:[alpha]\n// rq:[missing_idea]\n";
         let unresolved =
@@ -818,6 +819,7 @@ mod tests {
             git_created_at: None,
             git_modified_at: None,
             git_change_count: None,
+            attributes: Default::default(),
         }];
         let source = "// rq:[\"@/reqs/demo.rq\".alpha]\n// rq:[\"@/reqs/demo.rq\".missing]\n";
         let unresolved = unresolved_comment_references::<IdeaSummary>(

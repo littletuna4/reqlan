@@ -3,7 +3,9 @@
 //! rq:["../../../reqlan rq/core_analysis/search.rq".fuzzy_search_whitespace]
 //! rq:["../../../reqlan rq/core_analysis/search.rq".file_search]
 //! rq:["../../../reqlan rq/core_analysis/search.rq".fuzzy_search_pages]
+//! rq:["../../../reqlan rq/core_analysis/search_filters.rq".search_filter_scope]
 
+use crate::filter::{parse_search_query, SearchQuery};
 use reqlan_index::{IdeaKind, IdeaSummary, IndexStore, StoreError};
 use serde::{Deserialize, Serialize};
 
@@ -69,13 +71,14 @@ pub fn search_index(
     query: &str,
     options: SearchIdeasOptions,
 ) -> FuzzySearchResult {
-    let trimmed = query.trim();
-    if options.require_query && trimmed.is_empty() {
+    let parsed = parse_search_query(query);
+    let text = parsed.text.trim();
+    if options.require_query && text.is_empty() && !parsed.has_filters() {
         return FuzzySearchResult { hits: Vec::new(), total: 0, truncated: false };
     }
-    let mut ranked = filter_and_score_ideas(ideas, trimmed);
-    if !trimmed.is_empty() {
-        ranked.extend(filter_and_score_files(file_uris, trimmed));
+    let mut ranked = score_ideas(ideas, &parsed);
+    if !text.is_empty() && !parsed.has_filters() {
+        ranked.extend(filter_and_score_files(file_uris, text));
         rank_hits(&mut ranked);
     }
     paginate_hits(ranked, options)
@@ -138,12 +141,16 @@ pub fn split_search_tokens(value: &str) -> Vec<String> {
 }
 
 pub fn filter_and_score_ideas(ideas: &[IdeaSummary], query: &str) -> Vec<FuzzySearchHit> {
-    let raw_needle = query.trim().to_lowercase();
+    score_ideas(ideas, &parse_search_query(query))
+}
+
+fn score_ideas(ideas: &[IdeaSummary], query: &SearchQuery) -> Vec<FuzzySearchHit> {
+    let raw_needle = query.text.trim().to_lowercase();
     let needle = normalize_search_separators(&raw_needle);
     let query_tokens = split_search_tokens(&raw_needle);
     let mut scored: Vec<FuzzySearchHit> = ideas
         .iter()
-        .filter(|idea| idea.kind != IdeaKind::Ideaset)
+        .filter(|idea| idea.kind != IdeaKind::Ideaset && query.matches(&idea.attributes))
         .filter_map(|idea| {
             let score = if raw_needle.is_empty() {
                 1.0

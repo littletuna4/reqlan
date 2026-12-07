@@ -21,6 +21,7 @@ export type {
     BarrelPageResult
 } from '../core/barrel-page.js';
 export { toWorkspaceRelativePath } from '../core/path-relative.js';
+export { SEARCH_FILTER_HELP, SEARCH_FILTER_HINT } from '../core/search-filter-help.js';
 export type {
     CompletionSummary,
     FileRelatedRequirements,

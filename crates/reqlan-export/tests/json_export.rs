@@ -34,3 +34,34 @@ fn json_export_lists_persisted_ideas() {
     assert!(written.contains("\"demo\""));
     std::fs::remove_dir_all(&output_dir).ok();
 }
+
+// rq:["../../../reqlan rq/core_analysis/search_filters.rq".search_filter_scope]
+#[test]
+fn json_export_filter_ands_all_terms() {
+    let mut store = IndexStore::open_in_memory().unwrap();
+    let document = extract_indexed_document(
+        "demo.rq",
+        "open {\n    a\n    @status draft\n    @todo x\n}\nshipped {\n    b\n    @status done\n    @todo y\n}\nplain {\n    c\n}\n",
+        &ExtractOptions::default(),
+    );
+    store.persist_extracted(document, None).unwrap();
+    let names = |filter: &str| -> Vec<String> {
+        let request = ExportRequest {
+            format: ExportFormat::Json,
+            workspace_root: PathBuf::from("/workspace"),
+            filter: Some(filter.into()),
+            ..ExportRequest::default()
+        };
+        let mut names: Vec<String> = build_export_snapshot(&store, &request)
+            .unwrap()
+            .ideas
+            .into_iter()
+            .map(|idea| idea.name)
+            .collect();
+        names.sort();
+        names
+    };
+    assert_eq!(names("has:todo -status:done"), vec!["open"]);
+    assert_eq!(names("-has:todo"), vec!["plain"]);
+    assert_eq!(names("has:todo"), vec!["open", "shipped"]);
+}

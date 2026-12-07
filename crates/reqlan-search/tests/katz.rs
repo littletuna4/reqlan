@@ -22,6 +22,7 @@ fn idea(name: &str) -> IdeaSummary {
         git_created_at: None,
         git_modified_at: None,
         git_change_count: None,
+        attributes: Default::default(),
     }
 }
 
