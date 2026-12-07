@@ -19,7 +19,50 @@ pub struct ParsedFileReference {
     pub file_path: String,
     pub line_start: Option<u32>,
     pub line_end: Option<u32>,
-    pub test_name: Option<String>,
+    /// Literal text after the first path `:`. rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+    pub anchor: Option<String>,
+}
+
+/// Occurrences of a file reference anchor in the target text.
+/// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AnchorMatch {
+    Missing,
+    /// Byte offset of the only occurrence.
+    Unique(usize),
+    /// Occurrence count (two or more).
+    Ambiguous(usize),
+}
+
+impl AnchorMatch {
+    pub fn count(self) -> usize {
+        match self {
+            AnchorMatch::Missing => 0,
+            AnchorMatch::Unique(_) => 1,
+            AnchorMatch::Ambiguous(count) => count,
+        }
+    }
+}
+
+/// Literal, case-sensitive search. Overlapping occurrences count.
+pub fn find_anchor(text: &str, anchor: &str) -> AnchorMatch {
+    if anchor.is_empty() {
+        return AnchorMatch::Missing;
+    }
+    let mut first = None;
+    let mut count = 0usize;
+    let mut from = 0usize;
+    while let Some(found) = text[from..].find(anchor) {
+        let at = from + found;
+        first.get_or_insert(at);
+        count += 1;
+        from = at + text[at..].chars().next().map_or(1, char::len_utf8);
+    }
+    match first {
+        None => AnchorMatch::Missing,
+        Some(at) if count == 1 => AnchorMatch::Unique(at),
+        Some(_) => AnchorMatch::Ambiguous(count),
+    }
 }
 
 pub fn default_import_roots() -> Vec<ImportRootMapping> {
@@ -85,8 +128,8 @@ pub fn unquote_path(value: &str) -> String {
 
 pub fn parse_file_reference_string(file: &str) -> ParsedFileReference {
     let (without_line, line_start, line_end) = strip_line_suffix(file);
-    let (file_path, test_name) = strip_test_name_suffix(&without_line);
-    ParsedFileReference { file_path, line_start, line_end, test_name }
+    let (file_path, anchor) = strip_anchor_suffix(&without_line);
+    ParsedFileReference { file_path, line_start, line_end, anchor }
 }
 
 /// Resolve an authored path the way `resolveDocumentPathUri` does for index URIs.
@@ -254,7 +297,7 @@ fn strip_line_suffix(file: &str) -> (String, Option<u32>, Option<u32>) {
     (file[..pos].to_string(), line_start, line_end)
 }
 
-fn strip_test_name_suffix(file: &str) -> (String, Option<String>) {
+fn strip_anchor_suffix(file: &str) -> (String, Option<String>) {
     let bytes = file.as_bytes();
     for index in 0..bytes.len() {
         if bytes[index] != b':' {
@@ -263,11 +306,11 @@ fn strip_test_name_suffix(file: &str) -> (String, Option<String>) {
         if is_uri_scheme_colon(bytes, index) || is_windows_drive_colon(bytes, index) {
             continue;
         }
-        let test_name = &file[index + 1..];
-        if test_name.is_empty() {
+        let anchor = &file[index + 1..];
+        if anchor.is_empty() {
             return (file.to_string(), None);
         }
-        return (file[..index].to_string(), Some(test_name.to_string()));
+        return (file[..index].to_string(), Some(anchor.to_string()));
     }
     (file.to_string(), None)
 }
@@ -335,11 +378,24 @@ mod tests {
         assert_eq!(resolve_rq_path("~/target.rq", "pkg/a.rq", &roots), "lib/target.rq");
     }
 
+    // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
     #[test]
-    fn strips_test_name_and_line_suffix() {
+    fn find_anchor_counts_literal_occurrences() {
+        assert_eq!(find_anchor("test('a')\ntest('b')\n", "test('b')"), AnchorMatch::Unique(10));
+        assert_eq!(find_anchor("alpha\n", "beta"), AnchorMatch::Missing);
+        assert_eq!(find_anchor("Beta\n", "beta"), AnchorMatch::Missing);
+        assert_eq!(
+            find_anchor("lists items\nlists items and more\n", "lists items"),
+            AnchorMatch::Ambiguous(2)
+        );
+        assert_eq!(find_anchor("aaa", "aa"), AnchorMatch::Ambiguous(2));
+    }
+
+    #[test]
+    fn strips_anchor_and_line_suffix() {
         let parsed = parse_file_reference_string("src/app.test.ts:lists items");
         assert_eq!(parsed.file_path, "src/app.test.ts");
-        assert_eq!(parsed.test_name.as_deref(), Some("lists items"));
+        assert_eq!(parsed.anchor.as_deref(), Some("lists items"));
         let lined = parse_file_reference_string("src/app.tsL#3-4");
         assert_eq!(lined.file_path, "src/app.ts");
         assert_eq!(lined.line_start, Some(3));
@@ -347,21 +403,18 @@ mod tests {
     }
 
     #[test]
-    fn test_name_suffix_keeps_colons_in_the_title() {
+    fn anchor_keeps_colons_after_the_first() {
         let parsed = parse_file_reference_string(
             "../../packages/language/test/comment-in-string.test.ts:e2e: real block comments still hide body text",
         );
         assert_eq!(parsed.file_path, "../../packages/language/test/comment-in-string.test.ts");
-        assert_eq!(
-            parsed.test_name.as_deref(),
-            Some("e2e: real block comments still hide body text")
-        );
+        assert_eq!(parsed.anchor.as_deref(), Some("e2e: real block comments still hide body text"));
         let windows = parse_file_reference_string(r"C:\Users\tony\foo.ts:e2e: lists items");
         assert_eq!(windows.file_path, r"C:\Users\tony\foo.ts");
-        assert_eq!(windows.test_name.as_deref(), Some("e2e: lists items"));
+        assert_eq!(windows.anchor.as_deref(), Some("e2e: lists items"));
         let uri = parse_file_reference_string("https://host/app.test.ts:e2e: lists items");
         assert_eq!(uri.file_path, "https://host/app.test.ts");
-        assert_eq!(uri.test_name.as_deref(), Some("e2e: lists items"));
+        assert_eq!(uri.anchor.as_deref(), Some("e2e: lists items"));
     }
 
     #[test]

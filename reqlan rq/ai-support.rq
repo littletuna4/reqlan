@@ -19,7 +19,7 @@ special_attributes {
     When creating or updating ideas, skills MUST set:
     - `@status` — lifecycle (`draft` | `pending` | `in-progress` | `done` | …)
     - `@todo` — open gaps / follow-ups (bare or with a note)
-    - `@tests` — quoted test paths that prove the idea (optional `:test name` suffix)
+    - `@tests` — quoted test paths that prove the idea (optional `:anchor`, ["./language/syntax.rq".reference_file_anchor])
     Do not bury status, todos, or test links in body prose.
     @status done
 }

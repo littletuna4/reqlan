@@ -72,10 +72,13 @@ impl DocModel {
                     .or_else(|| self.file_definition(path))
                     .and_then(|target| self.definition_link(doc_uri, leaf, target))
             }
-            Some(
-                ReferenceTarget::File { span, file }
-                | ReferenceTarget::FileSymbol { span, file, .. },
-            ) => self
+            Some(ReferenceTarget::File { span, file }) => {
+                self.file_anchor_definition(byte, *span, file).or_else(|| {
+                    self.file_definition(file)
+                        .and_then(|target| self.definition_link(doc_uri, *span, target))
+                })
+            }
+            Some(ReferenceTarget::FileSymbol { span, file, .. }) => self
                 .file_definition(file)
                 .and_then(|target| self.definition_link(doc_uri, *span, target)),
             Some(ReferenceTarget::Url { .. } | ReferenceTarget::Wildcard { .. }) => None,
@@ -96,6 +99,27 @@ impl DocModel {
             return None;
         }
         Some(Location { uri: Url::from_file_path(file).ok()?, range: file_landing_range() })
+    }
+
+    /// On the anchor segment: the only anchor occurrence. On the path segment: the file start.
+    /// rq:["../../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+    fn file_anchor_definition(&self, byte: usize, span: Span, file: &str) -> Option<LocationLink> {
+        let anchor = self.file_anchor(span, file)?;
+        let uri = Url::from_file_path(&anchor.target.file).ok()?;
+        let origin = self.lines.range(&self.text, anchor.anchor_span.start, anchor.anchor_span.end);
+        let (origin, target) = match anchor.target.range {
+            Some(range) if span_has(anchor.anchor_span, byte) => (origin, range),
+            _ => (
+                self.lines.range(&self.text, anchor.path_span.start, anchor.path_span.end),
+                file_landing_range(),
+            ),
+        };
+        Some(LocationLink {
+            origin_selection_range: Some(origin),
+            target_uri: uri,
+            target_range: target,
+            target_selection_range: target,
+        })
     }
 
     fn idea_location<N>(

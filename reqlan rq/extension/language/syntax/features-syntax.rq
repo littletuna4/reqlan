@@ -118,13 +118,14 @@ file_references {
     A file reference should act as a link in the editor.
     If the target file is empty or has a parse error, the link should remain available and clickable, but should show a warning underline.
     If the target file is missing, show an error underline and do not create a document link — see ["../support/language-server-errors.rq".file_reference_errors].
+    With an anchor (["../../../language/syntax.rq".reference_file_anchor]), a click on the path opens the file start. A click on the anchor opens the only anchor occurrence and selects it.
     Same-file and imported idea bracket references use the same editor activation as file targets.
     See ["./features-syntax-highlighting.rq".editor_reference_activation].
 
-    Implemented by ["../../../../packages/language/src/reqlan-file-link-resolver.ts"], ["../../../../packages/language/src/reqlan-document-link-provider.ts"], ["../../../../packages/language/src/reqlan-definition-provider.ts"], and ["../../../../packages/language/src/reqlan-validator.ts"].
+    Implemented by ["../../../../packages/language/src/reqlan-file-link-resolver.ts"], ["../../../../packages/language/src/reqlan-document-link-provider.ts"], ["../../../../packages/language/src/reqlan-definition-provider.ts"], ["../../../../packages/language/src/reqlan-reference-at-position.ts"], ["../../../../packages/language/src/reqlan-validator.ts"], ["../../../../crates/reqlan-lsp/src/analysis/links.rs"], and ["../../../../crates/reqlan-lsp/src/analysis/definition.rs"].
     @tests (
-        ["../../../../packages/language/test/linking.test.ts:document links resolve test file references to the matching test"]
-        ["../../../../packages/language/test/references.test.ts:keeps colons inside the test name suffix"]
+        ["../../../../packages/language/test/linking.test.ts:file reference anchors link and go to the anchor text"]
+        ["../../../../crates/reqlan-lsp/tests/parity.rs:file_reference_anchor_navigates_to_the_anchor_and_reports_non_unique_anchors"]
         ["../../../../packages/language/test/linking.test.ts:classifyReferenceUri treats existing directories as folders"]
         ["../../../../packages/language/test/linking.test.ts:folder file references resolve without reading the directory as a file"]
         ["../../../../packages/language/test/linking.test.ts:empty file references produce document links and warning diagnostics"]

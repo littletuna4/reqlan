@@ -83,7 +83,7 @@ comment_reference {
 
 file_reference {
     Outbound ["./ontology.rq".reference] to a file, folder, or symbol — not only `.rq`.
-    Syntax: ["./language/syntax.rq".reference_file] (bracketed quoted path, optional `L#` / symbol path).
+    Syntax: ["./language/syntax.rq".reference_file] (bracketed quoted path, optional `L#` / symbol path / ["./language/syntax.rq".reference_file_anchor]).
     Index edge kind `file_reference`. Resolve: [file_reference_resolve]; extract: [idea_extractor].
     Editor links: ["./extension/language/syntax/features-syntax.rq".file_references].
     Inbound file-reference CodeLens at the top of the target file:

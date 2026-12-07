@@ -96,4 +96,20 @@ describe('format broken refs', () => {
         ]);
         expect(pipe).toBe('host.rq:3 host [wildcard_reference] warning 1 match mods/*.rq.widget_a*');
     });
+
+    test('shows the match count on file anchor rows', () => {
+        // rq:["../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
+        const pipe = formatCheckPipe([
+            {
+                fileUri: 'host.rq',
+                sourceName: 'host',
+                kind: 'file_anchor',
+                label: 'src/app.test.ts:lists items',
+                sourceLine: 1,
+                severity: 'error',
+                matchCount: 2
+            }
+        ]);
+        expect(pipe).toBe('host.rq:2 host [file_anchor] 2 matches src/app.test.ts:lists items');
+    });
 });

@@ -59,23 +59,36 @@ export function findFileReferenceAtPosition(
     const embeddedReference = findEmbeddedFileReferenceAt(document, position);
     if (embeddedReference) {
         return navigableFileLink(
-            resolveEmbeddedFileReferenceLink(embeddedReference, document, documents, fileSystem, pathContext)
+            resolveEmbeddedFileReferenceLink(embeddedReference, document, documents, fileSystem, pathContext),
+            position
         );
     }
     const fileReference = findFileReferenceNodeAtPosition(document, position);
     if (fileReference) {
         return navigableFileLink(
-            resolveFileReferenceLink(fileReference.node, documents, fileSystem, pathContext)
+            resolveFileReferenceLink(fileReference.node, documents, fileSystem, pathContext),
+            position
         );
     }
     return undefined;
 }
 
-function navigableFileLink(link: ResolvedFileLink | undefined): ResolvedFileLink | undefined {
+/** On the anchor segment, the link goes to the only anchor occurrence. rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor] */
+function navigableFileLink(link: ResolvedFileLink | undefined, position: Position): ResolvedFileLink | undefined {
     if (!link || link.resolution === 'missing') {
         return undefined;
     }
+    const anchor = link.anchor;
+    if (anchor?.targetRange && rangeContainsPosition(anchor.sourceRange, position)) {
+        return { ...link, sourceRange: anchor.sourceRange, targetRange: anchor.targetRange };
+    }
     return link;
+}
+
+function rangeContainsPosition(range: ResolvedFileLink['sourceRange'], position: Position): boolean {
+    return range.start.line === position.line
+        && range.start.character <= position.character
+        && position.character <= range.end.character;
 }
 
 function resolvePathReference(

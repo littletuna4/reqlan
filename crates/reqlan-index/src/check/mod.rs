@@ -11,6 +11,7 @@
 //! rq:["../../../../reqlan rq/core_analysis/check.rq".check_unresolved_imports]
 //! rq:["../../../../reqlan rq/core_analysis/check.rq".check_qualified_missing_idea]
 //! rq:["../../../../reqlan rq/core_analysis/check.rq".check_qualified_missing_file]
+//! rq:["../../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
 //! rq:["../../../../reqlan rq/core_analysis/check.rq".code_comment_syntax_errors]
 //! rq:["../../../../reqlan rq/core_analysis/check_oom.rq".check_oom]
 //! rq:["../../../../reqlan rq/language/syntax.rq".comment_reference_ignore]
@@ -30,7 +31,7 @@ use crate::comment::{
 };
 use crate::extract::{extra_file_matches, glob_list_matches, path_glob_matches};
 use crate::ignore::WorkspaceGitignore;
-use crate::path_resolve::file_reference_missing;
+use crate::path_resolve::{file_reference_issue, FileReferenceIssue};
 use crate::rq_ignore::is_line_rq_ignored;
 use crate::store::{IndexStore, StoreError};
 use crate::types::EdgeKind;
@@ -41,6 +42,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use wildcards::append_wildcard_sparse_rows;
+
+/// Issue kind for a file reference anchor that does not occur exactly once.
+/// rq:["../../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
+pub const FILE_ANCHOR_KIND: &str = "file_anchor";
 
 #[derive(Debug, Clone, Default)]
 pub struct ListBrokenReferencesOptions<'a> {
@@ -275,19 +280,27 @@ fn list_broken_references_from_index(
             let import_roots = roots_cache.entry(source.file_uri.clone()).or_insert_with(|| {
                 crate::import_roots_for_source(workspace_root, &source.file_uri)
             });
-            if !file_reference_missing(workspace_root, &edge.source_id, target, import_roots) {
+            let Some(issue) =
+                file_reference_issue(workspace_root, &edge.source_id, target, import_roots)
+            else {
                 continue;
-            }
+            };
+            let (kind, match_count) = match issue {
+                FileReferenceIssue::MissingFile => (EdgeKind::FileReference.as_str(), None),
+                FileReferenceIssue::Anchor { matches, .. } => {
+                    (FILE_ANCHOR_KIND, Some(matches.count() as u32))
+                }
+            };
             broken.push(BrokenReference {
                 file_uri: source.file_uri.clone(),
                 source_id: Some(edge.source_id.clone()),
                 source_name: Some(source.name.clone()),
-                kind: EdgeKind::FileReference.as_str().to_string(),
+                kind: kind.to_string(),
                 label: unquote_path(target),
                 source_line: to_zero_based_line(edge.kind, edge.source_line),
                 snippet: edge.snippet.clone(),
                 severity: "error".to_string(),
-                match_count: None,
+                match_count,
             });
         }
         append_missing_qualified_file_targets(index, workspace_root, &options, &mut broken)?;

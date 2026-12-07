@@ -14,6 +14,7 @@ file_reference_errors {
     Missing files: error underline, no document link.
     Do not underline examples inside [inline_code] or ["../../../language/syntax.rq".code_snippets].
     Empty files and files with parse errors: warning underline; the document link stays.
+    An anchor that does not occur exactly once (["../../../language/syntax.rq".reference_file_anchor]): error underline on the anchor; the path link stays.
     Import-root aliases such as `@/` resolve the same way as ["../../../core_analysis/check.rq".check] and ["../../../language/imports.rq".configuration_import_root_alias].
     Related: [general_errors], [comment_reference_resolution_error], [inline_code],
     ["./features-imports.rq".import_does_not_exist_error],
@@ -26,6 +27,7 @@ file_reference_errors {
         ["../../../../packages/language/src/reqlan-ignore-error.ts"]
         ["../../../../packages/language/src/reqlan-embedded-file-references.ts"]
         ["../../../../crates/reqlan-lsp/src/analysis.rs"]
+        ["../../../../crates/reqlan-lsp/src/analysis/diagnostics.rs"]
         ["../../../../crates/reqlan-index/src/path_resolve.rs"]
     )
     @tests (
@@ -38,6 +40,7 @@ file_reference_errors {
         ["../../../../packages/language/test/ignore-error.test.ts:suppresses missing file reference errors on the line after //rq-ignore-error"]
         ["../../../../packages/language/test/ignore-error.test.ts:does not report file references inside inline code"]
         ["../../../../crates/reqlan-lsp/tests/parity.rs:import_root_alias_file_refs_match_check"]
+        ["../../../../crates/reqlan-lsp/tests/parity.rs:file_reference_anchor_navigates_to_the_anchor_and_reports_non_unique_anchors"]
         ["../../../../crates/reqlan-lsp/tests/parity.rs:import_root_config_file_refs_match_check"]
         ["../../../../crates/reqlan-index/tests/broken_references.rs:check_accepts_import_root_alias_file_refs"]
         ["../../../../crates/reqlan-index/tests/broken_references.rs:check_honours_import_roots_from_applying_config"]

@@ -6,6 +6,7 @@
 //! rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".outbound_one_hop]
 //! rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".missing_reference_colour_sequence]
 
+mod anchors;
 mod completion;
 mod definition;
 mod diagnostics;

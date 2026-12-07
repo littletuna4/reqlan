@@ -7,6 +7,7 @@ use lsp_types::{DocumentLink, Range, Url};
 use reqlan_index::{local_name_binding, LocalNameBinding};
 use reqlan_parse::{Import, ReferenceTarget, Span};
 
+use super::anchors::FileAnchor;
 use super::definition::{location_url, parse_url};
 use super::model::{DocModel, LocalNameKind};
 use super::refs::walk_refs;
@@ -28,8 +29,14 @@ impl DocModel {
                     self.push_binding_link(&mut links, span, &binding, &mut neighbor_line_of);
                 }
             }
-            ReferenceTarget::File { span, file }
-            | ReferenceTarget::FileSymbol { span, file, .. } => {
+            ReferenceTarget::File { span, file } => {
+                if let Some(anchor) = self.file_anchor(*span, file) {
+                    self.push_anchor_links(&mut links, &anchor);
+                } else if let Some(target) = self.path_document_url(file) {
+                    links.push(link(self, *span, target));
+                }
+            }
+            ReferenceTarget::FileSymbol { span, file, .. } => {
                 if let Some(target) = self.path_document_url(file) {
                     links.push(link(self, *span, target));
                 }
@@ -88,6 +95,20 @@ impl DocModel {
             self.push_import_token_links(&mut links, import, &mut neighbor_line_of);
         }
         links
+    }
+
+    /// The path segment opens the file; the anchor segment opens the only anchor occurrence.
+    /// rq:["../../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+    fn push_anchor_links(&self, links: &mut Vec<DocumentLink>, anchor: &FileAnchor) {
+        let Ok(file) = Url::from_file_path(&anchor.target.file) else {
+            return;
+        };
+        links.push(link(self, anchor.path_span, file.clone()));
+        if let Some(range) = anchor.target.range {
+            let mut target = link(self, anchor.anchor_span, location_url(&file, range.start.line));
+            target.tooltip = Some(anchor.anchor.clone());
+            links.push(target);
+        }
     }
 
     fn idea_link(&self, doc_uri: &str, span: &Span, line: u32, idea: &str) -> DocumentLink {

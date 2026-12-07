@@ -3,6 +3,7 @@
  * rq:["../../../reqlan rq/core_analysis/check.rq".check]
  * rq:["../../../reqlan rq/core_analysis/check.rq".check_order_by_target]
  * rq:["../../../reqlan rq/core_analysis/check.rq".check_wildcard_sparse]
+ * rq:["../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
  * rq:["../../../reqlan rq/core_analysis/core.rq".test_references]
  */
 
@@ -55,12 +56,9 @@ function formatBrokenRefLine(row: BrokenRefRow, prefix: string): string {
 
 function formatKindSuffix(row: BrokenRefRow): string {
     const warning = row.severity === 'warning' ? ' warning' : '';
-    const count =
-        row.matchCount === 0
-            ? ' 0 matches'
-            : row.matchCount === 1
-              ? ' 1 match'
-              : '';
+    const count = typeof row.matchCount === 'number'
+        ? ` ${row.matchCount} ${row.matchCount === 1 ? 'match' : 'matches'}`
+        : '';
     return `[${row.kind}]${warning}${count}`;
 }
 

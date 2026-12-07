@@ -417,14 +417,18 @@
   margin: 0.15rem 0 0.65rem;
   max-width: 16em;
   color: var(--rq-aqua);
-  font-size: 0.92em;
+  font-size: 1.08em;
   font-weight: 600;
   line-height: 1.2;
 }
 
+.presentation-player .reveal section.slide-role-opener .slide-layout--title h2 {
+  font-size: 2.5em;
+}
+
 .presentation-player .reveal section.slide-role-opener .slide-layout--title .body {
   max-width: 22em;
-  font-size: 0.72em;
+  font-size: 0.86em;
   color: var(--rq-text);
 }
 
@@ -459,8 +463,8 @@
 
 .presentation-player .reveal section.slide-role-opener .slide-layout--title .slide-asset.logo {
   align-self: center;
-  width: 6.2em;
-  height: 6.2em;
+  width: 7.5em;
+  height: 7.5em;
   max-width: none;
   max-height: none;
   margin: 0 0 0.35rem;
@@ -487,7 +491,7 @@
   flex-direction: column;
   gap: 0.12rem;
   margin: 0;
-  font-size: 0.42em;
+  font-size: 0.5em;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -519,7 +523,7 @@
   gap: 0.55rem;
   text-align: left;
   color: var(--rq-text);
-  font-size: 0.52em;
+  font-size: 0.62em;
   padding: 0.75rem 0.85rem;
 }
 
@@ -551,8 +555,8 @@
 
 .presentation-player .reveal .slide-layout--title .presenter-card__photo-frame {
   align-self: center;
-  width: 7.2em;
-  height: 7.2em;
+  width: 6em;
+  height: 6em;
 }
 
 @media (max-width: 720px) {

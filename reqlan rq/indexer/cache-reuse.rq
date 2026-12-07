@@ -145,7 +145,6 @@ avoid_full_list_all_ideas {
     )
     @tests (
         ["../../packages/extension/test/document-sync.test.ts"]
-        ["../../crates/reqlan-lsp/tests/session.rs:uses_ideas_index_matches_when_documents_are_not_loaded"]
     )
 }
 

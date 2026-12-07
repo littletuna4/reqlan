@@ -63,7 +63,7 @@ fencing_comments {
         ["../../packages/language/test/references.test.ts:findCommentSpansInText skips /* inside complete backtick fences"]
         ["../../packages/language/test/comment-in-string.test.ts:backticked @reqlan/* in block body is not a block comment"]
         ["../../packages/language/test/comment-span-align.test.ts:backticked @reqlan/* is not a block comment"]
-        ["../../packages/language/test/langium-rust-parse-align.test.ts:fencing_comments"]
+        ["../../packages/language/test/langium-rust-parse-align.test.ts:fencing_comments: "]
         ["../../crates/reqlan-parse/tests/lexer.rs:backticked_slash_star_is_not_a_comment"]
         ["../../crates/reqlan-parse/tests/lexer.rs:quoted_slash_slash_in_body_is_not_a_comment"]
         ["../../crates/reqlan-parse/tests/lexer.rs:backticked_slash_slash_in_body_is_not_a_comment"]

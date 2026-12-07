@@ -164,7 +164,7 @@ next_idea still here`);
     });
 
     // rq:["../../../reqlan rq/language/syntax-edge-cases.rq".nested_curly_braces]
-    test('parse syntax-edge-cases.rq', async () => {
+    test('parse golden-corpus syntax-edge-cases.rq', async () => {
         const document = await parse(readFileSync(join(goldenCorpusDir, 'language/syntax-edge-cases.rq'), 'utf8'));
         expect(checkDocumentValid(document)).toBeUndefined();
     });

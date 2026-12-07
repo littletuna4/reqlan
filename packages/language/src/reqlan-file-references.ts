@@ -1,13 +1,20 @@
 /**
- * Parses file path strings from bracket references, including L# line suffixes and :test name suffixes.
+ * Parses file path strings from bracket references, including L# line suffixes and :anchor suffixes.
  * rq:["../../../reqlan rq/language/syntax.rq".reference_file]
+ * rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
  */
 
 export interface ParsedFileReference {
     filePath: string;
     lineStart?: number;
     lineEnd?: number;
-    testName?: string;
+    anchor?: string;
+}
+
+/** Anchor occurrences in a target text. `offset` is set only for exactly one occurrence. */
+export interface AnchorMatch {
+    count: number;
+    offset?: number;
 }
 
 const LINE_SUFFIX_PATTERN = /^(.*?)L#(\d+)(?:-(\d+))?$/;
@@ -21,16 +28,16 @@ export function parseFileReferenceString(file: string): ParsedFileReference {
             lineEnd: lineMatch[3] ? Number.parseInt(lineMatch[3], 10) : Number.parseInt(lineMatch[2], 10)
         }
         : { filePath: file };
-    const testParsed = parseTestNameSuffix(lineParsed.filePath);
+    const anchorParsed = parseAnchorSuffix(lineParsed.filePath);
     return {
-        filePath: testParsed.filePath,
+        filePath: anchorParsed.filePath,
         lineStart: lineParsed.lineStart,
         lineEnd: lineParsed.lineEnd,
-        testName: testParsed.testName
+        anchor: anchorParsed.anchor
     };
 }
 
-function parseTestNameSuffix(file: string): { filePath: string; testName?: string } {
+function parseAnchorSuffix(file: string): { filePath: string; anchor?: string } {
     for (let index = 0; index < file.length; index++) {
         if (file[index] !== ':') {
             continue;
@@ -38,13 +45,13 @@ function parseTestNameSuffix(file: string): { filePath: string; testName?: strin
         if (isUriSchemeColon(file, index) || isWindowsDriveColon(file, index)) {
             continue;
         }
-        const testName = file.slice(index + 1);
-        if (!testName) {
+        const anchor = file.slice(index + 1);
+        if (!anchor) {
             return { filePath: file };
         }
         return {
             filePath: file.slice(0, index),
-            testName
+            anchor
         };
     }
     return { filePath: file };
@@ -71,7 +78,7 @@ const NON_RQ_FILE_EXTENSION = /\.[^./\\]+$/;
  */
 export function isOpaqueFileReferencePath(path: string): boolean {
     const parsed = parseFileReferenceString(path);
-    if (parsed.testName !== undefined || parsed.lineStart !== undefined) {
+    if (parsed.anchor !== undefined || parsed.lineStart !== undefined) {
         return true;
     }
     const filePath = parsed.filePath;
@@ -81,14 +88,13 @@ export function isOpaqueFileReferencePath(path: string): boolean {
     return NON_RQ_FILE_EXTENSION.test(filePath);
 }
 
-export function findTestLineInText(text: string, testName: string): number | undefined {
-    const escaped = testName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp(`\\b(?:test|it)\\(\\s*['\`]${escaped}['\`]`);
-    const lines = text.split(/\r?\n/);
-    for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-        if (pattern.test(lines[lineIndex])) {
-            return lineIndex;
-        }
+/** Literal, case-sensitive search. Overlapping occurrences count. Same rule as `reqlan_parse::find_anchor`. */
+export function findAnchorInText(text: string, anchor: string): AnchorMatch {
+    let count = 0;
+    let first: number | undefined;
+    for (let at = anchor ? text.indexOf(anchor) : -1; at !== -1; at = text.indexOf(anchor, at + 1)) {
+        first ??= at;
+        count++;
     }
-    return undefined;
+    return count === 1 ? { count, offset: first } : { count };
 }

@@ -22,7 +22,7 @@ import {
     resolveFileUri
 } from '../src/reqlan-comment-resolver.js';
 import { findCommentDefinitionAtPosition } from '../src/reqlan-reference-at-position.js';
-import { findTestLineInText } from '../src/reqlan-file-references.js';
+import { findAnchorInText } from '../src/reqlan-file-references.js';
 import { peekResolvedRef } from '../src/reqlan-reference-peek.js';
 
 const repoDir = join(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -895,13 +895,16 @@ example_ideaset (
     });
 
     // rq:["../../../reqlan rq/extension/language/syntax/features-syntax.rq".file_references]
-    test('document links resolve test file references to the matching test', { timeout: 15_000 }, async () => {
+    // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+    test('file reference anchors link and go to the anchor text', { timeout: 15_000 }, async () => {
         const fileServices = createReqlanServices(NodeFileSystem);
         const featuresPath = join(repoDir, 'reqlan rq/extension/language/syntax/features-syntax.rq');
         const validatingPath = join(repoDir, 'packages/language/test/validating.test.ts');
-        const testName = 'reports duplicate when local idea shares unaliased import binding';
-        const testLine = findTestLineInText(readFileSync(validatingPath, 'utf8'), testName);
-        expect(testLine).toBeDefined();
+        const anchor = 'reports duplicate when local idea shares unaliased import binding';
+        const validatingText = readFileSync(validatingPath, 'utf8');
+        const found = findAnchorInText(validatingText, anchor);
+        expect(found.count).toBe(1);
+        const testLine = validatingText.slice(0, found.offset).split('\n').length - 1;
 
         const document = fileServices.shared.workspace.LangiumDocumentFactory.fromString(
             readFileSync(featuresPath, 'utf8'),
@@ -913,25 +916,22 @@ example_ideaset (
         const links = await fileServices.Reqlan.lsp.DocumentLinkProvider?.getDocumentLinks(document, {
             textDocument: { uri: document.textDocument.uri }
         });
-        const expectedLineFragment = `#L${testLine! + 1}`;
-        const matchingLink = links?.find(link =>
+        const expectedLineFragment = `#L${testLine + 1}`;
+        const anchorLink = links?.find(link =>
             link.target?.includes('validating.test.ts') && link.target.includes(expectedLineFragment)
         );
-        expect(matchingLink?.target).toContain('validating.test.ts');
-        expect(matchingLink?.target).toContain(expectedLineFragment);
-
-        const position = {
-            line: matchingLink!.range.start.line,
-            character: matchingLink!.range.start.character + 5
-        };
+        expect(anchorLink).toBeDefined();
+        expect(document.textDocument.getText(anchorLink!.range)).toBe(anchor);
 
         const definitions = await fileServices.Reqlan.lsp.DefinitionProvider?.getDefinition(document, {
             textDocument: { uri: document.textDocument.uri },
-            position
+            position: { line: anchorLink!.range.start.line, character: anchorLink!.range.start.character + 5 }
         });
         expect(definitions).toHaveLength(1);
         expect(definitions?.[0].targetUri).toContain('validating.test.ts');
-        expect(definitions?.[0].targetSelectionRange?.start.line).toBe(testLine);
+        const target = definitions![0].targetSelectionRange!;
+        expect(target.start.line).toBe(testLine);
+        expect(validatingText.split('\n')[testLine].slice(target.start.character, target.end.character)).toBe(anchor);
     });
 
     // rq:["../../../reqlan rq/extension/language/syntax/features-syntax.rq".file_references]

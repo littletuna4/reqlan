@@ -91,7 +91,13 @@ impl DocModel {
             ReferenceTarget::File { span, file }
             | ReferenceTarget::FileSymbol { span, file, .. } => {
                 let authored = unquote_path(file);
-                if authored.contains("://") || self.locate(&authored).is_some() {
+                if authored.contains("://") {
+                    return;
+                }
+                if self.locate(&authored).is_some() {
+                    if matches!(target, ReferenceTarget::File { .. }) {
+                        self.push_anchor_issue(&mut out, &ignored, *span, file);
+                    }
                     return;
                 }
                 push_diag(
@@ -125,6 +131,34 @@ impl DocModel {
             self.push_missing_import_ideas(import, &mut out, &ignored, &mut neighbor_has);
         }
         out
+    }
+
+    /// rq:["../../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+    fn push_anchor_issue(
+        &self,
+        out: &mut Vec<Diagnostic>,
+        ignored: &HashSet<u32>,
+        span: Span,
+        file: &str,
+    ) {
+        let Some(anchor) = self.file_anchor(span, file) else {
+            return;
+        };
+        let count = anchor.target.matches.count();
+        if count == 1 {
+            return;
+        }
+        push_diag(
+            out,
+            ignored,
+            self.lines.range(&self.text, anchor.anchor_span.start, anchor.anchor_span.end),
+            anchor_message(
+                &anchor.anchor,
+                count,
+                &self.text[anchor.path_span.start..anchor.path_span.end],
+            ),
+            DiagnosticSeverity::ERROR,
+        );
     }
 
     fn push_unresolved_idea(
@@ -215,6 +249,12 @@ impl DocModel {
             self.push_unresolved_idea(out, ignored, &parts.idea, idea);
         }
     }
+}
+
+fn anchor_message(anchor: &str, count: usize, path: &str) -> String {
+    format!(
+        "File reference anchor '{anchor}' occurs {count} times in '{path}'. It must occur exactly once."
+    )
 }
 
 fn push_diag(

@@ -58,7 +58,7 @@ fray {
     @status done
     @tests (
         ["../../crates/reqlan-analytical/src/rope.rs:effective_fray_follows_tuning_modes"]
-        ["../../packages/cli/test/rope.test.ts:rope command rejects an unknown --tuning value"]
+        ["../../packages/cli/test/rope.test.ts:rope rejects an unknown --tuning value"]
     )
 }
 
@@ -86,7 +86,7 @@ rope-tuning {
     @tests (
         ["../../crates/reqlan-analytical/src/rope.rs:effective_fray_follows_tuning_modes"]
         ["../../crates/reqlan-analytical/tests/rope.rs:rope_focused_limits_to_adjacent_hops"]
-        ["../../packages/cli/test/rope.test.ts:rope command rejects an unknown --tuning value"]
+        ["../../packages/cli/test/rope.test.ts:rope rejects an unknown --tuning value"]
     )
 }
 

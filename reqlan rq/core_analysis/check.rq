@@ -14,6 +14,7 @@ check {
     - report an `.rq` parse failure: [check_rq_syntax].
     - report a qualified reference whose file is not on disk: [check_qualified_missing_file].
     - report a qualified reference whose `.rq` file does not declare the idea: [check_qualified_missing_idea].
+    - report a file reference anchor that does not occur exactly once: [check_file_anchor].
     - it should really just be a wrapper of the [index] and return the issues (as a pipe, terminal output, or json).
     Issue order: [check_order_by_target]. Sparse wildcards: [check_wildcard_sparse] via flags [check_wildcard_zero] and [check_wildcard_one]. Path globs: [check_glob_patterns]. Skip missing targets: [check_skip_targets] [check_skip_gitignored_targets]. Bypass ideas-index SQLite: [check_no_cache]. Sync diagnostics on stderr: [check_verbose]. CLI: ["../cli/cli_package.rq".commands]. MCP: ["../extension/agent/skills-and-mcp.rq".mcp_check]. CI: [check_meta_implementation]. Site demo: ["../site/site.rq".broken_links_showcase].
     @status done
@@ -35,8 +36,6 @@ check {
         ["../../crates/reqlan-index/tests/broken_references.rs:check_reports_qualified_reference_to_a_missing_idea"]
         ["../../crates/reqlan-index/tests/broken_references.rs:check_reports_namespace_qualified_reference_to_a_missing_idea"]
         ["../../crates/reqlan-index/tests/broken_references.rs:check_skips_qualified_missing_idea_on_rq_ignore_error"]
-        ["../../crates/reqlan-index/tests/broken_references.rs:check_strips_test_name_and_line_suffix_before_file_exists"]
-        ["../../crates/reqlan-index/tests/broken_references.rs:check_accepts_test_names_that_contain_colons_from_nested_rq"]
         ["../../crates/reqlan-index/tests/broken_references.rs:check_skips_same_file_idea_refs_and_reports_true_missing"]
         ["../../crates/reqlan-index/tests/broken_references.rs:check_accepts_import_root_alias_file_refs"]
         ["../../crates/reqlan-analytical/tests/broken_references.rs:analysis_api_lists_broken_refs_with_glob_and_comments"]
@@ -331,6 +330,26 @@ check_qualified_missing_file {
     )
 }
 
+check_file_anchor {
+    [check] reports an error when a ["../language/syntax.rq".reference_file_anchor] does not occur exactly once in a target file that exists.
+    The issue kind is `file_anchor`. The label is the authored path and anchor (`path:anchor`).
+    `matchCount` is the occurrence count (0, or 2 and more). The severity is `error`.
+    A missing file stays a `file_reference` issue. [check] does not also report its anchor.
+    [comment_reference_ignore] suppresses this error.
+    Related: [check] [check_order_by_target]
+    @status done
+    @implementation (
+        ["../../crates/reqlan-index/src/path_resolve.rs"]
+        ["../../crates/reqlan-index/src/check/mod.rs"]
+        ["../../packages/cli/src/format-broken-refs.ts"]
+    )
+    @tests (
+        ["../../crates/reqlan-index/tests/broken_references.rs:check_reports_anchors_that_do_not_occur_exactly_once"]
+        ["../../packages/cli/test/check.test.ts:reports file anchors that do not occur exactly once"]
+        ["../../packages/cli/test/format-broken-refs.test.ts:shows the match count on file anchor rows"]
+    )
+}
+
 check_qualified_missing_idea {
     A qualified [reference] names a file and an idea. Example: `["../extension/index-host/graph-analysers.rq".not_an_idea]`.
     The same rule applies to a namespace alias: `[alias.idea]` ([import_namespace]).
@@ -376,17 +395,13 @@ check_unused_imports {
     Related: [check], [check_unresolved_imports], ["../language/imports.rq".unused_imports], ["../extension/host/configuration.rq".configuration_import_roots].
 
     @status in-progress
+    @todo Add tests for unused specifiers and the `warn`, `error`, and `off` handling.
     @implementation (
         ["../../packages/cli/src/commands/check.ts"]
         ["../../packages/mcp/src/server.ts"]
         ["../../crates/reqlan-index/src/check/imports.rs"]
         ["../../crates/reqlan-analytical/src/api.rs"]
         ["../../crates/reqlan-napi/src/analysis.rs"]
-    )
-    @tests (
-        ["../../packages/cli/test/check.test.ts:unused-imports reports unused specifiers"]
-        ["../../packages/cli/test/check.test.ts:unused-imports honours warn and error"]
-        ["../../packages/cli/test/check.test.ts:unused-imports honours off"]
     )
 }
 

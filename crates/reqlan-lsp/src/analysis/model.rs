@@ -14,6 +14,7 @@ use reqlan_parse::{
 
 use crate::utf16::{range_contains, LineMap};
 
+use super::anchors::AnchorTarget;
 use super::refs::walk_refs;
 use super::text::{ident_span_from, line_range, span_has, target_span};
 use super::tokens::{collect_model, RawToken};
@@ -42,6 +43,8 @@ pub struct DocModel {
     pub(super) refs: Vec<ReferenceTarget>,
     /// Authored path to resolved file, filled on first use for this parse.
     pub(super) located: RefCell<HashMap<String, Option<PathBuf>>>,
+    /// Authored file reference to its anchor target, filled on first use for this parse.
+    pub(super) anchors: RefCell<HashMap<String, Option<AnchorTarget>>>,
 }
 
 impl DocModel {
@@ -91,6 +94,7 @@ impl DocModel {
             parse_diagnostics: parsed.diagnostics,
             refs,
             located: RefCell::new(HashMap::new()),
+            anchors: RefCell::new(HashMap::new()),
         }
     }
 

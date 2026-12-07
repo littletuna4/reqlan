@@ -28,10 +28,10 @@ pub use parser::{
     parse_document, parse_document_with_budget, ParseDiagnostic, ParseResult, Severity,
 };
 pub use path::{
-    default_import_roots, file_from_idea_id, import_path_candidates,
+    default_import_roots, file_from_idea_id, find_anchor, import_path_candidates,
     import_path_with_implicit_extension, is_absolute_uri_or_path, is_windows_absolute_path,
     match_import_root_alias, match_import_root_mapping, parse_file_reference_string, posix_dirname,
-    posix_join, resolve_rq_path, unquote_path, ImportRootMapping, ParsedFileReference,
+    posix_join, resolve_rq_path, unquote_path, AnchorMatch, ImportRootMapping, ParsedFileReference,
     DEFAULT_IMPORT_ROOT_ALIAS,
 };
 pub use refactor::{

@@ -374,29 +374,67 @@ fn check_reports_each_missing_file_once_from_the_owning_idea() {
 }
 
 #[test]
-fn check_strips_test_name_and_line_suffix_before_file_exists() {
+fn check_strips_anchor_and_line_suffix_before_file_exists() {
     let root = scratch("suffix");
     std::fs::create_dir_all(root.join("src")).unwrap();
-    std::fs::write(root.join("src").join("app.test.ts"), "test('lists items', () => {})\n")
-        .unwrap();
+    std::fs::write(
+        root.join("src").join("app.test.ts"),
+        "test('lists items', () => {})\ntest('e2e: shows items', () => {})\n",
+    )
+    .unwrap();
     std::fs::write(
         root.join("host.rq"),
-        "host {\n    [\"src/app.test.ts:lists items\"]\n    [\"src/app.test.ts:e2e: lists items\"]\n    [\"src/app.test.tsL#1\"]\n}\n",
+        "host {\n    [\"src/app.test.ts:lists items\"]\n    [\"src/app.test.ts:e2e: shows items\"]\n    [\"src/app.test.tsL#1\"]\n}\n",
     )
     .unwrap();
     let store = sync_root(&root);
     let rows = run_check(&store, &root, None);
-    assert!(rows.iter().all(|row| row.kind != "file_reference"));
+    assert!(rows.is_empty(), "{rows:?}");
+    std::fs::remove_dir_all(&root).ok();
+}
+
+// rq:["../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
+#[test]
+fn check_reports_anchors_that_do_not_occur_exactly_once() {
+    let root = scratch("anchor");
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(
+        root.join("src").join("app.test.ts"),
+        "test('lists items', () => {})\ntest('lists items twice', () => {})\ntest('unique', () => {})\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("host.rq"),
+        "host {\n    [\"src/app.test.ts:lists items\"]\n    [\"src/app.test.ts:gone\"]\n    [\"src/app.test.ts:unique\"]\n}\n",
+    )
+    .unwrap();
+    let store = sync_root(&root);
+    let rows = run_check(&store, &root, None);
+    let anchors: Vec<(&str, Option<u32>)> = rows
+        .iter()
+        .filter(|row| row.kind == reqlan_index::FILE_ANCHOR_KIND)
+        .map(|row| (row.label.as_str(), row.match_count))
+        .collect();
+    assert_eq!(
+        anchors,
+        vec![("src/app.test.ts:gone", Some(0)), ("src/app.test.ts:lists items", Some(2))],
+        "{rows:?}"
+    );
+    assert!(rows.iter().all(|row| row.severity == "error"));
+    assert_eq!(rows.len(), 2, "{rows:?}");
     std::fs::remove_dir_all(&root).ok();
 }
 
 #[test]
-fn check_accepts_test_names_that_contain_colons_from_nested_rq() {
+fn check_accepts_anchors_that_contain_colons_from_nested_rq() {
     let root = scratch("colon-title");
     std::fs::create_dir_all(root.join("reqlan rq/language")).unwrap();
     std::fs::create_dir_all(root.join("packages/language/test")).unwrap();
-    std::fs::write(root.join("packages/language/test/comment-in-string.test.ts"), "export {}\n")
-        .unwrap();
+    std::fs::write(
+        root.join("packages/language/test/comment-in-string.test.ts"),
+        "test('e2e: real block comments still hide body text', () => {})\n",
+    )
+    .unwrap();
     std::fs::write(
         root.join("reqlan rq/language/host.rq"),
         "host {\n    [\"../../packages/language/test/comment-in-string.test.ts:e2e: real block comments still hide body text\"]\n}\n",

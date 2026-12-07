@@ -66,7 +66,6 @@ language_server_rust {
         ["../../../../crates/reqlan-lsp/tests/session.rs:semantic_tokens_cover_import_keywords_and_file_symbols"]
         ["../../../../crates/reqlan-lsp/tests/session.rs:definition_hover_highlight_and_link"]
         ["../../../../crates/reqlan-lsp/tests/session.rs:definition_uses_the_open_neighbor_parse"]
-        ["../../../../crates/reqlan-lsp/tests/session.rs:definition_does_not_reread_a_cached_neighbor"]
         ["../../../../crates/reqlan-lsp/tests/session.rs:folder_reference_link_is_a_command"]
         ["../../../../crates/reqlan-lsp/tests/hover_content.rs:hover_shows_styled_idea_content_by_default"]
         ["../../../../crates/reqlan-lsp/tests/hover_content.rs:hover_omits_idea_content_when_the_setting_is_off"]

@@ -14,6 +14,7 @@ import { collectCommentReferenceIssues } from './reqlan-comment-diagnostics.js';
 import {
     collectFileLinks,
     FILE_REFERENCE_MISSING,
+    fileLinkAnchorMessage,
     fileLinkMissingMessage,
     fileLinkTargetIssueMessage
 } from './reqlan-file-link-resolver.js';
@@ -223,6 +224,12 @@ export class ReqlanValidator {
                     code: FILE_REFERENCE_MISSING
                 });
                 continue;
+            }
+            if (link.anchor && link.anchor.count !== 1) {
+                accept('error', fileLinkAnchorMessage(link.anchor.text, link.anchor.count, link.authoredPath ?? ''), {
+                    node: model,
+                    range: link.anchor.sourceRange
+                });
             }
             if (!link.targetIssue) {
                 continue;

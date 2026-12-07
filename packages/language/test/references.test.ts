@@ -10,7 +10,7 @@ import {
 } from "../src/reqlan-comment-resolver.js";
 import { findEmbeddedFileReferencesInText } from "../src/reqlan-embedded-file-references.js";
 import {
-  findTestLineInText,
+  findAnchorInText,
   isOpaqueFileReferencePath,
   parseFileReferenceString,
 } from "../src/reqlan-file-references.js";
@@ -289,38 +289,38 @@ describe("Comment and file reference utilities", () => {
 
   // rq:["../../../reqlan rq/development/core.rq".testing]
   // rq:["../../../reqlan rq/language/syntax.rq".reference_file]
-  test("parses :test name suffix from file reference strings", () => {
+  test("parses :anchor suffix from file reference strings", () => {
     expect(
       parseFileReferenceString(
         "../../packages/language/test/validating.test.ts:reports duplicate when local idea shares imported idea name",
       ),
     ).toEqual({
       filePath: "../../packages/language/test/validating.test.ts",
-      testName: "reports duplicate when local idea shares imported idea name",
+      anchor: "reports duplicate when local idea shares imported idea name",
     });
   });
 
   // rq:["../../../reqlan rq/language/syntax.rq".reference_file]
-  test("keeps colons inside the test name suffix", () => {
+  test("keeps colons inside the anchor suffix", () => {
     expect(
       parseFileReferenceString(
         "../../packages/language/test/comment-in-string.test.ts:e2e: real block comments still hide body text",
       ),
     ).toEqual({
       filePath: "../../packages/language/test/comment-in-string.test.ts",
-      testName: "e2e: real block comments still hide body text",
+      anchor: "e2e: real block comments still hide body text",
     });
     expect(
       parseFileReferenceString("C:\\Users\\tony\\foo.ts:e2e: lists items"),
     ).toEqual({
       filePath: "C:\\Users\\tony\\foo.ts",
-      testName: "e2e: lists items",
+      anchor: "e2e: lists items",
     });
     expect(
       parseFileReferenceString("https://host/app.test.ts:e2e: lists items"),
     ).toEqual({
       filePath: "https://host/app.test.ts",
-      testName: "e2e: lists items",
+      anchor: "e2e: lists items",
     });
   });
 
@@ -410,29 +410,12 @@ describe("Comment and file reference utilities", () => {
     expect(sample[0]?.file).toContain("validating.test.ts");
   });
 
-  // rq:["../../../reqlan rq/development/core.rq".testing]
-  test("finds vitest test lines by name", () => {
-    const sample = [
-      "describe('Validating', () => {",
-      "    test('reports duplicate when local idea shares imported idea name', async () => {",
-      "        expect(true).toBe(true);",
-      "    });",
-      "    test('e2e: real block comments still hide body text', async () => {",
-      "        expect(true).toBe(true);",
-      "    });",
-      "});",
-    ].join("\n");
-    expect(
-      findTestLineInText(
-        sample,
-        "reports duplicate when local idea shares imported idea name",
-      ),
-    ).toBe(1);
-    expect(
-      findTestLineInText(
-        sample,
-        "e2e: real block comments still hide body text",
-      ),
-    ).toBe(4);
+  // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+  test("counts literal anchor occurrences", () => {
+    const sample = "test('lists items')\ntest('lists items twice')\nfn unique_name()\n";
+    expect(findAnchorInText(sample, "unique_name")).toEqual({ count: 1, offset: 49 });
+    expect(findAnchorInText(sample, "lists items")).toEqual({ count: 2 });
+    expect(findAnchorInText(sample, "Unique_name")).toEqual({ count: 0 });
+    expect(findAnchorInText("aaa", "aa")).toEqual({ count: 2 });
   });
 });

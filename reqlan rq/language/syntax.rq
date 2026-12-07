@@ -198,9 +198,7 @@ reference_file {
     When that path climbs with `..` and the file is not there, the same path is tried from each ancestor directory up to the workspace folder.
     The document-directory file wins when it exists.
     Line or line-range references append `L#n` or `L#n-m` after the path inside the brackets.
-    Test-name references append `:` and the test title after the path (for example `./app.test.ts:lists items`).
-    The first `:` after the path starts the title; later `:` characters stay in the title (`e2e: …`).
-    `://` and a Windows drive `C:` / `C:/` are part of the path, not a test suffix.
+    Anchor references append `:` and an anchor after the path: [reference_file_anchor].
     Symbol references append a dot-separated symbol path after the quoted file path.
     Quoted body text is not a file reference: ["../reference_types.rq".reference_edgecase].
     @implementation (
@@ -215,15 +213,38 @@ reference_file {
     )
     @tests (
         ["../../packages/language/test/references.test.ts:parses L# line suffix from file reference strings"]
-        ["../../packages/language/test/references.test.ts:parses :test name suffix from file reference strings"]
-        ["../../packages/language/test/references.test.ts:keeps colons inside the test name suffix"]
-        ["../../crates/reqlan-parse/src/path.rs:strips_test_name_and_line_suffix"]
-        ["../../crates/reqlan-parse/src/path.rs:test_name_suffix_keeps_colons_in_the_title"]
-        ["../../crates/reqlan-index/tests/broken_references.rs:check_strips_test_name_and_line_suffix_before_file_exists"]
-        ["../../crates/reqlan-index/tests/broken_references.rs:check_accepts_test_names_that_contain_colons_from_nested_rq"]
-        ["../../packages/language/test/linking.test.ts:document links resolve test file references to the matching test"]
         ["../../packages/language/test/path-resolve.test.ts:a climbing relative path resolves from an ancestor directory"]
         ["../../packages/language/test/path-resolve.test.ts:a file next to the document wins over an ancestor"]
+    )
+}
+
+reference_file_anchor {
+    A [reference_file] may append `:` and an anchor after the path (for example `["./app.test.ts:lists items"]`).
+    The first `:` after the path starts the anchor. Later `:` characters stay in the anchor (`e2e: …`).
+    `://` and a Windows drive `C:` / `C:/` are part of the path, not an anchor.
+    The anchor is literal text. Matching is case-sensitive. Overlapping occurrences count.
+    The anchor must occur exactly once in the target file. Zero or more than one occurrence is an error.
+    Check: ["../core_analysis/check.rq".check_file_anchor].
+    Editor: ["../extension/language/support/language-server-errors.rq".file_reference_errors] and ["../extension/language/syntax/features-syntax.rq".file_references].
+    @status done
+    @implementation (
+        ["../../crates/reqlan-parse/src/path.rs"]
+        ["../../crates/reqlan-index/src/path_resolve.rs"]
+        ["../../crates/reqlan-lsp/src/analysis/anchors.rs"]
+        ["../../packages/language/src/reqlan-file-references.ts"]
+        ["../../packages/language/src/reqlan-file-link-resolver.ts"]
+    )
+    @tests (
+        ["../../crates/reqlan-parse/src/path.rs:find_anchor_counts_literal_occurrences"]
+        ["../../crates/reqlan-parse/src/path.rs:strips_anchor_and_line_suffix"]
+        ["../../crates/reqlan-parse/src/path.rs:anchor_keeps_colons_after_the_first"]
+        ["../../packages/language/test/references.test.ts:parses :anchor suffix from file reference strings"]
+        ["../../packages/language/test/references.test.ts:keeps colons inside the anchor suffix"]
+        ["../../packages/language/test/references.test.ts:counts literal anchor occurrences"]
+        ["../../crates/reqlan-index/tests/broken_references.rs:check_strips_anchor_and_line_suffix_before_file_exists"]
+        ["../../crates/reqlan-index/tests/broken_references.rs:check_accepts_anchors_that_contain_colons_from_nested_rq"]
+        ["../../crates/reqlan-lsp/tests/parity.rs:file_reference_anchor_navigates_to_the_anchor_and_reports_non_unique_anchors"]
+        ["../../packages/language/test/linking.test.ts:file reference anchors link and go to the anchor text"]
     )
 }
 

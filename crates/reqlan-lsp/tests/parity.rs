@@ -127,6 +127,63 @@ fn import_root_alias_file_refs_match_check() {
     let _ = fs::remove_dir_all(&root);
 }
 
+/// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+/// oracle: crates/reqlan-index/tests/broken_references.rs:check_reports_anchors_that_do_not_occur_exactly_once
+#[test]
+fn file_reference_anchor_navigates_to_the_anchor_and_reports_non_unique_anchors() {
+    let root = scratch("anchor");
+    fs::create_dir_all(root.join("src")).unwrap();
+    let target = root.join("src/app.test.ts");
+    fs::write(&target, "// header\ntest('lists items', () => {})\ntest('twice twice', () => {})\n")
+        .unwrap();
+    let host = root.join("host.rq");
+    let source = "host {\n    [\"./src/app.test.ts:lists items\"]\n    [\"./src/app.test.ts:twice\"]\n    [\"./src/app.test.ts:gone\"]\n}\n";
+    fs::write(&host, source).unwrap();
+    let uri = file_uri(&host);
+    let mut session = Session::new();
+    session.set_workspace_folders(std::slice::from_ref(&root));
+    session.open(&uri, source.into());
+
+    let found = messages(&mut session, &uri);
+    assert_eq!(
+        found,
+        vec![
+            "File reference anchor 'twice' occurs 2 times in './src/app.test.ts'. It must occur exactly once.",
+            "File reference anchor 'gone' occurs 0 times in './src/app.test.ts'. It must occur exactly once.",
+        ],
+        "{found:?}"
+    );
+
+    let on_anchor = Position { line: 1, character: 28 };
+    let Some(lsp_types::GotoDefinitionResponse::Link(links)) = session.definition(&uri, on_anchor)
+    else {
+        panic!("anchor definition");
+    };
+    assert_eq!(text_at(source, &links[0].origin_selection_range.unwrap()), "lists items");
+    assert_eq!(links[0].target_uri, Url::from_file_path(&target).unwrap());
+    assert_eq!(
+        links[0].target_selection_range,
+        Range {
+            start: Position { line: 1, character: 6 },
+            end: Position { line: 1, character: 17 }
+        }
+    );
+
+    let on_path = Position { line: 1, character: 10 };
+    let Some(lsp_types::GotoDefinitionResponse::Link(links)) = session.definition(&uri, on_path)
+    else {
+        panic!("path definition");
+    };
+    assert_eq!(text_at(source, &links[0].origin_selection_range.unwrap()), "./src/app.test.ts");
+    assert_eq!(links[0].target_selection_range.start, Position { line: 0, character: 0 });
+
+    let link_texts: Vec<String> =
+        session.links(&uri).iter().map(|link| text_at(source, &link.range)).collect();
+    assert!(link_texts.contains(&"lists items".to_string()), "{link_texts:?}");
+    assert!(!link_texts.contains(&"twice".to_string()), "{link_texts:?}");
+    let _ = fs::remove_dir_all(&root);
+}
+
 /// Applying `.reqlan/config.json` importRoots (relative root against the base).
 /// rq:["../../../reqlan rq/extension/host/configuration.rq".configuration_import_roots]
 /// rq:["../../../reqlan rq/language/imports.rq".configuration_import_root_alias]

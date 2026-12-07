@@ -79,6 +79,30 @@ describe('CLI check', () => {
         }
     });
 
+    test('reports file anchors that do not occur exactly once', { timeout: 30_000 }, () => {
+        // rq:["../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
+        const root = mkdtempSync(join(tmpdir(), 'reqlan-cli-check-anchor-'));
+        try {
+            mkdirSync(join(root, '.reqlan'));
+            mkdirSync(join(root, '.git'));
+            mkdirSync(join(root, 'src'));
+            writeFileSync(join(root, 'src', 'app.ts'), 'export const once = 1;\n// twice twice\n');
+            writeFileSync(
+                join(root, 'host.rq'),
+                'host {\n    ["./src/app.ts:once"]\n    ["./src/app.ts:twice"]\n    ["./src/app.ts:never"]\n}\n'
+            );
+            const json = runCheck(root, ['--json']);
+            expect(json.status, json.stderr).toBe(1);
+            const rows = JSON.parse(json.stdout) as Array<{ label: string; kind: string; matchCount?: number }>;
+            expect(rows.map(row => [row.kind, row.label, row.matchCount])).toEqual([
+                ['file_anchor', './src/app.ts:never', 0],
+                ['file_anchor', './src/app.ts:twice', 2]
+            ]);
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+
     test('quotes source paths that contain spaces', { timeout: 30_000 }, () => {
         const root = mkdtempSync(join(tmpdir(), 'reqlan-cli-check-space-'));
         try {

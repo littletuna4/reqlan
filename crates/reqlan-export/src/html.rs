@@ -36,7 +36,7 @@ pub struct RenderedPage {
 /// One renderable page in the export: its path relative to the export root,
 /// and the recipe used to render it. Split out so callers can plan the full
 /// page set cheaply and render only the pages they need.
-/// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+/// rq:["../../../reqlan rq/core_analysis/html_export.rq".html_export_render_write_split]
 pub struct PlannedPage {
     /// Relative path of the page inside the export root, e.g. `ideas/foo.html`.
     pub path: std::path::PathBuf,
@@ -201,7 +201,7 @@ pub fn plan_pages(
 }
 
 /// Render one planned page to its final bytes (as UTF-8 text).
-/// rq:["../../../reqlan rq/cli/serve.rq".serve_on_demand]
+/// rq:["../../../reqlan rq/core_analysis/html_export.rq".html_export_render_write_split]
 pub fn render_planned_page(snapshot: &ExportSnapshot, plan: &PlannedPage) -> String {
     let is_print_mode = snapshot.runtime_mode == "print";
     match &plan.kind {
