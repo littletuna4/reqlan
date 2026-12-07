@@ -2,18 +2,24 @@
 // A presentation, not a tutorial: a standalone deck under presentations/decks/, played by
 // /presentations/player/?deck=intro-reqlan. It is NOT catalogued in presentations/manifest.jsonc
 // and has no tutorial series. Keep it reusable: no event, date, venue, or organiser in the id,
-// title, or on-screen copy. (First given at BrisJS, 7 Dec 2026.)
+// title, or on-screen copy. (First delivery: BrisJS, 7 Dec 2026.)
 // Authored JSONC. `$schema` points at presentations/deck.schema.json.
 // HOW TO USE: this file already lives at presentations/decks/intro-reqlan.jsonc. Run the sync step,
 // then `npx serve . -l 4173` in presentations/ and open http://localhost:4173/player/?deck=intro-reqlan
-// LENGTH: 20-minute core. For 10 min, drop slides "rq-comments", "agents" and "where-it-is" (marked in their notes) and show the
-// failing-CI output as a screenshot instead of the live demo. For 30 min, keep the two extension slides at the end.
+// LENGTH: 20-minute core (~19.5 min of notes timings). Extension slides ("wildcard", "qa") sit at the end.
+//   10 min: drop "what-developers-do", "rq-comments", "agents" and "where-it-is" (marked in their notes),
+//           run "problem", "forgotten-lsp" and "idea" at about 1 minute each, and show the failing-CI
+//           output as a screenshot instead of the live demo. Dropping slides alone leaves ~13.5 min.
+//   30 min: keep the two extension slides at the end.
 // DEMO TESTED 2 Dec 2026 (@reqlan/cli 0.18.0): rename session_refresh -> session_refresh_v2 in
 // auth.rq, `reqlan check` fails with 2 comment_link issues (exit 1); fix the two rq: comments,
 // green again. What breaks is the rq: comments — the proven-by link does not. Demo files:
 // workspace/goals/reqlan-marketing-and-sponsor-outreach/files/brisjs-demo/
 // FIGURES: 10 stars, 425 commits, created 21 Jun 2026, AGPL-3.0 — verified live on github.com/littletuna4/reqlan, 2 Dec 2026, 07:20 Brisbane
-// (same commit 8c9763ec as 25 Nov 2026). Re-check before any delivery.
+// (same commit 8c9763ec as 25 Nov 2026). Kept in notes only, so the on-screen copy doesn't go stale.
+// Re-check before any delivery.
+// IMAGES: problem (right), idea (below), and qa (background) hotload one Unsplash photo each.
+// No image files in the repo. Needs network. Omit unsplash_position for below.
 {
   "$schema": "../deck.schema.json",
   "id": "intro-reqlan",
@@ -22,14 +28,15 @@
   "slides": [
     {
       "id": "title",
+      "role": "opener",
       "transition": "fade",
       "background": "brand-dark",
       "content": {
         "heading": "reqlan: quality code at agentic velocity",
-        "body": "An intro to reqlan — a lightweight toolset for getting the code you actually want at agentic velocity.",
+        "body": "A lightweight toolset for getting the code you actually want.",
         "asset": "logo",
       },
-      "notes": "Tony Cerqui. Links: reqlan.com, github.com/littletuna4/reqlan. About 30 seconds — name, title, one line on what reqlan is.",
+      "notes": "0.5 minutes. Tony Cerqui. Links: reqlan.com, github.com/littletuna4/reqlan. Name, title, one line on what reqlan is.",
     },
     {
       "id": "problem",
@@ -38,28 +45,30 @@
       "content": {
         "heading": "Code is easy now. Keeping it in your head isn't.",
         "body": "AI agents do half the typing. Intent drifts: the real rule ends up in a six-month-old chat, not in the repo.",
+        "unsplash": "photo-1498050108023-c5249f4df085",
+        "unsplash_position": "right",
       },
-      "notes": "2 minutes. The drift problem — the rule lives in a chat thread, the code lives in the repo, and nothing connects them.",
+      "notes": "2 minutes (1 for the 10-minute version). The drift problem — the rule lives in a chat thread, the code lives in the repo, and nothing connects them. The laptop photo hotloads from Unsplash. The copy stands alone if it does not load.",
     },
     {
-      "id": "what is codeing",
+      "id": "what-developers-do",
       "transition": "fade",
       "background": "brand-panel",
       "content": {
         "heading": "What do software developers do?",
-        "body": "<search/>, <autocomplete/>, write specifications",
+        "body": "Search. Autocomplete. Write specifications.",
       },
-      "notes": "2 minutes. The drift problem — the rule lives in a chat thread, the code lives in the repo, and nothing connects them.",
+      "notes": "1 minute. CUT FOR 10 MINUTES. Ask it as a real question, then reveal. The first two have had serious tooling for years; the third is still prose in docs and chat threads.",
     },
     {
-      "id": "what is tools have we forgetten",
+      "id": "forgotten-lsp",
       "transition": "fade",
       "background": "brand-panel",
       "content": {
-        "heading": "We've forgotten the LSP",
-        "body": "<search/>, <autocomplete/>, write specifications",
+        "heading": "The LSP gave us search and autocomplete. Nothing gave us specifications.",
+        "body": "Go-to-definition, find references, rename: all for code. Intent has no such tooling.",
       },
-      "notes": "2 minutes. The drift problem — the rule lives in a chat thread, the code lives in the repo, and nothing connects them.",
+      "notes": "2 minutes (1 for the 10-minute version). The bridge into reqlan: the same shape as an LSP — one index, navigable from the editor, the CLI and agents — but over requirements instead of symbols.",
     },
     {
       "id": "idea",
@@ -67,9 +76,11 @@
       "background": "brand-panel",
       "content": {
         "heading": "Write down the ideas that actually matter",
-        "body": "Named ideas in .rq files, tied to the code that proves them. You write the alpha. Everything else points back to it.",
+        "body": "Named ideas in .rq files, tied to the code that proves them. You write the idea once. Everything else points back to it.",
+        "unsplash": "photo-1455390582262-044cdead277a",
+        "unsplash_position": "below",
       },
-      "notes": "2 minutes. Requirements as code, in the repo, under version control, in a form people and agents can both navigate.",
+      "notes": "2 minutes (1 for the 10-minute version). Requirements as code, in the repo, under version control, in a form people and agents can both navigate. The typewriter photo hotloads from Unsplash. The copy stands alone if it does not load.",
     },
     {
       "id": "rq-file",
@@ -82,7 +93,7 @@
         "code_lang": "rq",
         "code_label": "reqlan.com example — session_refresh",
       },
-      "notes": "2 minutes. Walk the four link types: aligns with (idea), implemented in (code symbol), proven by (test), @status. auth.login beats 'that password thing from the deck'.",
+      "notes": "2 minutes. Walk the three link types plus a status tag: aligns with (idea), implemented in (code symbol), proven by (test), @status. 'session_refresh' beats 'that token thing from the deck'.",
     },
     {
       "id": "rq-comments",
@@ -90,12 +101,12 @@
       "background": "brand-panel",
       "content": {
         "heading": "rq: comments — the pin from code back to an idea",
-        "body": "The same pattern exists for Markdown and Python. The graph runs both ways.",
+        "body": "Code points back at the idea, so you can navigate from either side. The same pattern exists for Markdown and Python.",
         "code": "// rq:[\"./syntax.rq\".comment_reference]",
         "code_lang": "ts",
-        "code_label": "TypeScript — the audience's language",
+        "code_label": "TypeScript",
       },
-      "notes": "2 minutes. CUT FOR 10 MINUTES — drop this slide in the 10-minute version. Code points back at the idea, so you can navigate from either side.",
+      "notes": "2 minutes. CUT FOR 10 MINUTES — drop this slide in the 10-minute version. The graph runs both ways.",
     },
     {
       "id": "checker",
@@ -104,19 +115,19 @@
       "content": {
         "heading": "What reqlan check enforces",
         "body": "It fails on a link that doesn't resolve — a test pointing at a renamed or deleted idea, or a proven-by link to a test that's gone.",
-        "code": "reqlan check\n# fails: test points at a renamed idea\n# fails: proven-by link to a test that's gone",
+        "code": "$ reqlan check\n# 2 comment_link issues\n# exit 1",
         "code_lang": "txt",
         "code_label": "terminal",
       },
-      "notes": "2 minutes, plus 1 minute for the demo slide next. Verified against the public repo 27 Nov 2026: reqlan check fails on dangling edges / unresolvable refs, and CI runs it.",
+      "notes": "2 minutes, plus 1 minute for the demo slide next. Verified against the public repo 27 Nov 2026: reqlan check fails on dangling edges / unresolvable refs, and CI runs it. The terminal output previews what the demo produces.",
     },
     {
       "id": "demo",
       "transition": "none",
       "background": "brand-contrast",
       "content": {
-        "heading": "Live demo: rename an idea, watch CI fail",
-        "body": "Rename the idea. Run reqlan check. Watch it fail. Fix the link. Green again.",
+        "heading": "Live demo: rename an idea, watch the check fail",
+        "body": "Rename the idea. Run reqlan check. Watch it fail. Fix the two rq: comments. Green again.",
       },
       "notes": "1 minute — part of the 3 minutes for the checker. Tested end to end 2 Dec 2026 (@reqlan/cli 0.18.0): rename session_refresh to session_refresh_v2, reqlan check fails with 2 comment_link issues, exit 1; fix the two rq: comments, green again. The proven-by link does not break — only the rq: comments do. For the 10-minute version, drop the live demo and show the failing CI output as a screenshot instead.",
     },
@@ -126,7 +137,13 @@
       "background": "brand-contrast",
       "content": {
         "heading": "What it does NOT enforce",
-        "body": "A test with no rq: comment is invisible to the checker. An idea with no proven-by link passes too — there is no edge to check. Name / file level only. No orphan listing. Single-repo.",
+        "body": "reqlan checks that links resolve, not that you wrote them.",
+        "fragments": [
+          "A test with no rq: comment is invisible to the checker.",
+          "An idea with no proven-by link passes — there is no edge to check.",
+          "Name and file level only. No orphan listing.",
+          "Single repo.",
+        ],
       },
       "notes": "1 minute. Say this plainly — it is the honest-limits slide. The every-test-points-at-a-requirement rule is a write-time convention in AGENTS.md, not a CI gate. Do not claim otherwise.",
     },
@@ -136,12 +153,13 @@
       "background": "brand-panel",
       "content": {
         "heading": "Why it helps agents",
-        "body": "Shorter prompts. Better agentic search. Less rework. Precise intent made explicit; implicit details left latent. Core in Rust — CLI / LSP / MCP, editor extension on the same index.",
+        "body": "Shorter prompts. Better agentic search. Less rework.",
         "fragments": [
-          "1 Dec 2026: OpenSpec put deterministic merge in maintenance mode — reproducible verification is still the gate. That is the checker, not the merge.",
+          "Precise intent made explicit; implicit details left latent.",
+          "Core in Rust — CLI, LSP and MCP, plus an editor extension, all on the same index.",
         ],
       },
-      "notes": "2 minutes. CUT FOR 10 MINUTES. OpenSpec context, 1 Dec 2026: maintainer Tabish Bidiwale put deterministic merge in maintenance mode — existing workflows keep working, explicitly NOT a deprecation, no immediate breaking changes. Tim Zander prototyped a requirement-level checker and asks OpenSpec to ship a deterministic, offline, LLM-free `openspec archive --verify`. The point for this talk: reqlan is a deterministic checker, not a merge engine — that distinction is the pitch.",
+      "notes": "2 minutes. CUT FOR 10 MINUTES. Optional, time-sensitive aside (as of 1 Dec 2026; refresh or skip): OpenSpec maintainer Tabish Bidiwale put deterministic merge in maintenance mode — existing workflows keep working, explicitly NOT a deprecation. Tim Zander prototyped a requirement-level checker and asks OpenSpec to ship a deterministic, offline, LLM-free `openspec archive --verify`. The point for this talk: reqlan is a deterministic checker, not a merge engine — reproducible verification is the gate. Kept off the slide so the deck stays reusable.",
     },
     {
       "id": "where-it-is",
@@ -149,9 +167,9 @@
       "background": "brand-panel",
       "content": {
         "heading": "Where it is",
-        "body": "Built using itself, mostly solo plus a few agents. AGPL-3.0. 10 stars, 425 commits, created 21 Jun 2026.",
+        "body": "Open source (AGPL-3.0), built using itself, mostly solo plus a few agents. Active since June 2026.",
       },
-      "notes": "1 minute. CUT FOR 10 MINUTES. Figures verified 2 Dec 2026, 07:20 Brisbane — unchanged since 25 Nov 2026, same commit 8c9763ec. Re-check on the day.",
+      "notes": "1 minute. CUT FOR 10 MINUTES. Say the numbers out loud if you like: 10 stars, 425 commits, created 21 Jun 2026. Verified 2 Dec 2026, 07:20 Brisbane — unchanged since 25 Nov 2026, same commit 8c9763ec. Re-check on the day.",
     },
     {
       "id": "close",
@@ -173,23 +191,25 @@
       "transition": "none",
       "background": "brand-panel",
       "content": {
-        "heading": "30-minute extension: one edge, fanning out",
-        "body": "Imports and wildcards — one reference covering a whole set of ideas.",
+        "heading": "One reference, many ideas",
+        "body": "Imports and wildcards — one edge covering a whole set of ideas.",
         "code": "[\"./ui/**/*.rq\".*_pane]",
         "code_lang": "rq",
         "code_label": "wildcard reference",
       },
-      "notes": "30-MINUTE VERSION ONLY — after the checker slides. A second live example: imports / wildcards, one edge fanning out.",
+      "notes": "30-MINUTE VERSION ONLY. Sits after the close so the 20-minute run ends cleanly; for the 30-minute run, move it up to just after 'limits' if you want it in the flow. A second live example: imports / wildcards, one edge fanning out.",
     },
     {
       "id": "qa",
       "transition": "fade",
       "background": "brand-dark",
       "content": {
-        "heading": "Try it on your codebase",
+        "heading": "Questions",
         "body": "What would you name first?",
+        "unsplash": "photo-1475721027785-f74eccf877e2",
+        "unsplash_position": "background",
       },
-      "notes": "30-MINUTE VERSION ONLY — longer Q&A / 'try it on your codebase' section. Keep the close slide before this one, so the 20-minute version still ends cleanly.",
+      "notes": "30-MINUTE VERSION ONLY — longer Q&A / 'try it on your codebase' section. Keep the close slide before this one, so the 20-minute version still ends cleanly. The microphone photo hotloads from Unsplash. The copy stands alone if it does not load.",
     },
   ],
 }

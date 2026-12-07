@@ -1,6 +1,8 @@
 "use client";
 // rq:["../../../reqlan rq/site/site.rq".sync_presentations]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system]
+// rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener]
+// rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_unsplash]
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -9,6 +11,7 @@ import { parseAsInteger, useQueryState } from "nuqs";
 import { presentationsRevision } from "@/content/presentations-revision";
 import { highlightRqHtml } from "@/lib/rq-highlight";
 import { sitePath } from "@/lib/paths";
+import { unsplashImageUrl, unsplashPosition, type UnsplashPosition } from "@/lib/unsplash-slide";
 import "@/styles/reveal-player.css";
 
 const MSG_SOURCE = "reqlan-tutorial";
@@ -30,11 +33,14 @@ type SlideContent = {
   code_b_lang?: string;
   code_b_label?: string;
   asset?: string;
+  unsplash?: string;
+  unsplash_position?: string;
   fragments?: string[];
 };
 
 type Slide = {
   id?: string;
+  role?: string;
   transition?: string;
   background?: string;
   content?: SlideContent;
@@ -156,12 +162,32 @@ function renderCodeBlock(
   return `<pre class="code"${langAttr}>${labelHtml}<code class="language-${escapeHtml(hljsLang)}" data-trim>${escapeHtml(code)}</code></pre>`;
 }
 
+function unsplashFigure(src: string, position: UnsplashPosition): string {
+  const mediaClass =
+    position === "background" ? "slide-media slide-media--background" : "slide-media";
+  const assetClass =
+    position === "right"
+      ? "slide-asset slide-asset--unsplash-right"
+      : position === "background"
+        ? "slide-asset slide-asset--unsplash-background"
+        : "slide-asset slide-asset--unsplash";
+  return `<figure class="${mediaClass}"><img class="${assetClass}" src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" /></figure>`;
+}
+
 function renderSlide(slide: Slide): string {
   const content = slide.content || {};
   const bgClass = slide.background ? `bg-${slide.background}` : "bg-brand-dark";
   const transition = slide.transition || "fade";
+  const position: UnsplashPosition | undefined =
+    content.unsplash && !content.asset && !content.code && !content.code_b
+      ? unsplashPosition(content.unsplash_position)
+      : undefined;
+  const unsplashSrc =
+    position && content.unsplash ? unsplashImageUrl(content.unsplash, position) : undefined;
   const mediaKey =
-    content.asset && content.asset !== "logo" ? content.asset : undefined;
+    !unsplashSrc && content.asset && content.asset !== "logo"
+      ? content.asset
+      : undefined;
   const shape = mediaKey ? assetShape(mediaKey) : undefined;
   const hasCode = Boolean(content.code || content.code_b);
 
@@ -202,9 +228,23 @@ function renderSlide(slide: Slide): string {
     ? `<aside class="notes">${escapeHtml(slide.notes)}</aside>`
     : "";
 
+  const sectionClass = [
+    bgClass,
+    unsplashSrc && position === "background" ? "has-unsplash-bg" : "",
+    slide.role === "opener" ? "slide-role-opener" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   let bodyHtml: string;
-  if (mediaKey && shape) {
-    const media = `<figure class="slide-media"><img class="slide-asset slide-asset--${shape}" src="${assetUrl(mediaKey)}" alt="" /></figure>`;
+  if (unsplashSrc && position === "background") {
+    bodyHtml = `${unsplashFigure(unsplashSrc, position)}<div class="slide-layout slide-layout--copy">${copy.join("\n")}</div>`;
+  } else if (unsplashSrc && position === "right") {
+    bodyHtml = `<div class="slide-layout slide-layout--unsplash-right"><div class="slide-copy">${copy.join("\n")}</div>${unsplashFigure(unsplashSrc, position)}</div>`;
+  } else if (unsplashSrc && position) {
+    bodyHtml = `<div class="slide-layout slide-layout--stack-landscape"><div class="slide-copy">${copy.join("\n")}</div>${unsplashFigure(unsplashSrc, position)}</div>`;
+  } else if (mediaKey && shape) {
+    const media = `<figure class="slide-media"><img class="slide-asset slide-asset--${shape}" src="${escapeHtml(assetUrl(mediaKey))}" alt="" loading="lazy" decoding="async" /></figure>`;
     const layout =
       shape === "portrait"
         ? "slide-layout slide-layout--split-portrait"
@@ -216,7 +256,7 @@ function renderSlide(slide: Slide): string {
     bodyHtml = `<div class="slide-layout slide-layout--copy">${copy.join("\n")}</div>`;
   }
 
-  return `<section data-transition="${escapeHtml(transition)}" class="${bgClass}" data-slide-id="${escapeHtml(slide.id || "")}">${bodyHtml}${notes}</section>`;
+  return `<section data-transition="${escapeHtml(transition)}" class="${sectionClass}" data-slide-id="${escapeHtml(slide.id || "")}">${bodyHtml}${notes}</section>`;
 }
 
 function ensureStylesheet(href: string, datasetKey: string): void {

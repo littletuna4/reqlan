@@ -67,6 +67,10 @@
         "notes": {
           "type": "string",
           "description": "Speaker notes. Not shown on the slide."
+        },
+        "role": {
+          "const": "opener",
+          "description": "Centers this slide and enlarges the logo, heading, and body. Use on the first slide of a talk."
         }
       }
     },
@@ -109,6 +113,15 @@
         "asset": {
           "$ref": "#/$defs/asset"
         },
+        "unsplash": {
+          "type": "string",
+          "pattern": "^photo-[0-9]+-[A-Za-z0-9_-]+$",
+          "description": "Unsplash photo id. The player hotloads images.unsplash.com. Do not set this with asset, code, or code_b."
+        },
+        "unsplash_position": {
+          "enum": ["below", "right", "background"],
+          "description": "Where the Unsplash photo sits. below is a band under the copy. right is a column beside the copy. background sits behind the copy. Omit for below. Set this only with unsplash."
+        },
         "fragments": {
           "type": "array",
           "minItems": 1,
@@ -117,7 +130,32 @@
             "minLength": 1
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": ["asset", "unsplash"]
+          }
+        },
+        {
+          "not": {
+            "required": ["code", "unsplash"]
+          }
+        },
+        {
+          "not": {
+            "required": ["code_b", "unsplash"]
+          }
+        },
+        {
+          "if": {
+            "required": ["unsplash_position"]
+          },
+          "then": {
+            "required": ["unsplash"]
+          }
+        }
+      ]
     }
   }
 }

@@ -118,11 +118,14 @@ slide_pack_format {
     Each published episode that ships a deck declares an `@slides` list.
     Each slide item is an anonymous block with:
     - id — stable slide handle
+    - role — optional opener per [slide_opener]
     - transition — reveal transition name per [slide_transitions]
     - background — theme key per [slide_visual_system]
     - kicker / heading / body — on-screen copy (minimal)
     - code / code_lang — optional fenced snippet shown on the slide
     - asset — key into [presentation_assets]
+    - unsplash — optional Unsplash photo id per [slide_unsplash]
+    - unsplash_position — below, right, or background per [slide_unsplash]
     - fragments — optional comma-separated fragment labels (fade-in)
     - notes — speaker notes, usually the VO lines from `@script`
     Authored deck JSONC under ["../../presentations/decks/"] is the editable source of truth derived from `@slides`.
@@ -148,6 +151,23 @@ slide_visual_system {
     Implemented in ["../../site/src/components/PresentationPlayer.tsx"],
     ["../../site/src/styles/reveal-player.css"], ["../../presentations/player/player.js"],
     and ["../../presentations/player/theme.css"].
+}
+
+slide_opener {
+    A slide sets role to opener to mark the first slide of a talk.
+    The opener is centered on the slide, across and down.
+    The logo, heading, and body are larger than on other slides.
+    Other slides stay left-aligned at the normal size.
+    The intro deck sets role opener on title.
+    The field is defined in ["../../presentations/deck.schema.json"].
+    Implemented in ["../../site/src/components/PresentationPlayer.tsx"],
+    ["../../site/src/styles/reveal-player.css"], ["../../presentations/player/player.js"],
+    and ["../../presentations/player/theme.css"].
+    aligns with [slide_visual_system]
+    @status done
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:centers the intro opener"]
+    )
 }
 
 slide_transitions {
@@ -179,6 +199,36 @@ slide_media_fit {
     ["../../site/src/styles/reveal-player.css"], ["../../presentations/player/player.js"],
     and ["../../presentations/player/theme.css"].
     @status done
+}
+
+slide_unsplash {
+    A slide sets content.unsplash to one Unsplash photo id.
+    The id has the form photo-<digits>-<slug>.
+    The player requests the image from images.unsplash.com when it renders the slide.
+    The repo does not store the image file.
+    A slide with unsplash has no asset, code, or code_b.
+    Set unsplash on a few slides only.
+    content.unsplash_position is below, right, or background.
+    Omit the position to use below.
+    below places a 16:9 band under the copy.
+    right places a 4:5 column to the right of the copy.
+    background places the photo behind the copy, under a dark scrim.
+    The copy remains the primary content.
+    The intro deck uses right on problem, below on idea, and background on qa.
+    The field is defined in ["../../presentations/deck.schema.json"].
+    Implemented in ["../../site/src/lib/unsplash-slide.ts"],
+    ["../../site/src/components/PresentationPlayer.tsx"],
+    ["../../presentations/player/player.js"],
+    ["../../site/src/styles/reveal-player.css"],
+    and ["../../presentations/player/theme.css"].
+    aligns with [slide_visual_system]
+    aligns with [slide_media_fit]
+    @status done
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:hotloads a few Unsplash images on the intro deck"]
+        ["../../site/src/lib/unsplash-slide.test.ts:builds a hotloaded Unsplash image URL"]
+        ["../../site/src/lib/unsplash-slide.test.ts:crops the photo for each position"]
+    )
 }
 
 slide_decks (

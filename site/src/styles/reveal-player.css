@@ -189,6 +189,82 @@
   max-width: min(100%, 38rem);
 }
 
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_unsplash] */
+.presentation-player .reveal .slide-layout--unsplash-right {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 1rem 1.25rem;
+  align-items: stretch;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.presentation-player .reveal .slide-layout--unsplash-right .slide-media {
+  height: 100%;
+  align-items: stretch;
+}
+
+.presentation-player .reveal .slide-asset--unsplash {
+  width: min(100%, 32rem);
+  max-height: min(28vh, 11rem);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
+
+.presentation-player .reveal .slide-asset--unsplash-right {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.presentation-player .reveal .has-unsplash-bg {
+  overflow: hidden;
+}
+
+.presentation-player .reveal .slide-media--background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.presentation-player .reveal .slide-media--background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--rq-bg) 92%, transparent) 0%,
+    color-mix(in srgb, var(--rq-bg) 78%, transparent) 46%,
+    color-mix(in srgb, var(--rq-bg) 42%, transparent) 100%
+  );
+}
+
+.presentation-player .reveal .slide-asset--unsplash-background {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.55;
+}
+
+.presentation-player .reveal .has-unsplash-bg .slide-layout {
+  position: relative;
+  z-index: 1;
+  max-width: 34rem;
+}
+
 .presentation-player .reveal .slide-asset.logo {
   max-width: 72px;
   max-height: 72px;
@@ -197,15 +273,48 @@
   background: transparent;
 }
 
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener] */
+.presentation-player .reveal section.slide-role-opener {
+  text-align: center;
+}
+
+.presentation-player .reveal section.slide-role-opener .slide-layout--copy {
+  justify-content: center;
+  align-items: center;
+}
+
+.presentation-player .reveal section.slide-role-opener h2 {
+  font-size: 2.15em;
+  max-width: 14em;
+  text-wrap: balance;
+}
+
+.presentation-player .reveal section.slide-role-opener .body {
+  font-size: 0.84em;
+  max-width: 24em;
+}
+
+.presentation-player .reveal section.slide-role-opener .slide-asset.logo {
+  width: 3.6em;
+  height: 3.6em;
+  max-width: none;
+  max-height: none;
+  margin: 0 0 0.75rem;
+  border: 0;
+  background: transparent;
+}
+
 @media (max-width: 720px) {
   .presentation-player .reveal .slide-layout--split-portrait,
-  .presentation-player .reveal .slide-layout--split-landscape {
+  .presentation-player .reveal .slide-layout--split-landscape,
+  .presentation-player .reveal .slide-layout--unsplash-right {
     grid-template-columns: 1fr;
     gap: 0.65rem;
   }
 
   .presentation-player .reveal .slide-asset--portrait,
-  .presentation-player .reveal .slide-asset--landscape {
+  .presentation-player .reveal .slide-asset--landscape,
+  .presentation-player .reveal .slide-asset--unsplash-right {
     max-height: min(40vh, 16rem);
   }
 }
