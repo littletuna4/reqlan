@@ -20,7 +20,14 @@ export interface RqToken {
     text: string;
 }
 
-const IDEA_NAME = /^(?:"(?:[^"\\]|\\.)*"|[A-Za-z_]\w*)/;
+/** Parser / Rust `ID` terminal: `[_a-zA-Z][\w-]*` (hyphen is legal). */
+const ID = /[_a-zA-Z][\w-]*/;
+const IDEA_NAME = new RegExp(`^(?:"(?:[^"\\\\]|\\\\.)*"|${ID.source})`);
+const ATTRIBUTE = new RegExp(`^@${ID.source}`);
+const BODY_ID = new RegExp(`^${ID.source}`);
+const FILE_REF = new RegExp(
+  `^\\["[^"]+"(?:\\.${ID.source}(?:\\.${ID.source})*)?\\]`,
+);
 const URL_IN_TEXT = /https?:\/\/[^\s)\]}>'"]+/g;
 
 export function tokenizeRq(code: string): RqToken[] {
@@ -77,7 +84,7 @@ function tokenizeLine(line: string): RqToken[] {
         return tokens;
     }
 
-    if (content.startsWith('#') || content.startsWith('//')) {
+    if (content.startsWith('//') || content.startsWith('/*')) {
         tokens.push({ type: 'comment', text: content });
         return tokens;
     }
@@ -174,7 +181,7 @@ function scanToken(
             build: (value) => ({ type: 'diagram', text: value }),
         },
         {
-            match: /^\["[^"]+"(?:\.[A-Za-z_][\w.]*)?\]/,
+            match: FILE_REF,
             build: (value) => ({ type: 'file-ref', text: value }),
         },
         {
@@ -183,7 +190,7 @@ function scanToken(
         },
         {
             // Attributes only at line start; mid-line `@foo` is prose.
-            match: /^@\w+/,
+            match: ATTRIBUTE,
             when: (ctx) => ctx.atLineStart,
             build: (value) => ({ type: 'attribute', text: value }),
         },
@@ -200,7 +207,7 @@ function scanToken(
             build: (value) => ({ type: 'keyword', text: value }),
         },
         {
-            match: /^"(?:[^"\\]|\\.)*"/,
+            match: /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/,
             build: (value) => ({ type: 'string', text: value }),
         },
         {
@@ -208,7 +215,7 @@ function scanToken(
             build: (value) => ({ type: 'brace', text: value }),
         },
         {
-            match: /^[:,]/,
+            match: /^[:,.]/,
             build: (value) => ({ type: 'punctuation', text: value }),
         },
         {
@@ -216,7 +223,7 @@ function scanToken(
             build: (value) => ideaToken(value, text, context),
         },
         {
-            match: /^[A-Za-z_][\w.]*/,
+            match: BODY_ID,
             build: (value) => {
                 if (context.inList) {
                     return { type: 'idea', text: value };
@@ -225,7 +232,7 @@ function scanToken(
             },
         },
         {
-            match: /^[^\s\w"@\[{}\],:→─└]+/,
+            match: /^[^\s\w"@\[{}\],:.\-→─└]+/,
             build: (value) => ({
                 type: context.inBlock ? 'body' : 'plain',
                 text: value,

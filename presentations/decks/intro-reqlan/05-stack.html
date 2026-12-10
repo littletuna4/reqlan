@@ -1,0 +1,44 @@
+<section data-transition="fade" class="bg-brand-panel" data-slide-id="stack">
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] -->
+  <div class="slide-layout slide-layout--copy">
+    <h2>The abstraction stack</h2>
+    <p class="caption">Each layer earned trust through verification.</p>
+    <div class="two-col">
+      <div>
+        <h3>What you express</h3>
+        <div class="slide-rows">
+          <div class="slide-row fragment fade-in">
+            <p class="slide-row__verb">hardware → machine → assembly → IL → languages</p>
+          </div>
+          <div class="slide-row fragment fade-in">
+            <p class="slide-row__verb"><strong>specification</strong></p>
+            <p class="slide-tag slide-tag--dashed">top</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>What verifies it</h3>
+        <div class="slide-rows">
+          <div class="slide-row fragment fade-in">
+            <p class="slide-row__verb">languages</p>
+            <p class="slide-tag">compiler / types</p>
+          </div>
+          <div class="slide-row fragment fade-in">
+            <p class="slide-row__verb">specification</p>
+            <p class="slide-tag slide-tag--dashed">—</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <pre
+      class="code assertion-card fragment fade-in"
+      data-lang="rq"
+    ><span class="code-label">claim</span><code class="language-rq nohighlight" data-noescape>trust-in-automated-decisions-comes-from-verification-not-determinism-alone {
+    Determinism is one piece of trust.
+    @status to-prove
+}</code></pre>
+  </div>
+  <aside class="notes">
+    2 minutes. CUT FOR 20 MINUTES. Walk the stack briefly: languages have compilers; specification is the open verifier slot. Reveal A3 last.
+  </aside>
+</section>

@@ -1,26 +1,44 @@
 <section data-transition="fade" class="bg-brand-panel" data-slide-id="problem">
-  <div class="slide-layout slide-layout--unsplash-right">
-    <div class="slide-copy">
-      <h2>Code is easy now. Keeping it in your head isn't.</h2>
-      <p class="body">
-        AI agents do half the typing. Intent drifts: the real rule ends up in a
-        six-month-old chat, not in the repo.
-      </p>
-    </div>
-    <figure class="slide-media">
-      <img
-        class="slide-asset slide-asset--unsplash-right"
-        src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&amp;fit=crop&amp;w=1000&amp;h=1250&amp;q=70&amp;utm_source=reqlan&amp;utm_medium=referral"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] -->
+  <div class="slide-layout slide-layout--copy">
+    <h2>Code is easy now. Keeping it in your head isn't.</h2>
+    <p class="body">
+      Our ability to generate code has outpaced our ability to understand it.
+    </p>
+    <figure class="diagram" aria-label="Illustrative chart: code generated rises over time; code understood stays flat">
+      <svg viewBox="0 0 520 130" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Code generated vs understood (illustrative)</title>
+        <line x1="40" y1="100" x2="500" y2="100" stroke="#5ec8c8" stroke-opacity="0.45" stroke-width="1.5" />
+        <line x1="40" y1="100" x2="40" y2="16" stroke="#5ec8c8" stroke-opacity="0.45" stroke-width="1.5" />
+        <path
+          d="M 48 76 Q 170 72 270 50 T 492 22"
+          fill="none"
+          stroke="#5ec8c8"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <path
+          d="M 48 76 L 492 76"
+          fill="none"
+          stroke="#e8e2d8"
+          stroke-width="2.5"
+          stroke-dasharray="7 5"
+          stroke-linecap="round"
+        />
+        <text x="300" y="30" fill="#5ec8c8" font-size="18" font-weight="600" font-family="IBM Plex Sans, sans-serif">generated</text>
+        <text x="300" y="64" fill="#e8e2d8" font-size="18" font-weight="600" font-family="IBM Plex Sans, sans-serif">understood</text>
+        <text x="40" y="122" fill="#c9b8ac" font-size="14" font-family="IBM Plex Sans, sans-serif">illustrative · volume vs time</text>
+      </svg>
     </figure>
+    <pre
+      class="code assertion-card fragment fade-in"
+      data-lang="rq"
+    ><span class="code-label">claim</span><code class="language-rq nohighlight" data-noescape>agent-intent-drifts-out-of-the-repo-and-agents-are-starved-of-the-why {
+    The rule ends up in a chat, not the repo.
+    @status to-prove
+}</code></pre>
   </div>
   <aside class="notes">
-    2 minutes (1 for the 10-minute version). The drift problem — the rule lives
-    in a chat thread, the code lives in the repo, and nothing connects them. The
-    laptop photo hotloads from Unsplash. The copy stands alone if it does not
-    load.
+    2 minutes. Generation outruns understanding; the drift problem is claim A1. The chart is illustrative, not data. Reveal the assertion card after the chart.
   </aside>
 </section>

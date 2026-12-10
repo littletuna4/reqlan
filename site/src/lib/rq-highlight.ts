@@ -37,23 +37,137 @@ const BRACE_TOOLTIPS: Record<string, string> = {
   ")": "End of list",
 };
 
-const IDEA_NAME = /^(?:"(?:[^"\\]|\\.)*"|[A-Za-z_]\w*)/;
+/** Parser / Rust `ID` terminal: `[_a-zA-Z][\w-]*` (hyphen is legal). */
+const ID = /[_a-zA-Z][\w-]*/;
+const IDEA_NAME = new RegExp(`^(?:"(?:[^"\\\\]|\\\\.)*"|${ID.source})`);
+const ATTRIBUTE = new RegExp(`^@${ID.source}`);
+const BODY_ID = new RegExp(`^${ID.source}`);
+const FILE_REF = new RegExp(
+  `^\\["[^"]+"(?:\\.${ID.source}(?:\\.${ID.source})*)?\\]`,
+);
 
 export function tokenizeRq(code: string): RqToken[] {
-  const lines = code.split("\n");
-  const tokens: RqToken[] = [];
-
-  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-    if (lineIndex > 0) {
-      tokens.push({ type: "plain", text: "\n" });
+  return tokenizeRqSpans(code).map(({ type, text, tooltip }) => {
+    const token: RqToken = { type, text };
+    if (tooltip !== undefined) {
+      token.tooltip = tooltip;
     }
-    tokens.push(...tokenizeLine(lines[lineIndex]));
-  }
-
-  return tokens;
+    return token;
+  });
 }
 
-function tokenizeLine(line: string): RqToken[] {
+export type RqTokenSpan = RqToken & {
+  start: number;
+  end: number;
+};
+
+/** Same tokens as tokenizeRq, with string offsets into `code` (handles `\r\n`). */
+export function tokenizeRqSpans(code: string): RqTokenSpan[] {
+  const spans: RqTokenSpan[] = [];
+  let offset = 0;
+  let inBlockComment = false;
+
+  while (offset < code.length) {
+    let lineEnd = offset;
+    while (
+      lineEnd < code.length &&
+      code[lineEnd] !== "\n" &&
+      code[lineEnd] !== "\r"
+    ) {
+      lineEnd += 1;
+    }
+    const line = code.slice(offset, lineEnd);
+    const { tokens, inBlockComment: nextBlock } = tokenizeLine(
+      line,
+      inBlockComment,
+    );
+    inBlockComment = nextBlock;
+    for (const token of tokens) {
+      spans.push({
+        ...token,
+        start: offset,
+        end: offset + token.text.length,
+      });
+      offset += token.text.length;
+    }
+    if (offset !== lineEnd) {
+      throw new Error("rq-highlight line offset drift");
+    }
+    // Newlines inside an open /* */ stay comment-typed so span coverage matches Rust.
+    const breakType = inBlockComment ? "comment" : "plain";
+    if (code[offset] === "\r") {
+      spans.push({
+        type: breakType,
+        text: "\r",
+        start: offset,
+        end: offset + 1,
+      });
+      offset += 1;
+    }
+    if (code[offset] === "\n") {
+      spans.push({
+        type: breakType,
+        text: "\n",
+        start: offset,
+        end: offset + 1,
+      });
+      offset += 1;
+    }
+  }
+
+  return spans;
+}
+
+function tokenizeLine(
+  line: string,
+  inBlockComment: boolean,
+): { tokens: RqToken[]; inBlockComment: boolean } {
+  if (inBlockComment) {
+    // Whole line is comment body (including leading indent) until */.
+    const close = line.indexOf("*/");
+    if (close < 0) {
+      return {
+        tokens: line
+          ? [
+              {
+                type: "comment",
+                text: line,
+                tooltip: "Comment — not part of the requirement",
+              },
+            ]
+          : [],
+        inBlockComment: true,
+      };
+    }
+    const commentText = line.slice(0, close + 2);
+    const rest = line.slice(close + 2);
+    const closed: RqToken[] = [
+      {
+        type: "comment",
+        text: commentText,
+        tooltip: "Comment — not part of the requirement",
+      },
+    ];
+    if (rest) {
+      const restIndent = rest.match(/^\s*/)?.[0] ?? "";
+      const restContent = rest.slice(restIndent.length);
+      if (restIndent) {
+        closed.push({ type: "plain", text: restIndent });
+      }
+      if (restContent) {
+        closed.push(
+          ...scanInline(restContent, {
+            atLineStart: restContent.length > 0 && restIndent.length === 0,
+            inBlock: true,
+            inList: false,
+            importLine: false,
+          }),
+        );
+      }
+    }
+    return { tokens: closed, inBlockComment: false };
+  }
+
   const indent = line.match(/^\s*/)?.[0] ?? "";
   const content = line.slice(indent.length);
   const tokens: RqToken[] = [];
@@ -63,16 +177,46 @@ function tokenizeLine(line: string): RqToken[] {
   }
 
   if (!content) {
-    return tokens;
+    return { tokens, inBlockComment };
   }
 
-  if (content.startsWith("#") || content.startsWith("//")) {
+  // Align with Rust/Langium: // and /* */, not markdown # headings.
+  if (content.startsWith("//")) {
     tokens.push({
       type: "comment",
       text: content,
       tooltip: "Comment — not part of the requirement",
     });
-    return tokens;
+    return { tokens, inBlockComment: false };
+  }
+
+  if (content.startsWith("/*")) {
+    const close = content.indexOf("*/");
+    if (close < 0) {
+      tokens.push({
+        type: "comment",
+        text: content,
+        tooltip: "Comment — not part of the requirement",
+      });
+      return { tokens, inBlockComment: true };
+    }
+    tokens.push({
+      type: "comment",
+      text: content.slice(0, close + 2),
+      tooltip: "Comment — not part of the requirement",
+    });
+    const rest = content.slice(close + 2);
+    if (rest) {
+      tokens.push(
+        ...scanInline(rest, {
+          atLineStart: false,
+          inBlock: indent.length > 0,
+          inList: false,
+          importLine: false,
+        }),
+      );
+    }
+    return { tokens, inBlockComment: false };
   }
 
   tokens.push(
@@ -84,7 +228,7 @@ function tokenizeLine(line: string): RqToken[] {
     }),
   );
 
-  return tokens;
+  return { tokens, inBlockComment: false };
 }
 
 type ScanContext = {
@@ -94,6 +238,47 @@ type ScanContext = {
   /** Top-level line began with `from` / `import` — enables mid-line `import` / `as`. */
   importLine: boolean;
 };
+
+/** True when `offset` sits inside a complete same-line `"..."`, `'...'`, or `` `...` ``. */
+function isInsideLineFence(line: string, offset: number): boolean {
+  let index = 0;
+  while (index < offset && index < line.length) {
+    if (
+      index + 2 < line.length &&
+      line[index] === "`" &&
+      line[index + 1] === "`" &&
+      line[index + 2] === "`"
+    ) {
+      index += 3;
+      continue;
+    }
+    const open = line[index];
+    if (open !== `"` && open !== "'" && open !== "`") {
+      index += 1;
+      continue;
+    }
+    let cursor = index + 1;
+    while (cursor < line.length) {
+      if (open !== "`" && line[cursor] === "\\") {
+        cursor += 2;
+        continue;
+      }
+      if (line[cursor] === open) {
+        const end = cursor + 1;
+        if (offset < end) {
+          return true;
+        }
+        index = end;
+        break;
+      }
+      cursor += 1;
+    }
+    if (cursor >= line.length) {
+      return false;
+    }
+  }
+  return false;
+}
 
 function scanInline(text: string, context: ScanContext): RqToken[] {
   const tokens: RqToken[] = [];
@@ -109,6 +294,20 @@ function scanInline(text: string, context: ScanContext): RqToken[] {
       index += whitespace[0].length;
       ctx = { ...ctx, atLineStart: false };
       continue;
+    }
+
+    // Mid-line // — same guards as Rust match_sl_comment (not after : or /).
+    if (remaining.startsWith("//") && !isInsideLineFence(text, index)) {
+      const before = text.slice(0, index).replace(/[ \t]+$/u, "");
+      const previous = before.at(-1);
+      if (previous !== ":" && previous !== "/") {
+        tokens.push({
+          type: "comment",
+          text: remaining,
+          tooltip: "Comment — not part of the requirement",
+        });
+        break;
+      }
     }
 
     const next = scanToken(remaining, ctx);
@@ -167,7 +366,7 @@ function scanToken(
       }),
     },
     {
-      match: /^\["[^"]+"(?:\.[A-Za-z_][\w.]*)?\]/,
+      match: FILE_REF,
       build: (value) => ({
         type: "file-ref",
         text: value,
@@ -186,7 +385,8 @@ function scanToken(
     },
     {
       // Attributes only at line start; mid-line `@foo` is prose.
-      match: /^@\w+/,
+      // Name charset matches parser `ID` (hyphens allowed).
+      match: ATTRIBUTE,
       when: (ctx) => ctx.atLineStart,
       build: (value) => {
         const name = value.slice(1);
@@ -220,7 +420,7 @@ function scanToken(
       }),
     },
     {
-      match: /^"(?:[^"\\]|\\.)*"/,
+      match: /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/,
       build: (value) => ({
         type: "string",
         text: value,
@@ -240,7 +440,7 @@ function scanToken(
       }),
     },
     {
-      match: /^[:,]/,
+      match: /^[:,.]/,
       build: (value) => ({
         type: "punctuation",
         text: value,
@@ -251,7 +451,7 @@ function scanToken(
       build: (value) => ideaToken(value, text, context),
     },
     {
-      match: /^[A-Za-z_][\w.]*/,
+      match: BODY_ID,
       build: (value) => {
         if (context.inList) {
           return {
@@ -268,7 +468,7 @@ function scanToken(
       },
     },
     {
-      match: /^[^\s\w"@\[{}\],:→─└]+/,
+      match: /^[^\s\w"@\[{}\],:.\-→─└]+/,
       build: (value) => ({
         type: context.inBlock ? "body" : "plain",
         text: value,
@@ -373,4 +573,30 @@ export function highlightRqHtml(code: string): string {
       return `<span class="rq-tok rq-tok-${kind}">${text}</span>`;
     })
     .join("");
+}
+
+function decodeBasicEntities(value: string): string {
+  return value
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&amp;", "&");
+}
+
+/**
+ * Replace plain text inside `code.language-rq` with tokenizer spans.
+ * Authored vanilla Reveal slides keep source readable; the player runs this before insert.
+ */
+export function highlightRqCodeBlocksInHtml(html: string): string {
+  return html.replace(
+    /(<code\b[^>]*\blanguage-rq\b[^>]*>)([\s\S]*?)(<\/code>)/gi,
+    (_match, open: string, body: string, close: string) => {
+      if (/\brq-tok\b/.test(body)) {
+        return `${open}${body}${close}`;
+      }
+      const text = decodeBasicEntities(body.replace(/<[^>]+>/g, ""));
+      return `${open}${highlightRqHtml(text)}${close}`;
+    },
+  );
 }

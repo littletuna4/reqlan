@@ -84,7 +84,9 @@
 - search layer for
 - fairly unopinionated
 
-### Why not markdown
+### Why not x
+
+#### Why not markdown
 
 - poor listing
   - this started because i was designing an application, and managing a todo list became long and unruly
@@ -101,11 +103,19 @@ Also, it can be:
 
 - it can be: `reqlan export md`
 
-### Why not TLA+/quint
+#### Why not Kiro
+
+- It's more of a workflow
+
+#### Why not TLA+/quint
 
 - Formal verification is great, but sometimes it's overkill.
 - good for capturing state machines not so much semantics, or architecture.
 - (truthfully i don't have lots)
+
+#### Summary table.
+
+### Summary
 
 ### Get started
 

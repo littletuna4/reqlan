@@ -88,12 +88,14 @@ golden_corpus {
     Langium and Rust both extract name+kind from that tree and must match the committed dump.
     Live parse alignment (elements and refs, both engines in one test): [parser_align].
     Comment character ranges on the same tree: [comment_span_align].
+    Site slide highlighter Id/comment spans vs Rust lexer: ["../marketing_and_media/tutorials.rq".slide_rq_highlight].
     @status done
     @tests (
         ["../../packages/language/test/langium-corpus-golden.test.ts:committed dump matches live Langium extract"]
         ["../../crates/reqlan-index/tests/golden_corpus.rs:corpus_idea_names_match_langium_extract"]
         ["../../packages/language/test/langium-rust-parse-align.test.ts:golden corpus matches live Langium and Rust snapshots"]
         ["../../packages/language/test/comment-span-align.test.ts:golden corpus C-style comment ranges match lexer, scanner, and TextMate"]
+        ["../../site/src/lib/rq-highlight-corpus.test.ts:matches Rust lexer Id and comment spans on the golden corpus"]
         ["../../packages/language/test/parsing.test.ts:parse ontology.rq ideas"]
         ["../../packages/language/test/parsing.test.ts:parse mid-line triple backticks corpus without swallowing later ideas"]
         ["../../crates/reqlan-index/tests/golden_corpus.rs:opaque_file_examples_do_not_extract_inline_or_fenced_paths"]

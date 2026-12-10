@@ -1,7 +1,7 @@
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_pack_format]
-// rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_unsplash]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_presenter_card]
+// rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".vanilla_reveal_deck]
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -37,20 +37,35 @@ describe("presentation deck schema", () => {
     }
   });
 
-  it("hotloads a few Unsplash images on the intro deck", () => {
+  it("plays nineteen intro slides in S1 to S19 order", () => {
+    const dir = join(decksDir, "intro-reqlan");
+    const indexHtml = readFileSync(join(dir, "index.html"), "utf8");
+    const { hrefs } = parseRevealIndex(indexHtml);
+    assert.deepEqual(hrefs, [
+      "01-title.html",
+      "02-problem.html",
+      "03-agents-why.html",
+      "04-what-developers-do.html",
+      "05-stack.html",
+      "06-what-it-is.html",
+      "07-why-not-markdown.html",
+      "08-start.html",
+      "09-write.html",
+      "10-pin-from-code.html",
+      "11-editor.html",
+      "12-demo.html",
+      "13-exports.html",
+      "14-for-agents.html",
+      "15-adoption.html",
+      "16-limits.html",
+      "17-under-the-hood.html",
+      "18-ledger.html",
+      "19-thank-you.html",
+    ]);
     const html = introHtml();
-    assert.match(
-      html,
-      /data-slide-id="problem"[\s\S]*slide-layout--unsplash-right[\s\S]*photo-1498050108023-c5249f4df085/,
-    );
-    assert.match(
-      html,
-      /data-slide-id="idea"[\s\S]*slide-asset--unsplash"[\s\S]*photo-1455390582262-044cdead277a/,
-    );
-    assert.match(
-      html,
-      /class="bg-brand-dark has-unsplash-bg"[^>]*data-slide-id="qa"[\s\S]*slide-media--background[\s\S]*photo-1475721027785-f74eccf877e2/,
-    );
+    assert.match(html, /data-slide-id="problem"[\s\S]*assertion-card/);
+    assert.match(html, /data-slide-id="ledger"[\s\S]*ledger-pip--open/);
+    assert.match(html, /data-slide-id="thank-you"[\s\S]*Thank you\./);
   });
 
   it("lays out the intro title slide", () => {
@@ -65,7 +80,6 @@ describe("presentation deck schema", () => {
       "",
     );
     assert.equal(rest.includes("slide-role-opener"), false);
-    assert.equal(rest.includes("slide-layout--title"), false);
   });
 
   it("shows a presenter card on the intro title slide", () => {

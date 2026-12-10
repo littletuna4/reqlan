@@ -172,10 +172,38 @@ slide_visual_system {
     A code block on a copy slide fills the area under the heading.
     The block uses the full slide width and the remaining height.
     The label sits inside the block and keeps the authored case.
+    .rq blocks use the site tokenizer ([slide_rq_highlight]); other languages use Reveal Highlight.
     Media captures follow [slide_media_fit] / [presentation_assets].
     Implemented in ["../../site/src/components/PresentationPlayer.tsx"],
     ["../../site/src/styles/reveal-player.css"], ["../../presentations/player/player.js"],
     and ["../../presentations/player/theme.css"].
+}
+
+slide_rq_highlight {
+    Slide .rq snippets use the same tokenizer as RqCode.
+    Identifier spans match the parser ID terminal and Rust lexer charset `[_a-zA-Z][\w-]*`
+    (["../extension/language/syntax/features-syntax-highlighting.rq".completion_site_identifier_charset]).
+    Comments are `//` and `/* */` only — not `#`. Mid-line `//` and open `/* */` follow the Rust lexer.
+    On [rust_port.golden_corpus], every Rust `Id` span is covered by a site token and every
+    `SlComment` / `MlComment` span is comment-covered. Oracle: `cargo run -p reqlan-parse --example lex_spans`
+    (["../../crates/reqlan-parse/examples/lex_spans.rs"]).
+    Structured decks highlight at render time.
+    Vanilla Reveal decks keep plain language-rq source in HTML; the player wraps tokens before insert.
+    Token classes are rq-tok-* under the code block.
+    Implemented in ["../../site/src/lib/rq-highlight.ts"],
+    ["../../presentations/player/rq-highlight.js"],
+    ["../../site/src/components/PresentationPlayer.tsx"],
+    and ["../../presentations/player/player.js"].
+    aligns with [slide_visual_system]
+    aligns with ["../core_analysis/rust_port.rq".golden_corpus]
+    aligns with ["../core_analysis/rust_port.rq".lexer_rust]
+    @status done
+    @tests (
+        ["../../site/src/lib/rq-highlight.test.ts:highlights language-rq blocks in authored slide html"]
+        ["../../site/src/lib/rq-highlight.test.ts:tokenizes idea names and attributes"]
+        ["../../site/src/lib/rq-highlight.test.ts:keeps hyphenated idea names as one ID token"]
+        ["../../site/src/lib/rq-highlight-corpus.test.ts:matches Rust lexer Id and comment spans on the golden corpus"]
+    )
 }
 
 slide_opener {
@@ -223,6 +251,30 @@ intro_presenter_card {
     @tests (
         ["../../site/src/content/presentation-decks.test.ts:lays out the intro title slide"]
         ["../../site/src/content/presentation-decks.test.ts:shows a presenter card on the intro title slide"]
+    )
+}
+
+intro_assertion_weave {
+    The intro deck follows nineteen slides S1 to S19.
+    Claims appear as .rq code blocks with long idea names and @status to-prove.
+    Proofs appear later as new ideas that align with those claims and use @status done.
+    Partial trust uses @status in-progress with no proof card.
+    Phase 1 is hybrid: Reveal fragments reveal assertion and proof cards; no player ledger strip.
+    Phase 2 may add a persistent pip strip and dock motion in the player.
+    Index comments document 20-minute cuts: drop S5, S13, and S17.
+    Index comments document 10-minute cuts: also drop S4, S10, and S14.
+    Deck folder: ["../../presentations/decks/intro-reqlan/"].
+    Structure notes: ["../../presentations/decks/intro-reqlan/presentation structure.md"]
+    and ["../../presentations/decks/intro-reqlan/presentation structure claude.md"].
+    aligns with [vanilla_reveal_deck]
+    aligns with [slide_visual_system]
+    aligns with [slide_transitions]
+    @status in-progress
+    @todo phase 2 ledger strip, pip dock, proof edge draw in player
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:plays nineteen intro slides in S1 to S19 order"]
+        ["../../site/src/content/presentation-decks.test.ts:lays out the intro title slide"]
+        ["../../site/src/lib/rq-highlight.test.ts:highlights language-rq blocks in authored slide html"]
     )
 }
 

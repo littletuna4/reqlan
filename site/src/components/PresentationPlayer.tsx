@@ -4,12 +4,13 @@
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_unsplash]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".vanilla_reveal_deck]
+// rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_rq_highlight]
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { parseAsInteger, useQueryState } from "nuqs";
 
-import { highlightRqHtml } from "@/lib/rq-highlight";
+import { highlightRqCodeBlocksInHtml, highlightRqHtml } from "@/lib/rq-highlight";
 import { sitePath } from "@/lib/paths";
 import { unsplashImageUrl, unsplashPosition, type UnsplashPosition } from "@/lib/unsplash-slide";
 import {
@@ -605,7 +606,9 @@ export function PresentationPlayer({ revision }: { revision: string }) {
         document.title = `reqlan · ${deck.title || deckId}`;
         const kind = deckKind(deck);
         if (kind === "reveal") {
-          slidesRef.current.innerHTML = vanillaRevealHtml(deck);
+          slidesRef.current.innerHTML = highlightRqCodeBlocksInHtml(
+            vanillaRevealHtml(deck),
+          );
         } else {
           const structured = deck as Deck;
           slidesRef.current.innerHTML = (structured.slides || []).map(renderSlide).join("\n");

@@ -1,0 +1,58 @@
+<section
+  data-transition="fade"
+  class="bg-brand-panel"
+  data-slide-id="under-the-hood"
+>
+  <div class="slide-layout slide-layout--copy">
+    <h2>Under the hood</h2>
+    <figure class="diagram fragment fade-in" aria-label="Core pipeline">
+      <svg viewBox="0 0 640 200" role="img" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker
+            id="pipe-arrow"
+            markerWidth="8"
+            markerHeight="8"
+            refX="7"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L7,3 L0,6 Z" fill="#5ec8c8" />
+          </marker>
+        </defs>
+        <g font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#e8e2d8">
+          <rect x="8" y="78" width="88" height="44" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+          <text x="52" y="105" text-anchor="middle">tokeniser</text>
+          <line x1="96" y1="100" x2="112" y2="100" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
+          <rect x="112" y="78" width="72" height="44" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+          <text x="148" y="105" text-anchor="middle">parser</text>
+          <line x1="184" y1="100" x2="200" y2="100" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
+          <rect x="200" y="78" width="56" height="44" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+          <text x="228" y="105" text-anchor="middle">lang</text>
+          <line x1="256" y1="100" x2="272" y2="100" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
+          <rect x="272" y="78" width="64" height="44" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+          <text x="304" y="105" text-anchor="middle">linker</text>
+          <line x1="336" y1="100" x2="352" y2="100" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
+          <rect x="352" y="78" width="56" height="44" rx="8" fill="#2a1814" stroke="#e8a0b8" stroke-width="2" />
+          <text x="380" y="105" text-anchor="middle">LSP</text>
+        </g>
+        <line x1="380" y1="78" x2="380" y2="42" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
+        <rect x="344" y="12" width="72" height="36" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+        <text x="380" y="35" text-anchor="middle" fill="#e8e2d8" font-size="10" font-family="IBM Plex Sans, sans-serif">editor</text>
+        <line x1="304" y1="122" x2="304" y2="156" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
+        <rect x="260" y="156" width="88" height="36" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+        <text x="304" y="179" text-anchor="middle" fill="#e8e2d8" font-size="10" font-family="IBM Plex Sans, sans-serif">CLI · check …</text>
+        <line x1="336" y1="122" x2="420" y2="156" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
+        <rect x="392" y="156" width="56" height="36" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+        <text x="420" y="179" text-anchor="middle" fill="#e8e2d8" font-size="10" font-family="IBM Plex Sans, sans-serif">MCP</text>
+      </svg>
+    </figure>
+    <p class="caption fragment fade-in">
+      Core in Rust. One index behind all of it.
+    </p>
+  </div>
+  <aside class="notes">
+    2 minutes. CUT FOR 20 MINUTES. One pipeline in Rust: parse, analyse, link.
+    The same index backs the CLI, MCP, LSP, and the editor extension — not four
+    separate parsers.
+  </aside>
+</section>

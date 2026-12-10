@@ -1,0 +1,40 @@
+<section
+  data-transition="none"
+  class="bg-brand-panel"
+  data-slide-id="pin-from-code"
+>
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] -->
+  <div class="slide-layout slide-layout--copy">
+    <h2>rq: comments — pin from code to an idea</h2>
+    <div class="slide-layout slide-layout--split">
+      <div class="slide-pane">
+        <pre
+          class="code"
+          data-lang="ts"
+        ><span class="code-label">TypeScript</span><code class="language-typescript" data-trim>// rq:[&quot;./syntax.rq&quot;.comment_reference]</code></pre>
+        <p class="fragment fade-in caption">Code → idea (rq: comment)</p>
+      </div>
+      <div class="slide-pane">
+        <pre
+          class="code"
+          data-lang="rq"
+        ><span class="code-label">syntax.rq</span><code class="language-rq nohighlight" data-noescape>comment_reference {
+    Line comments in source can reference an idea.
+    rq:[idea] or rq:[&quot;path&quot;.idea]
+    @status done
+}</code></pre>
+        <p class="fragment fade-in caption">Idea → code (implemented in)</p>
+      </div>
+    </div>
+    <p class="caption">The graph runs both ways.</p>
+    <div class="demo-steps">
+      <p class="demo-step fragment fade-in">also Markdown</p>
+      <p class="demo-step fragment fade-in">also Python</p>
+    </div>
+  </div>
+  <aside class="notes">
+    About 1.5 minutes. CUT FOR 10 MINUTES — drop this slide in the short
+    version. Show navigation from code to the idea and back via implemented in.
+    Same rq: pattern works in Markdown and Python.
+  </aside>
+</section>

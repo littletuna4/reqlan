@@ -1,0 +1,38 @@
+<section
+  data-transition="none"
+  class="bg-brand-contrast"
+  data-slide-id="limits"
+>
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] -->
+  <div class="slide-layout slide-layout--copy">
+    <h2>What it doesn't do (yet)</h2>
+    <p class="body">
+      reqlan checks that links resolve, not that you wrote them.
+    </p>
+    <div class="two-col">
+      <div class="fragment fade-in">
+        <h3>Doesn't enforce</h3>
+        <ul>
+          <li>A test with no <code>rq:</code> comment is invisible to the checker.</li>
+          <li>An idea with no proven-by link passes — there is no edge to check.</li>
+          <li>Name and file level only — no orphan listing.</li>
+          <li>Single repo.</li>
+        </ul>
+      </div>
+      <div class="fragment fade-in">
+        <h3>Still unproven</h3>
+        <ul>
+          <li>Weak in-weight syntax support in LLMs.</li>
+          <li><code>click</code> and <code>rope</code> are unbenchmarked.</li>
+          <li>Skills don't lean on them yet.</li>
+          <li>Wildcard links are untested.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    2 minutes. Say this plainly. The every-test-points-at-a-requirement rule is
+    a write-time convention, not a CI gate. Echo the A5 claim when you say
+    unbenchmarked — no motion, just honesty.
+  </aside>
+</section>

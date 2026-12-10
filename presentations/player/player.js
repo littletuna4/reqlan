@@ -1,9 +1,14 @@
 // rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system]
+// rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_rq_highlight]
 // rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener]
 // rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_unsplash]
 // rq:["../../reqlan rq/marketing_and_media/tutorials.rq".vanilla_reveal_deck]
 import Reveal from "../vendor/reveal.js/reveal.esm.js";
 import RevealHighlight from "../vendor/reveal.js/plugin/highlight/highlight.esm.js";
+import {
+  highlightRqCodeBlocksInHtml,
+  highlightRqHtml,
+} from "./rq-highlight.js";
 import {
   assembleRevealFolder,
   deckKind,
@@ -175,9 +180,8 @@ function renderCodeBlock(code, lang, label) {
     ? `<span class="code-label">${escapeHtml(label)}</span>`
     : "";
   const langAttr = lang ? ` data-lang="${escapeHtml(lang)}"` : "";
-  // Site embed uses site/src/lib/rq-highlight.ts; local shell keeps .rq unstyled.
   if (isReqlanLang(lang)) {
-    return `<pre class="code"${langAttr}>${labelHtml}<code class="language-rq nohighlight" data-noescape>${escapeHtml(code)}</code></pre>`;
+    return `<pre class="code"${langAttr}>${labelHtml}<code class="language-rq nohighlight" data-noescape>${highlightRqHtml(code)}</code></pre>`;
   }
   const hljsLang = languageClass(lang);
   return `<pre class="code"${langAttr}>${labelHtml}<code class="language-${escapeHtml(hljsLang)}" data-trim>${escapeHtml(code)}</code></pre>`;
@@ -328,7 +332,7 @@ async function main() {
   }
   if (kind === "reveal") {
     try {
-      slidesRoot.innerHTML = vanillaRevealHtml(deck);
+      slidesRoot.innerHTML = highlightRqCodeBlocksInHtml(vanillaRevealHtml(deck));
     } catch (error) {
       showError(error instanceof Error ? error.message : String(error));
       return;
