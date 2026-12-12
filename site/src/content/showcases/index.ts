@@ -7,6 +7,7 @@ import { getPhonebookLink } from "@/lib/phonebook";
 import type { Showcase } from "./types";
 import { agentContextShowcase } from "./agent-context";
 import { interlockShowcase } from "./interlock";
+import { introReqlanShowcase } from "./intro-reqlan";
 import { brokenLinksShowcase } from "./broken-links";
 import { firmwareCloudShowcase } from "./firmware-cloud";
 import { storyCodebaseShowcase } from "./story-codebase";
@@ -27,6 +28,7 @@ export type {
   ShowcaseDiagramBlock,
   ShowcaseExchangeBlock,
   ShowcaseFeaturesBlock,
+  ShowcasePresentationBlock,
   ShowcaseTier,
 } from "./types";
 export { isCodeBlock } from "./types";
@@ -37,6 +39,7 @@ export const showcaseFeatureMailto = mailtoWithSubject(
 );
 
 export const showcases = [
+  introReqlanShowcase,
   agentContextShowcase,
   interlockShowcase,
   brokenLinksShowcase,

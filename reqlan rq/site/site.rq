@@ -924,6 +924,22 @@ showcase {
     )
 }
 
+showcase_presentations {
+    The showcase set holds two kinds of entry: mechanism showcases and presentations.
+    A mechanism showcase demonstrates one tool mechanism against a real domain problem.
+    A presentation is a talk deck — a ["../marketing_and_media/tutorials.rq".talk_decks] deck
+    played by [presentation_player_route]. Its showcase page carries the worked
+    example the talk is built on, and links to the player. A presentation says
+    it is a talk; it does not dress itself up as a mechanism demo.
+    aligns with [showcase]
+
+    @tags (
+        site
+        showcase
+        content
+    )
+}
+
 // --- thesis & editorial rules -------------------------------------------------
 
 showcase_thesis {
@@ -1088,6 +1104,31 @@ features_not_demonstrated {
 }
 
 // --- the showcases -----------------------------------------------------------
+
+intro_reqlan_showcase {
+    Flagship. The intro talk as a showcase.
+    Thirteen slides, twenty minutes: named ideas, rq: comments, and a checker
+    that fails the build when a link breaks. The page carries the talk's worked
+    example — a session_refresh idea renamed, `reqlan check` failing on the two
+    dangling rq: comments, then green again — and links to the player to watch
+    the talk. Domain: introduction, any stack.
+
+    @domain introduction
+    @mechanism (
+        check
+        comment_link
+    )
+    @tier flagship
+    @status done
+    @tags (
+        talk
+        presentation
+    )
+    @implementation ["../../site/src/content/showcases/intro-reqlan.ts"]
+    @tests (
+        ["../../site/src/content/showcases.test.ts:intro-reqlan links its presentation to the player"]
+    )
+}
 
 agent_context_showcase {
     Flagship. Context for the agent, not the repo.
@@ -1377,6 +1418,7 @@ antipatterns_showcase {
 }
 
 showcase_set (
+    intro_reqlan_showcase,
     agent_context_showcase,
     interlock_showcase,
     broken_links_showcase,
