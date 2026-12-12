@@ -1,37 +1,152 @@
 <section
   data-transition="fade"
   class="bg-brand-panel"
-  data-slide-id="why-not-markdown"
+  data-slide-id="why-not-x"
 >
-  <div class="slide-layout slide-layout--copy">
-    <h2>Why not Markdown?</h2>
-    <table class="compare-table">
+  <div class="slide-layout slide-layout--copy slide-layout--why-not">
+    <h2>Why not X?</h2>
+    <table class="compare-table compare-table--matrix compare-table--grow">
       <thead>
         <tr>
-          <th scope="col">Markdown</th>
+          <th scope="col"></th>
+          <th scope="col">Misses</th>
           <th scope="col">reqlan</th>
         </tr>
       </thead>
       <tbody>
-        <tr class="fragment fade-in">
-          <td>One long document; headings are weak addressable units</td>
-          <td>Named ideas you can link, search, and open by name</td>
+        <tr>
+          <th scope="row" class="fragment fade-up" data-fragment-index="0">
+            Markdown
+          </th>
+          <td>
+            <ul>
+              <li class="fragment fade-up" data-fragment-index="1">
+                Weak atoms; lists go webby
+              </li>
+              <li class="fragment fade-up" data-fragment-index="2">
+                DRY specs are copy-paste or fragile anchors
+              </li>
+              <li class="fragment fade-up" data-fragment-index="3">
+                No checker - easily stale without governance; @status lives
+                elsewhere
+              </li>
+              <li class="fragment fade-up" data-fragment-index="4">
+                Built for READMEs
+              </li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li class="fragment fade-up" data-fragment-index="1">
+                Named ideas you can link and open
+              </li>
+              <li class="fragment fade-up" data-fragment-index="2">
+                Reference once; links stay checked
+              </li>
+              <li class="fragment fade-up" data-fragment-index="3">
+                @status in text; <code>reqlan check</code> in CI
+              </li>
+              <li class="fragment fade-up" data-fragment-index="4">
+                Built for specifications
+              </li>
+            </ul>
+          </td>
         </tr>
-        <tr class="fragment fade-in">
-          <td>@status lives in prose or a separate tracker</td>
-          <td>@status in the text; <code>reqlan check</code> in CI</td>
+        <tr>
+          <th scope="row" class="fragment fade-up" data-fragment-index="5">
+            Obsidian / Dendron
+          </th>
+          <td>
+            <ul>
+              <li class="fragment fade-up" data-fragment-index="6">
+                Vaults for notes, not specs beside code
+              </li>
+              <li class="fragment fade-up" data-fragment-index="7">
+                Wikilinks are soft; no CI gate
+              </li>
+              <li class="fragment fade-up" data-fragment-index="8">
+                Graph for humans, not agents
+              </li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li class="fragment fade-up" data-fragment-index="6">
+                Spec graph lives in the repo
+              </li>
+              <li class="fragment fade-up" data-fragment-index="7">
+                Broken links fail <code>reqlan check</code>
+              </li>
+              <li class="fragment fade-up" data-fragment-index="8">
+                Same surface for humans, agents, CI
+              </li>
+            </ul>
+          </td>
         </tr>
-        <tr class="fragment fade-in">
-          <td>Built for READMEs</td>
-          <td>Built for specifications</td>
+        <tr>
+          <th scope="row" class="fragment fade-up" data-fragment-index="9">
+            Kiro
+          </th>
+          <td>
+            <ul>
+              <li class="fragment fade-up" data-fragment-index="10">
+                A workflow, not a language
+              </li>
+              <li class="fragment fade-up" data-fragment-index="11">
+                Process sits outside a checkable graph
+              </li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li class="fragment fade-up" data-fragment-index="10">
+                Spec graph beside the code
+              </li>
+              <li class="fragment fade-up" data-fragment-index="11">
+                Same syntax agents and CI can verify
+              </li>
+            </ul>
+          </td>
+        </tr>
+        <tr>
+          <th scope="row" class="fragment fade-up" data-fragment-index="12">
+            TLA+ / Quint
+          </th>
+          <td>
+            <ul>
+              <li class="fragment fade-up" data-fragment-index="13">
+                Formal verification is often overkill
+              </li>
+              <li class="fragment fade-up" data-fragment-index="14">
+                Strong on state machines
+              </li>
+              <li class="fragment fade-up" data-fragment-index="15">
+                Weak fit for semantics / architecture
+              </li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li class="fragment fade-up" data-fragment-index="13">
+                Lighter graph for intent and structure
+              </li>
+              <li class="fragment fade-up" data-fragment-index="14">
+                Checks links, not proofs
+              </li>
+            </ul>
+          </td>
         </tr>
       </tbody>
     </table>
-    <p class="chip fragment fade-in" style="margin-top: 0.85rem; display: inline-block">
-      Still want markdown? <code>reqlan export md</code>
+    <p class="chip fragment fade-up" data-fragment-index="16">
+      Still want markdown? You're not locked in.
+      <code>reqlan export md/json</code>
     </p>
   </div>
   <aside class="notes">
-    3 minutes. Origin story for the talk only: a todo list outgrew a README and semantics got muddy. Three contrasts on the table, then the export escape hatch. Do not read the origin aloud unless you have time.
+    3 minutes. Growing list — nothing disappears. Label, then each miss|reqlan
+    pair. Markdown origin: todo list outgrew a README — webby, not listy.
+    Obsidian/Dendron (note vaults; soft links). Kiro (workflow). TLA+/Quint
+    (machines, wrong weight for architecture). Export chip last.
   </aside>
 </section>

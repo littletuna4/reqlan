@@ -136,7 +136,7 @@ Legend: `·` slot empty, `◌` asserted (ring), `◐` partial, `●` proven, `~`
 | S7    | ◌   | ◌   | ◌   | ◌   | ·   | None (breathing room)                                                                    |
 | S8    | ◌   | ◐   | ◌   | ◌   | ·   | Specs now sit in the repo beside `src`: A2 half-fills                                    |
 | S9    | ◌   | ◐   | ◌   | ◌   | ·   | None                                                                                     |
-| S10   | ◌   | ◐   | ◌   | ◌   | ·   | None                                                                                     |
+| S10   | —   | —   | —   | —   | —   | Dropped; pin lives on S6                                                                 |
 | S11   | ◌   | ◐   | ◌   | ●↑  | ·   | A4 proof sequence at the end of the clip                                                 |
 | S12   | ●↑  | ◐   | ◐   | ●   | ·   | A1 proof sequence on green. A3 half-fills ("the deterministic half")                     |
 | S13   | ●   | ◐   | ◐   | ●   | ·   | None                                                                                     |
@@ -149,8 +149,8 @@ Legend: `·` slot empty, `◌` asserted (ring), `◐` partial, `●` proven, `~`
 
 Design intent:
 
-- **Rhythm:** claims cluster early (S2-S5), proofs cluster late (S11-S14), and S6-S10 are the quiet middle where the audience learns the language.
-- **Teaching by repetition:** by S9 the audience has seen five `.rq` blocks. S9 introduces only the three link types.
+- **Rhythm:** claims cluster early (S2-S5), proofs cluster late (S11-S14), and S6-S8 are the quiet middle where the audience learns the language.
+- **Teaching by repetition:** by S8 the audience has seen `.rq` blocks and the cart.js pin; demo trilogy then proves both directions.
 - **Honest ending:** the deck finishes with four lit pips, one half, and one ring. That is the point.
 - **20-minute cut:** S5 is dropped, so A3 is never asserted. Run the strip with 4 slots and renumber (A3→gone, A4→A3, A5→A4). Also S13 and S17 are cut, which touches no pip.
 
@@ -212,17 +212,11 @@ Format: **Layout · Content · Media · Motion · Notes**. Copy in quotes is on-
 
 ### S7: Why not markdown (3:00) · `brand-panel` · fade
 
-- **Layout.** Heading top. A three-row table: left column "Markdown", right column "reqlan". A terminal chip (cols 1-6) pinned at the bottom.
-- **Content.**
-  1. "Headings aren't addressable units; DRY means copy-paste" | "Named ideas, referenced once"
-  2. "Status lives in someone's head or an app" | "`@status` in the text, checked in CI"
-  3. "Built for READMEs" | "Built for specifications"
-
-  Chip: "Still want markdown? `reqlan export md`".
-
+- **Layout.** Heading top. One growing Misses | reqlan matrix. Chip under the table.
+- **Content.** Markdown → Obsidian/Dendron → Kiro → TLA+/Quint. Chip: "Still want markdown? `reqlan export md`".
 - **Media.** None.
-- **Motion.** One row per click, fragment-in. Chip last.
-- **Notes.** Origin story, 20s: the todo list for an app you were designing got long and unruly. "Webby, not listy" is a speaker line, not slide copy.
+- **Motion.** Nothing disappears. Label, then each miss|reqlan pair `fade-up`; spaced rows; chip last.
+- **Notes.** Origin story, 20s: the todo list for an app you were designing got long and unruly. "Webby, not listy" is a speaker line, not slide copy. Obsidian/Dendron: note vaults, soft links.
 
 ### S8: Start (1:30) · `brand-panel` · none
 
@@ -233,35 +227,42 @@ Format: **Layout · Content · Media · Motion · Notes**. Copy in quotes is on-
 - **Assertion.** A2 pip half-fills (250ms) when the tree shows specs beside `src`.
 - **Notes.** Slides S8-S12 are stage cards: the command and the expected result stay on screen while you alt-tab to the terminal and editor.
 
-### S9: Write (2:00) · `brand-panel` · none
+### S9: Write — dropped
 
-- **Layout.** Code block cols 1-8. Legend cols 9-12 with four colour chips.
-- **Content.** The `session_refresh` block from the existing deck. Legend chips "aligns with → idea", "implemented in → code", "proven by → test", "@status".
-- **Media.** None.
-- **Motion.** Per click, one line highlights (200ms) and the rest dim to 40%. Order: aligns with, implemented in, proven by, @status.
-- **Notes.** Add one real import-alias example if you want that on screen. I don't know the syntax.
+- Removed from the live deck (`09-write.html` gone; not linked from `index.html`). Link-type teaching lives in earlier assertion cards and S10+.
 
-### S10: Pin from code (1:30) · `brand-panel` · none
+### S10: Pin from code — dropped
 
-- **Layout.** Split view. Left cols 1-6: TypeScript snippet. Right cols 7-12: the `.rq` idea. A curved edge between them.
-- **Content.** `// rq:["./syntax.rq".comment_reference]` on the left, the target idea on the right. Footnote chips "also Markdown", "also Python". Caption "The graph runs both ways."
-- **Motion.** Edge draws idea→code (600ms, "implemented in"), then a second edge draws code→idea (600ms, the `rq:` comment). One at a time.
+- Removed from the live deck (`10-pin-from-code.html` gone). `rq:` pin lives on what-it-is beside `implemented in` (`cart.js` → `cart_total`).
 
-### S11: Editor (2:00) · `brand-panel` · none
+### S11 editor — dropped
 
-- **Layout.** Recording, cols 1-9, 16:9, rounded corners. Four chips stacked in cols 10-12.
-- **Content.** Chips "click navigation", "problems", "quick fixes", "autocomplete and refactors".
-- **Media.** Screen recording (30-40s), or do it live. Script: (1) ctrl-click a reference and jump; (2) break a reference and see the problem; (3) quick fix "create undefined reference"; (4) autocomplete a reference.
-- **Motion.** Chips light up at the clip's cue points. At the end, the A4 proof sequence runs.
-- **Assertion.** A4 proven.
+- Removed from the live deck (`11-editor.html` gone). A4 lands on what-it-is pin + IDE chips. Slot reused by the shopping-cart demo trilogy.
 
-### S12: Demo (2:00 incl. check) · `brand-contrast` · none
+### S11–S12c: Demo trilogy · shopping cart (~2:00) · none
 
-- **Layout.** Heading top. Terminal cols 1-7. Diff panel cols 8-12. Four-step counter at the bottom-right.
-- **Content.** Heading "Rename an idea. Watch the check fail." Steps: (1) rename `session_refresh` → `session_refresh_v2`; (2) `reqlan check` → "2 comment_link issues", exit 1; (3) fix the two `rq:` comments; (4) green.
-- **Media.** Fallback screenshot of the failing output.
-- **Motion.** Step highlight only. Failing output gets a one-time 300ms outline in the alert colour. On green the outline switches to the accent colour, then the A1 proof sequence runs (edge from the green terminal to pip 1). The A3 pip half-fills with no card.
+- **S11 cart** (`brand-panel`): happy path — `reqs/cart.rq` with `add_to_cart` + `checkout`; `src/cart.ts` and `src/cart-api.ts` pin `add_to_cart`; terminal `$ reqlan check` → `No issues.`
+- **S12 rename** (`brand-panel`): one diff — `add_to_cart` → `add_line_item` in the `.rq` only. Caption: comments still say `add_to_cart`.
+- **S12 check** (`brand-contrast`): exact terminal failure:
+
+```
+$ reqlan check
+## Issues (2)
+
+../reqs/cart.rq.add_to_cart
+- src/cart-api.ts:1 [comment_link]
+- src/cart.ts:1 [comment_link]
+```
+
+  Then fix both `rq:` comments → `No issues.`
 - **Assertion.** A1 proven, A3 partial.
+
+### S16: What's next (2:00) · `brand-panel` · fade
+
+- **Layout.** Heading + lead, then `limits-bento` — three equal dashed assertion cards.
+- **Content.** Lead: check resolves links; it does not invent them. Cards: `types-and-schema-validation`, `wildcard-membership-links`, `skills-lean-on-click-and-rope`.
+- **Motion.** Fragments fade-in; current tile gets aqua focus, others mute.
+- **Notes.** Honesty beat short; pivot to forwards before under-the-hood.
 
 ### S13: Exports and the graph (2:00) · `brand-panel` · fade
 
@@ -273,23 +274,17 @@ Format: **Layout · Content · Media · Motion · Notes**. Copy in quotes is on-
 
 ### S14: For agents (2:00) · `brand-panel` · fade
 
-- **Layout.** Left, cols 1-6: a small flow diagram (agent → MCP → `.rq` index ← CLI/LSP). Right, cols 7-12: `click` and `rope` definitions as two stacked cards. A mock MCP transcript strip across the bottom.
-- **Content.** `click`: "read one idea, not a whole file, no guessing line numbers". `rope`: `[one-line definition needed]`. Transcript: capture a real agent fetching an idea by name. Chips "MCP", "skills".
-- **Media.** Diagram, real transcript snippet.
-- **Motion.** Diagram builds in 3 steps. Transcript fades in, then the A2 proof sequence runs. Then the A5 card enters with a dashed border and the label "not benchmarked".
-- **Assertion.** A2 proven, A5 asserted.
+- **Layout.** Diagram: agent + developer on the left → MCP / CLI / LSP (problems) / exports → `.rq` same index. Below: agents-bento phases that flick.
+- **Content.** Search phase: `click` and `rope` bolded in one tile beside MCP transcript. Benchmark phase: dashed `atomic-idea-level-navigation-saves-agent-context` (`@status to-prove`). No bottom proof cards.
+- **Motion.** Diagram on. Search bento fades in, then benchmarking bento covers it.
+- **Assertion.** A5 asserted (open); MCP click proof stays in the ledger.
 
-### S15: Adoption (1:00) · `brand-panel` · fade
+### S15: Adoption & recommendations (1:00) · `brand-panel` · fade
 
-- **Layout.** A three-step horizontal ladder with connecting edges. Caption strip below.
-- **Content.** "1 · One real requirement" → "2 · `reqlan check` in CI" → "3 · Ingestion files for imperative requirements". Caption "Conventions, not gates: linking tests to requirements is a write-time habit."
-- **Motion.** Steps reveal left to right, 240ms, edges draw 300ms between them.
-
-### S16: Honest limits (2:00) · `brand-contrast` · none
-
-- **Layout.** Two columns under a heading.
-- **Content.** Heading "What it doesn't do (yet)". Top line "reqlan checks that links resolve, not that you wrote them." Left, "Doesn't enforce": a test with no `rq:` comment is invisible; an idea with no proven-by link passes; name and file level only, no orphan listing; single repo. Right, "Still unproven": LLMs have weak in-weight syntax support; `click` and `rope` are unbenchmarked; skills don't lean on them yet; wildcard links are untested.
-- **Motion.** Fragments only, 200ms. No flourish. Echo A5 on "unbenchmarked".
+- **Layout.** Heading, then `adoption-bento` — eight shared bento tiles (2×4) with aqua stroke icons; no code-labels.
+- **Content.** `@opinionated` tips: seed → CI check → rq refs in tests → declarative repo map → ingestion skill → minimise agent graph edits → cross-reference aggressively → bug regression links.
+- **Motion.** Tiles fade-in; current tile aqua focus; other visible tiles mute.
+- **Notes.** Speaker tips, not product gates.
 
 ### S17: Under the hood (2:00) · `brand-panel` · fade
 

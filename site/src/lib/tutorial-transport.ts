@@ -1,4 +1,5 @@
 // rq:["../../../reqlan rq/site/site.rq".tutorial_player_transport]
+// rq:["../../../reqlan rq/site/site.rq".player_slide_url]
 import { sitePath } from "./paths";
 
 export type TransportDir = "prev" | "next";
@@ -19,6 +20,62 @@ export type TransportStep =
       slide: number;
     }
   | { kind: "none"; dir: TransportDir };
+
+/** 0-based Reveal fragment index, or null when none are shown. */
+export type SlideFragment = number | null;
+
+/** Authored slide id (`data-slide-id`), or null when absent / invalid. */
+export type SlideId = string | null;
+
+const SLIDE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+
+export function normalizeSlideFragment(value: unknown): SlideFragment {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n) || n < 0) {
+    return null;
+  }
+  return Math.floor(n);
+}
+
+export function normalizeSlideId(value: unknown): SlideId {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const id = value.trim();
+  if (!SLIDE_ID.test(id)) {
+    return null;
+  }
+  return id;
+}
+
+type SlideIdNode = {
+  getAttribute(name: string): string | null;
+};
+
+type SlideIdRoot = {
+  querySelectorAll(selectors: string): ArrayLike<SlideIdNode>;
+};
+
+/** 0-based index of a section with matching data-slide-id, or null. */
+export function indexOfSlideId(
+  root: SlideIdRoot,
+  slideId: string,
+): number | null {
+  const id = normalizeSlideId(slideId);
+  if (!id) {
+    return null;
+  }
+  const sections = root.querySelectorAll(":scope > section");
+  for (let i = 0; i < sections.length; i += 1) {
+    if (sections[i]?.getAttribute("data-slide-id") === id) {
+      return i;
+    }
+  }
+  return null;
+}
 
 export function resolveTransportStep(
   dir: TransportDir,
@@ -69,19 +126,47 @@ export function transportControlCopy(
   };
 }
 
-export function tutorialLessonHref(slug: string, slide = 1): string {
+export function tutorialLessonHref(
+  slug: string,
+  slide = 1,
+  fragment: SlideFragment = null,
+  slideId: SlideId = null,
+): string {
   const path = sitePath(`/tutorials/${slug}/`);
-  if (slide <= 1) {
-    return path;
+  const params = new URLSearchParams();
+  if (slide > 1) {
+    params.set("slide", String(slide));
   }
-  return `${path}?slide=${String(slide)}`;
+  const id = normalizeSlideId(slideId);
+  if (id) {
+    params.set("id", id);
+  }
+  const f = normalizeSlideFragment(fragment);
+  if (f !== null) {
+    params.set("f", String(f));
+  }
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
 }
 
-export function tutorialPlayerSrc(deckId: string, slide = 1): string {
+export function tutorialPlayerSrc(
+  deckId: string,
+  slide = 1,
+  fragment: SlideFragment = null,
+  slideId: SlideId = null,
+): string {
   const params = new URLSearchParams({
     deck: deckId,
     embed: "1",
     slide: String(Math.max(1, slide)),
   });
+  const id = normalizeSlideId(slideId);
+  if (id) {
+    params.set("id", id);
+  }
+  const f = normalizeSlideFragment(fragment);
+  if (f !== null) {
+    params.set("f", String(f));
+  }
   return sitePath(`/presentations/player/?${params.toString()}`);
 }

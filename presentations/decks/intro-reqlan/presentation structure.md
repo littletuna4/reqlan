@@ -84,36 +84,24 @@
 - search layer for
 - fairly unopinionated
 
-### Why not x
+### Why not x · growing matrix (`07-why-not-markdown.html`)
 
-#### Why not markdown
+Layout: one matrix table — rows stay. Tool label, then each miss|reqlan pair as a `fade-up` fragment; spaced rows; export chip last.
 
-- poor listing
-  - this started because i was designing an application, and managing a todo list became long and unruly
-  - semantics are webby - not listy
-  - status tracking etc requires static analsysis or an application - why not bake it into the text.
-- maintaining D.R.Y. specifications is a bit clunky.
-- poor atomicity.
-- competing standards
-- built for readmes - not specification.
-- lack static verification
-- it's a fun excersie to make a language.
-
-Also, it can be:
-
-- it can be: `reqlan export md`
-
-#### Why not Kiro
-
-- It's more of a workflow
-
-#### Why not TLA+/quint
-
-- Formal verification is great, but sometimes it's overkill.
-- good for capturing state machines not so much semantics, or architecture.
-- (truthfully i don't have lots)
-
-#### Summary table.
+- Markdown
+  - misses: weak atoms / webby lists · DRY copy-paste · no checker / @status elsewhere · README-shaped
+  - reqlan: named ideas · reference once · @status + `reqlan check` · built for specs
+  - speaker: todo list outgrew a README; webby, not listy
+- Obsidian / Dendron
+  - misses: note vaults, not repo specs · soft wikilinks / no CI · graph for humans, not agents
+  - reqlan: spec graph in the repo · broken links fail check · same surface for humans, agents, CI
+- Kiro
+  - misses: workflow, not a language · process outside a checkable graph
+  - reqlan: spec graph beside code · same syntax agents and CI verify
+- TLA+/Quint
+  - misses: formal often overkill · strong on state machines · weak for semantics / architecture
+  - reqlan: lighter graph for intent · checks links, not proofs
+- escape: `reqlan export md`
 
 ### Summary
 
@@ -159,6 +147,12 @@ Also, it can be:
   - `reqlan click`
 - graph visualisaion
 
+### Demo trilogy (shopping cart)
+
+1. Happy: `reqs/cart.rq` + `src/cart.ts` / `src/cart-api.ts` pin `add_to_cart` → `reqlan check` → `No issues.`
+2. Change: rename `add_to_cart` → `add_line_item` in the `.rq` only.
+3. Error: exact check transcript — `## Issues (2)` / `../reqs/cart.rq.add_to_cart` / two `[comment_link]` lines; fix comments → `No issues.`
+
 premise of click:
 
 - read atomic "ideas" not whole files and guests a line numbers
@@ -178,28 +172,31 @@ premise of rope:
 
 ### Agentic interfaces
 
+- Diagram: agent + developer → MCP / CLI / LSP (problems) / exports → same `.rq` index
+- Bento flick: search on load (`click` · `rope` bold + MCP) → fragment covers with not-benchmarked claim
 - MCP, skills etc bundled in the
 
-### Use cases & tips:
+### Adoption & recommendations (`15-adoption.html`)
 
-- Referntial integrity check in ci
-  - Run it next to text
-  - Improves the verifiability of your specs (at least topologically)
-- Ingestion files
-  - for imperitive requirments.
-- js test requiring rq integratoin
+Speaker tips as progressive bento tiles with icons + `@opinionated` rq blocks (no code-labels; mute non-focus):
 
-### Known limitations:
+- `start-with-one-real-requirement` — one idea in git before process
+- `put-reqlan-check-in-ci` — broken links fail the build; run next to tsc
+- `require-rq-refs-in-every-test` — force an `rq:` pin in every test (CI rule)
+- `keep-a-declarative-repo-map` — final intended state in `.rq`, separate from plans
+- `ship-an-ingestion-skill` — adhoc requests land via a skill into the spec
+- `minimise-agent-edits-to-the-graph` — agents read/link; humans own graph surgery
+- `cross-reference-aggressively` — dense links so check catches sneaky regressions
+- `capture-bugs-with-regression-links` — name the bug; link the regression test when found
+- `agents-sit-beside-the-spec-and-read-it` — keep `.rq` in the repo; point the agent at click, don't paste the why into chat
 
-- traction
-  - LLM training
-    - llms don't have fantastic in-weight syntax support
-      - some initial manual effort required to develop repo patterns, then they seem to do ok.
-- symbolic references
-- skills don't really lean on context efficient `click` and `rope` functions.
-  - not benchmarked -> still uncertain
-- wildcard links pretty untested (I just haven't really used them)
-- alot of this was built in my ai-psychosis phase - although I do remain confident in it as a consequence of daily use, and test converage.
+### Limits / what's next (S16):
+
+Honest lead + three dashed claim cards in `limits-bento`:
+
+- `typed-schema-gates` — shapes + check as skill substrate
+- `wildcard-membership` — path+idea fan-out as membership
+- `skills-on-click-rope` — tighten rq-*; navigate, don't paste
 
 ## Phase 4: Under the hood.
 

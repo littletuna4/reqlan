@@ -3,8 +3,75 @@
   class="bg-brand-dark"
   data-slide-id="thank-you"
 >
-  <div class="slide-layout slide-layout--title">
-    <div class="slide-copy">
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_thank_you_card] -->
+  <div class="slide-layout slide-layout--title slide-layout--title-flip">
+    <div class="title-cards">
+      <div class="title-card title-card--actions">
+        <img
+          class="thank-you-ed"
+          src="../assets/ed-sticker.svg"
+          alt=""
+          width="96"
+          height="96"
+        />
+        <nav class="action-bento" aria-label="Next steps">
+          <a class="action-tile" href="https://reqlan.com/">
+            <span class="action-tile__label">reqlan.com</span>
+          </a>
+          <a
+            class="action-tile"
+            href="https://github.com/littletuna4/reqlan"
+          >
+            <span class="action-tile__label">★ star</span>
+          </a>
+          <a
+            class="action-tile"
+            href="https://github.com/littletuna4/reqlan/issues"
+          >
+            <span class="action-tile__label">issues</span>
+          </a>
+          <a
+            class="action-tile action-tile--accent"
+            href="https://marketplace.visualstudio.com/items?itemName=reqlan.reqlan-extension"
+          >
+            <span class="action-tile__label">rate · install</span>
+            <span class="action-tile__hint">VS Code</span>
+          </a>
+        </nav>
+      </div>
+      <div class="title-card title-card--person">
+        <a
+          class="presenter-card presenter-card--embedded"
+          href="https://tony.is-a.dev/"
+        >
+          <span class="presenter-card__photo-frame">
+            <span class="presenter-card__placeholder" aria-hidden="true"
+              >TC</span
+            >
+            <img
+              class="presenter-card__photo"
+              src="https://tony.is-a.dev/assets/headshots/anthony-cerqui.png"
+              alt="Tony Cerqui, smiling, with shoulder-length curly brown hair"
+              width="72"
+              height="72"
+              referrerpolicy="no-referrer"
+              onerror="this.hidden=true"
+            />
+          </span>
+          <span class="presenter-card__copy">
+            <span class="presenter-card__name">Tony Cerqui</span>
+            <span class="presenter-card__role"
+              >Process engineer &amp; software developer</span
+            >
+          </span>
+        </a>
+        <nav class="person-links" aria-label="Presenter links">
+          <a href="https://www.linkedin.com/in/anthony-cerqui/">LinkedIn</a>
+          <a href="https://tony.is-a.dev/">tony.is-a.dev</a>
+        </nav>
+      </div>
+    </div>
+    <div class="slide-copy thank-you-main">
       <img
         class="slide-asset logo"
         src="../assets/logo.svg"
@@ -12,30 +79,17 @@
         width="220"
         height="220"
       />
-      <h2>Thank you.</h2>
-      <p class="subtitle">Questions?</p>
-    </div>
-    <div class="title-cards">
-      <div class="title-card title-card--brand">
-        <img
-          class="title-qr"
-          src="../assets/reqlan-qr.svg"
-          alt="QR code for reqlan.com"
-          width="180"
-          height="180"
-        />
-        <p class="title-links">
-          <a href="https://reqlan.com/">reqlan.com</a>
-          <a href="https://github.com/littletuna4/reqlan">★ star on GitHub</a>
-          <a href="https://github.com/littletuna4/reqlan/issues">issues welcome for now</a>
-        </p>
+      <div class="thank-you-copy">
+        <h2>Thank you.</h2>
+        <p class="subtitle">Questions?</p>
       </div>
-      <div class="title-card">
-        <p class="title-links">
-          <a href="https://www.linkedin.com/in/anthony-cerqui/">LinkedIn</a>
-          <a href="https://tony.is-a.dev/">tony.is-a.dev</a>
-        </p>
-      </div>
+      <img
+        class="title-qr thank-you-qr"
+        src="../assets/reqlan-qr.svg"
+        alt="QR code for reqlan.com"
+        width="180"
+        height="180"
+      />
     </div>
     <footer class="title-footer">
       <span>
@@ -46,8 +100,8 @@
     </footer>
   </div>
   <aside class="notes">
-    1 minute. Same bookend layout as the title slide. Offer GitHub and the site.
-    The book is optional colour — why graphs and links matter for specifications
-    at scale.
+    1 minute. Flipped bookend: action bento left with Ed, thank-you plus QR
+    right. Offer marketplace rate/install, GitHub, and the site. The book is
+    optional colour — why graphs and links matter for specifications at scale.
   </aside>
 </section>

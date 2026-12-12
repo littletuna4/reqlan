@@ -3,6 +3,7 @@
 // rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener]
 // rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_unsplash]
 // rq:["../../reqlan rq/marketing_and_media/tutorials.rq".vanilla_reveal_deck]
+// rq:["../../reqlan rq/site/site.rq".player_slide_url]
 import Reveal from "../vendor/reveal.js/reveal.esm.js";
 import RevealHighlight from "../vendor/reveal.js/plugin/highlight/highlight.esm.js";
 import {
@@ -343,6 +344,7 @@ async function main() {
 
   await Reveal.initialize({
     hash: true,
+    fragmentInURL: true,
     slideNumber: false,
     controls: true,
     progress: true,

@@ -9,7 +9,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
 } from "react";
-import { parseAsInteger, useQueryState } from "nuqs";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 
 import type { TutorialDeck, TutorialNeighbors, TutorialSeries } from "@/content/tutorial-model";
 import { sitePath } from "@/lib/paths";
@@ -19,6 +19,8 @@ import {
   type CompletionState,
 } from "@/lib/tutorial-progress";
 import {
+  normalizeSlideFragment,
+  normalizeSlideId,
   resolveTransportStep,
   transportControlCopy,
   tutorialLessonHref,
@@ -29,11 +31,24 @@ import {
 import { useTutorialProgress } from "@/lib/use-tutorial-progress";
 import styles from "./TutorialPlayerShell.module.css";
 
+// rq:["../../../reqlan rq/site/site.rq".player_slide_url]
+// rq:["../../../reqlan rq/site/site.rq".tutorial_player_transport]
+
 const MSG_SOURCE = "reqlan-tutorial";
 
 const slideParser = parseAsInteger.withDefault(1).withOptions({
   history: "replace",
   clearOnDefault: true,
+  shallow: true,
+});
+
+const slideIdParser = parseAsString.withOptions({
+  history: "replace",
+  shallow: true,
+});
+
+const fragmentParser = parseAsInteger.withOptions({
+  history: "replace",
   shallow: true,
 });
 
@@ -93,6 +108,8 @@ export function TutorialPlayerShell({
   const skipGoto = useRef(true);
   const tutorialIdRef = useRef(tutorial.id);
   const [slide, setSlide] = useQueryState("slide", slideParser);
+  const [slideId, setSlideId] = useQueryState("id", slideIdParser);
+  const [fragment, setFragment] = useQueryState("f", fragmentParser);
   const [meta, setMeta] = useState<SlideMeta>({
     total: 0,
     canPrev: false,
@@ -156,11 +173,16 @@ export function TutorialPlayerShell({
     [meta.canNext, meta.canPrev, neighborFor, next, openLesson, postNav, prev],
   );
 
-  // Stable iframe src for this lesson — include initial slide once so deep links open correctly.
+  // Stable iframe src for this lesson — include initial slide/id/fragment once so deep links open correctly.
   const playerSrc = useMemo(() => {
-    return tutorialPlayerSrc(tutorial.id, slide);
-    // Only remount when the lesson changes; slide updates go via postMessage.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: initial slide only
+    return tutorialPlayerSrc(
+      tutorial.id,
+      slide,
+      normalizeSlideFragment(fragment),
+      normalizeSlideId(slideId),
+    );
+    // Only remount when the lesson changes; slide/id/fragment updates go via postMessage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: initial position only
   }, [tutorial.id]);
 
   const nextPlayerSrc = useMemo(() => {
@@ -177,8 +199,10 @@ export function TutorialPlayerShell({
     skipGoto.current = true;
     setCurrentReady(false);
     void setSlide(1);
+    void setSlideId(null);
+    void setFragment(null);
     setMeta({ total: 0, canPrev: false, canNext: true });
-  }, [tutorial.id, setSlide]);
+  }, [tutorial.id, setFragment, setSlide, setSlideId]);
 
   useEffect(() => {
     if (slide >= 1) markSlideComplete(tutorial.id, slide);
@@ -195,22 +219,29 @@ export function TutorialPlayerShell({
         setCurrentReady(true);
         const index0 = Number(data.index) || 0;
         const nextSlide = index0 + 1;
+        const nextSlideId = normalizeSlideId(data.id);
+        const nextFragment = normalizeSlideFragment(data.fragment);
         setMeta({
           total: Number(data.total) || 0,
           canPrev: Boolean(data.canPrev),
           canNext: Boolean(data.canNext),
         });
-        if (nextSlide !== slide) {
+        const slideChanged = nextSlide !== slide;
+        const slideIdChanged = nextSlideId !== normalizeSlideId(slideId);
+        const fragmentChanged = nextFragment !== normalizeSlideFragment(fragment);
+        if (slideChanged || slideIdChanged || fragmentChanged) {
           applyingFromPlayer.current = true;
-          void setSlide(nextSlide);
+          if (slideChanged) void setSlide(nextSlide);
+          if (slideIdChanged) void setSlideId(nextSlideId);
+          void setFragment(nextFragment);
         }
       }
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [setSlide, slide]);
+  }, [fragment, setFragment, setSlide, setSlideId, slide, slideId]);
 
-  // Browser back/forward: drive the iframe to the URL slide (skip first paint — src already has it).
+  // Browser back/forward: drive the iframe to the URL slide/fragment (skip first paint — src already has it).
   useEffect(() => {
     if (skipGoto.current) {
       skipGoto.current = false;
@@ -220,8 +251,13 @@ export function TutorialPlayerShell({
       applyingFromPlayer.current = false;
       return;
     }
-    postToPlayer({ type: "goto", index: Math.max(0, slide - 1) });
-  }, [slide, postToPlayer]);
+    postToPlayer({
+      type: "goto",
+      index: Math.max(0, slide - 1),
+      id: normalizeSlideId(slideId),
+      fragment: normalizeSlideFragment(fragment),
+    });
+  }, [slide, slideId, fragment, postToPlayer]);
 
   const onStepBlur = (event: FocusEvent<HTMLAnchorElement>) => {
     const related = event.relatedTarget;
@@ -306,9 +342,10 @@ export function TutorialPlayerShell({
     (index1: number) => {
       const nextSlide = Math.min(slideTotal, Math.max(1, index1));
       void setSlide(nextSlide);
-      postToPlayer({ type: "goto", index: nextSlide - 1 });
+      void setFragment(null);
+      postToPlayer({ type: "goto", index: nextSlide - 1, fragment: null });
     },
-    [postToPlayer, setSlide, slideTotal],
+    [postToPlayer, setFragment, setSlide, slideTotal],
   );
 
   return (

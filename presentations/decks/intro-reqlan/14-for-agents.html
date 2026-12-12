@@ -3,85 +3,102 @@
   class="bg-brand-panel"
   data-slide-id="for-agents"
 >
-  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] -->
-  <div class="slide-layout slide-layout--stack-landscape">
-    <div class="slide-copy">
-      <h2>For agents</h2>
-      <div class="slide-layout slide-layout--split" style="margin-top: 0">
-        <div class="slide-pane">
-          <figure class="diagram fragment fade-in" aria-label="Agent to index flow">
-            <svg viewBox="0 0 360 200" role="img" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <marker
-                  id="agent-arrow"
-                  markerWidth="8"
-                  markerHeight="8"
-                  refX="7"
-                  refY="3"
-                  orient="auto"
-                >
-                  <path d="M0,0 L7,3 L0,6 Z" fill="#5ec8c8" />
-                </marker>
-              </defs>
-              <rect x="12" y="72" width="72" height="44" rx="8" fill="#2a1814" stroke="#e8a0b8" stroke-width="2" />
-              <text x="48" y="99" text-anchor="middle" fill="#e8e2d8" font-size="12" font-family="IBM Plex Sans, sans-serif">agent</text>
-              <line x1="84" y1="94" x2="118" y2="94" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
-              <rect x="118" y="72" width="64" height="44" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-              <text x="150" y="99" text-anchor="middle" fill="#e8e2d8" font-size="12" font-family="IBM Plex Sans, sans-serif">MCP</text>
-              <line x1="182" y1="94" x2="216" y2="94" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
-              <rect x="216" y="64" width="96" height="60" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-              <text x="264" y="92" text-anchor="middle" fill="#e8e2d8" font-size="11" font-family="JetBrains Mono, monospace">.rq</text>
-              <text x="264" y="108" text-anchor="middle" fill="#8a7a70" font-size="10" font-family="IBM Plex Sans, sans-serif">index</text>
-              <line x1="264" y1="124" x2="264" y2="148" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
-              <rect x="228" y="148" width="72" height="36" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-              <text x="264" y="171" text-anchor="middle" fill="#e8e2d8" font-size="11" font-family="IBM Plex Sans, sans-serif">CLI</text>
-              <line x1="300" y1="94" x2="330" y2="64" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
-              <rect x="288" y="28" width="56" height="36" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-              <text x="316" y="51" text-anchor="middle" fill="#e8e2d8" font-size="11" font-family="IBM Plex Sans, sans-serif">LSP</text>
-            </svg>
-          </figure>
-          <div class="chip-stack" style="flex-direction: row; flex-wrap: wrap; margin-top: 0.45rem">
-            <p class="chip chip--active fragment fade-in">MCP</p>
-            <p class="chip fragment fade-in">skills</p>
-          </div>
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_for_agents] -->
+  <div class="slide-layout slide-layout--copy slide-layout--agents-bento">
+    <h2>For agents</h2>
+    <figure class="diagram" aria-label="Agent and developer reach the same index">
+      <svg viewBox="0 0 450 148" role="img" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker
+            id="agent-arrow"
+            markerWidth="8"
+            markerHeight="8"
+            refX="7"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L7,3 L0,6 Z" fill="#5ec8c8" />
+          </marker>
+        </defs>
+        <g font-family="IBM Plex Sans, sans-serif" fill="#e8e2d8">
+          <rect x="8" y="18" width="78" height="36" rx="8" fill="#2a1814" stroke="#e8a0b8" stroke-width="2" />
+          <text x="47" y="41" text-anchor="middle" font-size="14">agent</text>
+
+          <rect x="8" y="94" width="78" height="36" rx="8" fill="#2a1814" stroke="#e8e2d8" stroke-width="2" />
+          <text x="47" y="117" text-anchor="middle" font-size="13">developer</text>
+
+          <line x1="86" y1="30" x2="126" y2="30" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
+          <line x1="86" y1="36" x2="126" y2="56" stroke="#5ec8c8" stroke-width="1.5" opacity="0.75" />
+          <line x1="86" y1="42" x2="126" y2="82" stroke="#5ec8c8" stroke-width="1.5" opacity="0.75" />
+
+          <line x1="86" y1="100" x2="126" y2="64" stroke="#5ec8c8" stroke-width="1.5" opacity="0.75" />
+          <line x1="86" y1="112" x2="126" y2="100" stroke="#5ec8c8" stroke-width="1.5" opacity="0.75" />
+          <line x1="86" y1="124" x2="126" y2="132" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
+
+          <rect x="128" y="12" width="72" height="32" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+          <text x="164" y="33" text-anchor="middle" font-size="13">MCP</text>
+
+          <rect x="128" y="48" width="72" height="32" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+          <text x="164" y="69" text-anchor="middle" font-size="13">CLI</text>
+
+          <rect x="128" y="84" width="72" height="32" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+          <text x="164" y="99" text-anchor="middle" font-size="13">LSP</text>
+          <text x="164" y="111" text-anchor="middle" font-size="9" fill="#c4b8a8">problems</text>
+
+          <rect x="128" y="120" width="72" height="24" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+          <text x="164" y="136" text-anchor="middle" font-size="12">exports</text>
+
+          <line x1="200" y1="28" x2="298" y2="68" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
+          <line x1="200" y1="64" x2="298" y2="74" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
+          <line x1="200" y1="100" x2="298" y2="80" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
+          <line x1="200" y1="132" x2="298" y2="86" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
+
+          <rect x="300" y="48" width="132" height="56" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
+          <text x="366" y="74" text-anchor="middle" font-size="16" font-family="JetBrains Mono, monospace">.rq</text>
+          <text x="366" y="92" text-anchor="middle" font-size="12" fill="#8a7a70">same index</text>
+        </g>
+      </svg>
+    </figure>
+
+    <div class="agents-bento" aria-label="Search then benchmarking">
+      <div class="agents-bento-phase agents-bento-phase--search">
+        <div class="bento-tile bento-tile--click bento-tile--focus">
+          <span class="code-label">search</span>
+          <p class="agents-bento-line">
+            <strong>click</strong> — one idea by name, not a whole file
+          </p>
+          <p class="agents-bento-line">
+            <strong>rope</strong> — the chain around a target, with context
+          </p>
         </div>
-        <div class="slide-pane">
-          <div class="chip-stack fragment fade-in">
-            <p class="chip"><strong>click</strong> — read one idea, not a whole file, no guessing line numbers</p>
-            <p class="chip"><strong>rope</strong> — returns the chain of ideas around a target with each idea's context</p>
-          </div>
+        <div class="bento-tile bento-tile--mcp">
+          <pre
+            class="code"
+            data-lang="txt"
+          ><span class="code-label">MCP</span><code class="language-plaintext" data-trim data-noescape>→ click: session_refresh
+← { refresh tokens rotate on use · aligns with [session.session_expiry] }</code></pre>
         </div>
       </div>
-    </div>
-    <pre
-      class="code fragment fade-in"
-      data-lang="txt"
-    ><span class="code-label">MCP</span><code class="language-plaintext" data-trim data-noescape>→ click: session_refresh
-← session_refresh {
-      refresh tokens rotate on use
-      aligns with [session.session_expiry]
-      @status in-progress
-  }</code></pre>
-    <pre
-      class="code assertion-card assertion-card--proof fragment fade-in"
-      data-lang="rq"
-    ><span class="code-label">proof</span><code class="language-rq nohighlight" data-noescape>an-agent-reads-one-idea-from-the-repo-over-mcp {
-    An agent fetches one idea by name through MCP click.
-    aligns with [specifications-belong-beside-the-code-where-a-harness-can-reach-them]
-    @status done
-}</code></pre>
-    <pre
-      class="code assertion-card assertion-card--dashed fragment fade-in"
-      data-lang="rq"
-    ><span class="code-label">not benchmarked</span><code class="language-rq nohighlight" data-noescape>atomic-idea-level-navigation-saves-agent-context {
+
+      <div
+        class="agents-bento-phase agents-bento-phase--bench fragment custom"
+        data-fragment-index="0"
+      >
+        <div class="bento-tile bento-tile--bench bento-tile--focus">
+          <pre
+            class="code assertion-card assertion-card--dashed"
+            data-lang="rq"
+          ><span class="code-label">not benchmarked</span><code class="language-rq nohighlight" data-noescape>atomic-idea-level-navigation-saves-agent-context {
     Read one idea, not a whole file.
     @status to-prove
 }</code></pre>
+        </div>
+      </div>
+    </div>
   </div>
   <aside class="notes">
-    2 minutes. CUT FOR 10 MINUTES. Same index as the CLI and the LSP — agents
-    reach it over MCP. click fetches one idea by name; rope walks the chain with
-    context. The proof card is real; the A5 claim stays dashed until someone
-    benchmarks context savings.
+    2 minutes. CUT FOR 10 MINUTES. Same index for agent and developer: MCP, CLI,
+    LSP (problems), exports. Flick search (bold click · rope + MCP) then the open
+    benchmarking claim.
   </aside>
 </section>

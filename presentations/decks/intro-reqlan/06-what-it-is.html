@@ -1,34 +1,125 @@
-<section data-transition="fade" class="bg-brand-panel" data-slide-id="what-it-is">
+<section
+  data-transition="fade"
+  class="bg-brand-panel"
+  data-slide-id="what-it-is"
+>
   <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] -->
-  <div class="slide-layout slide-layout--split">
-    <div class="slide-pane">
-      <h2>What reqlan is</h2>
-      <pre
-        class="code assertion-card"
-        data-lang="rq"
-      ><span class="code-label">one idea</span><code class="language-rq nohighlight" data-noescape>agent-intent-drifts-out-of-the-repo-and-agents-are-starved-of-the-why {
-    The rule an agent needs ends up in a six-month-old chat thread. The code
-    lives in the repo and nothing connects the two.
-    @status to-prove
+  <div class="slide-layout slide-layout--copy">
+    <h2>What reqlan is</h2>
+    <div class="slide-layout slide-layout--split">
+      <div class="slide-pane">
+        <h3 class="pane-label fragment fade-in" data-fragment-index="0">
+          syntax:
+        </h3>
+        <pre
+          class="code fragment fade-in"
+          data-lang="rq"
+          data-fragment-index="0"
+        ><span class="code-label">cart.rq</span><code class="language-rq nohighlight" data-noescape><span class="fragment fade-in" data-fragment-index="7"><span class="rq-tok rq-tok-keyword">import</span> <span class="rq-tok rq-tok-string">&quot;./tax.rq&quot;</span> <span class="rq-tok rq-tok-keyword">as</span> tax
+
+</span><span class="fragment rq-bold" data-fragment-index="1"><span class="rq-tok rq-tok-idea">cart_total</span></span> <span class="rq-tok rq-tok-brace">{</span>
+    <span class="fragment rq-bold" data-fragment-index="2"><span class="rq-tok rq-tok-body">Cart</span> <span class="rq-tok rq-tok-body">total</span> <span class="rq-tok rq-tok-body">is</span> <span class="rq-tok rq-tok-body">the</span> <span class="rq-tok rq-tok-body">sum</span> <span class="rq-tok rq-tok-body">of</span></span> <span class="fragment rq-bold" data-fragment-index="4"><span class="rq-tok rq-tok-ref">[line-items]</span></span><span class="rq-tok rq-tok-punctuation">.</span>
+    <span class="fragment rq-bold" data-fragment-index="4"><span class="rq-tok rq-tok-body">implemented</span> <span class="rq-tok rq-tok-body">in</span> <span class="rq-tok rq-tok-file-ref">[&quot;./cart.js:total&quot;]</span></span>
+    <span class="fragment rq-bold" data-fragment-index="3"><span class="rq-tok rq-tok-attribute">@status</span> <span class="rq-tok rq-tok-body">done</span></span>
+<span class="rq-tok rq-tok-brace">}</span>
+<span class="fragment fade-in" data-fragment-index="6">
+<span class="rq-tok rq-tok-idea">line_items</span> <span class="rq-tok rq-tok-brace">{</span>
+    <span class="rq-tok rq-tok-body">Line</span> <span class="rq-tok rq-tok-body">items</span> <span class="rq-tok rq-tok-body">on</span> <span class="rq-tok rq-tok-body">a</span> <span class="rq-tok rq-tok-body">cart</span><span class="rq-tok rq-tok-punctuation">.</span>
+    <span class="rq-tok rq-tok-attribute">@status</span> <span class="rq-tok rq-tok-body">done</span>
+<span class="rq-tok rq-tok-brace">}</span></span>
+<span class="fragment fade-in" data-fragment-index="8">
+<span class="rq-tok rq-tok-idea">cart_with_tax</span> <span class="rq-tok rq-tok-brace">{</span>
+    <span class="rq-tok rq-tok-body">Cart</span> <span class="rq-tok rq-tok-body">total</span> <span class="rq-tok rq-tok-body">plus</span> <span class="rq-tok rq-tok-ref">[tax.vat]</span><span class="rq-tok rq-tok-punctuation">.</span>
+    <span class="rq-tok rq-tok-body">aligns</span> <span class="rq-tok rq-tok-body">with</span> <span class="rq-tok rq-tok-ref">[cart_total]</span>
+    <span class="rq-tok rq-tok-attribute">@status</span> <span class="rq-tok rq-tok-body">pending</span>
+<span class="rq-tok rq-tok-brace">}</span></span></code></pre>
+        <div class="chip-stack chip-stack--inline">
+          <p class="chip chip--active fragment fade-in" data-fragment-index="1">
+            a name
+          </p>
+          <p class="chip chip--active fragment fade-in" data-fragment-index="2">
+            prose
+          </p>
+          <p class="chip chip--active fragment fade-in" data-fragment-index="3">
+            @attributes
+          </p>
+          <p class="chip chip--active fragment fade-in" data-fragment-index="4">
+            @links
+          </p>
+          <p class="chip chip--active fragment fade-in" data-fragment-index="5">
+            rq: comments
+          </p>
+        </div>
+      </div>
+      <div class="slide-pane slide-pane--stack">
+        <h3 class="pane-label pane-label--spacer" aria-hidden="true">&nbsp;</h3>
+        <pre
+          class="code code--pin fragment fade-in"
+          data-lang="js"
+          data-fragment-index="5"
+        ><span class="code-label">cart.js</span><code class="language-javascript" data-trim data-noescape>// rq:[&quot;./cart.rq&quot;.cart_total]
+export function total(items) {
+  return items.reduce((sum, item) => sum + item.price, 0);
 }</code></pre>
-      <div class="chip-stack">
-        <p class="chip chip--active fragment fade-in">a name</p>
-        <p class="chip chip--active fragment fade-in">a short body</p>
-        <p class="chip chip--active fragment fade-in">@status</p>
+        <div
+          class="bento-tile what-it-is-tools fragment fade-in"
+          data-fragment-index="9"
+        >
+          <div class="two-col">
+            <div>
+              <h3>static analysis:</h3>
+              <div class="chip-stack">
+                <p class="chip chip--active">across projects</p>
+                <p class="chip fragment fade-in" data-fragment-index="10">
+                  search
+                </p>
+                <p class="chip fragment fade-in" data-fragment-index="11">
+                  exports
+                </p>
+              </div>
+              <p class="caption fragment fade-in" data-fragment-index="12">
+                fairly unopinionated
+              </p>
+            </div>
+            <div>
+              <h3 class="fragment fade-in" data-fragment-index="13">
+                vsc-ide tools:
+              </h3>
+              <div class="chip-stack">
+                <p
+                  class="chip chip--active fragment fade-in"
+                  data-fragment-index="13"
+                >
+                  click navigation
+                </p>
+                <p
+                  class="chip chip--active fragment fade-in"
+                  data-fragment-index="13"
+                >
+                  problems
+                </p>
+                <p
+                  class="chip chip--active fragment fade-in"
+                  data-fragment-index="13"
+                >
+                  quick fixes
+                </p>
+                <p
+                  class="chip chip--active fragment fade-in"
+                  data-fragment-index="13"
+                >
+                  autocomplete / refactors
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="slide-pane">
-      <div class="chip-stack">
-        <p class="chip chip--active fragment fade-in">language for specification</p>
-        <p class="chip fragment fade-in">static analysis across projects</p>
-        <p class="chip fragment fade-in">search</p>
-        <p class="chip fragment fade-in">exports</p>
-      </div>
-      <p class="caption fragment fade-in">fairly unopinionated</p>
     </div>
   </div>
   <aside class="notes">
-    2 minutes. That claim card from earlier is a real .rq idea. Call out name,
-    body, and status. Right side: four capabilities. Tone: fairly unopinionated.
+    2 minutes. Syntax: name → prose → @attributes → @links (rq→code). Then
+    rq: comments + cart.js pin (code→rq) — graph runs both ways. Second idea,
+    import, cart_with_tax. Static analysis. IDE tools last.
   </aside>
 </section>

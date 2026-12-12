@@ -3,21 +3,137 @@
   class="bg-brand-panel"
   data-slide-id="adoption"
 >
-  <div class="slide-layout slide-layout--copy">
-    <h2>Adoption</h2>
-    <div class="ladder">
-      <p class="ladder__step fragment fade-in">1 · One real requirement</p>
-      <span class="ladder__edge fragment fade-in" aria-hidden="true">→</span>
-      <p class="ladder__step fragment fade-in">2 · <code>reqlan check</code> in CI</p>
-      <span class="ladder__edge fragment fade-in" aria-hidden="true">→</span>
-      <p class="ladder__step fragment fade-in">3 · Ingestion files for imperative requirements</p>
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_adoption] -->
+  <div class="slide-layout slide-layout--copy slide-layout--adoption">
+    <h2>Adoption &amp; recommendations</h2>
+    <div class="adoption-bento" aria-label="Opinionated recommendations">
+      <div class="bento-tile fragment fade-in" data-fragment-index="0">
+        <span class="adoption-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+          </svg>
+        </span>
+        <pre
+          class="code"
+          data-lang="rq"
+        ><code class="language-rq nohighlight" data-noescape>start-with-one-real-requirement {
+    Ship one idea in git before you invent a process.
+    @opinionated
+}</code></pre>
+      </div>
+      <div class="bento-tile fragment fade-in" data-fragment-index="1">
+        <span class="adoption-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M5 12l4 4L19 6" />
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+          </svg>
+        </span>
+        <pre
+          class="code"
+          data-lang="rq"
+        ><code class="language-rq nohighlight" data-noescape>put-reqlan-check-in-ci {
+    Broken links fail the build. Run it next to tsc.
+    @opinionated
+}</code></pre>
+      </div>
+      <div class="bento-tile fragment fade-in" data-fragment-index="2">
+        <span class="adoption-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M8 7h12M8 12h12M8 17h8" />
+            <path d="M4 7h.01M4 12h.01M4 17h.01" />
+          </svg>
+        </span>
+        <pre
+          class="code"
+          data-lang="rq"
+        ><code class="language-rq nohighlight" data-noescape>require-rq-refs-in-every-test {
+    No rq: pin → the test is invisible. Make that a CI rule.
+    @opinionated
+}</code></pre>
+      </div>
+      <div class="bento-tile fragment fade-in" data-fragment-index="3">
+        <span class="adoption-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M4 6h16v12H4z" />
+            <path d="M4 10h16M10 6v12" />
+          </svg>
+        </span>
+        <pre
+          class="code"
+          data-lang="rq"
+        ><code class="language-rq nohighlight" data-noescape>keep-a-declarative-repo-map {
+    Final intended state in .rq — not imperative notes or plans.
+    @opinionated
+}</code></pre>
+      </div>
+      <div class="bento-tile fragment fade-in" data-fragment-index="4">
+        <span class="adoption-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M4 7h11l5 5v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" />
+            <path d="M14 7v5h5" />
+          </svg>
+        </span>
+        <pre
+          class="code"
+          data-lang="rq"
+        ><code class="language-rq nohighlight" data-noescape>ship-an-ingestion-skill {
+    Adhoc requests land in a skill that writes them into the spec.
+    @opinionated
+}</code></pre>
+      </div>
+      <div class="bento-tile fragment fade-in" data-fragment-index="5">
+        <span class="adoption-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 8v4l2.5 2.5" />
+          </svg>
+        </span>
+        <pre
+          class="code"
+          data-lang="rq"
+        ><code class="language-rq nohighlight" data-noescape>minimise-agent-edits-to-the-graph {
+    Agents read and link. Humans own graph surgery.
+    @opinionated
+}</code></pre>
+      </div>
+      <div class="bento-tile fragment fade-in" data-fragment-index="6">
+        <span class="adoption-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <circle cx="7" cy="12" r="3" />
+            <circle cx="17" cy="7" r="3" />
+            <circle cx="17" cy="17" r="3" />
+            <path d="M9.5 10.5l5-2.5M9.5 13.5l5 2.5" />
+          </svg>
+        </span>
+        <pre
+          class="code"
+          data-lang="rq"
+        ><code class="language-rq nohighlight" data-noescape>cross-reference-aggressively {
+    Dense links so check catches sneaky regressions agents miss.
+    @opinionated
+}</code></pre>
+      </div>
+      <div class="bento-tile fragment fade-in" data-fragment-index="7">
+        <span class="adoption-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+            <path d="M8 15c-2 0-4-2-4-5s2.5-5 4-5 2 1 4 1 2.5-1 4-1 4 2 4 5-2 5-4 5c-1 0-2-.5-3-1l-2 3-1-3c-1 .5-1.5.5-2 .5z" />
+          </svg>
+        </span>
+        <pre
+          class="code"
+          data-lang="rq"
+        ><code class="language-rq nohighlight" data-noescape>capture-bugs-with-regression-links {
+    Name the bug as an idea. Link the regression test when you find it.
+    @opinionated
+}</code></pre>
+      </div>
     </div>
-    <p class="caption fragment fade-in">
-      Conventions, not gates: linking tests to requirements is a write-time habit.
-    </p>
   </div>
   <aside class="notes">
-    1 minute. You do not need a big bang. One real idea in git, the checker in CI,
-    and ingestion files when imperative notes need to land beside the code.
+    1 minute. Opinionated tips, not product rules. Seed one idea; check in CI;
+    force rq: pins; keep a declarative repo map separate from plans; ship an
+    ingestion skill for adhoc asks; minimise agent graph edits; cross-link so
+    check catches sneaky regressions; name bugs with regression links.
   </aside>
 </section>

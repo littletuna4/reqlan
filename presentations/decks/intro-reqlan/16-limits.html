@@ -1,38 +1,51 @@
 <section
-  data-transition="none"
-  class="bg-brand-contrast"
+  data-transition="fade"
+  class="bg-brand-panel"
   data-slide-id="limits"
 >
-  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] -->
-  <div class="slide-layout slide-layout--copy">
-    <h2>What it doesn't do (yet)</h2>
-    <p class="body">
-      reqlan checks that links resolve, not that you wrote them.
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_limits] -->
+  <div class="slide-layout slide-layout--copy slide-layout--limits">
+    <h2>What's next</h2>
+    <p class="body limits-lead">
+      <code>check</code> resolves links — it does not invent them. Shape the graph
+      so skills and contracts can lean on it.
     </p>
-    <div class="two-col">
-      <div class="fragment fade-in">
-        <h3>Doesn't enforce</h3>
-        <ul>
-          <li>A test with no <code>rq:</code> comment is invisible to the checker.</li>
-          <li>An idea with no proven-by link passes — there is no edge to check.</li>
-          <li>Name and file level only — no orphan listing.</li>
-          <li>Single repo.</li>
-        </ul>
+    <div class="limits-bento" aria-label="Future work">
+      <div class="bento-tile bento-tile--limits fragment fade-in" data-fragment-index="0">
+        <pre
+          class="code"
+          data-lang="rq"
+        ><span class="code-label">01 · substrate</span><code class="language-rq nohighlight" data-noescape>typed-schema-gates {
+    Require attributes. Constrain shapes.
+    Validate in check — a gate skills reuse.
+    @status planned
+}</code></pre>
       </div>
-      <div class="fragment fade-in">
-        <h3>Still unproven</h3>
-        <ul>
-          <li>Weak in-weight syntax support in LLMs.</li>
-          <li><code>click</code> and <code>rope</code> are unbenchmarked.</li>
-          <li>Skills don't lean on them yet.</li>
-          <li>Wildcard links are untested.</li>
-        </ul>
+      <div class="bento-tile bento-tile--limits fragment fade-in" data-fragment-index="1">
+        <pre
+          class="code"
+          data-lang="rq"
+        ><span class="code-label">02 · fan-out</span><code class="language-rq nohighlight" data-noescape>wildcard-membership {
+    One path+idea pattern → many matches.
+    Membership is the contract — lean on it.
+    @status to-prove
+}</code></pre>
+      </div>
+      <div class="bento-tile bento-tile--limits fragment fade-in" data-fragment-index="2">
+        <pre
+          class="code"
+          data-lang="rq"
+        ><span class="code-label">03 · skills</span><code class="language-rq nohighlight" data-noescape>skills-on-click-rope {
+    Tighten rq-* ingest, search, check.
+    Navigate the graph — don't paste it.
+    @status to-prove
+}</code></pre>
       </div>
     </div>
   </div>
   <aside class="notes">
-    2 minutes. Say this plainly. The every-test-points-at-a-requirement rule is
-    a write-time convention, not a CI gate. Echo the A5 claim when you say
-    unbenchmarked — no motion, just honesty.
+    2 minutes. Honesty beat in the lead line. Then three dashed claim cards —
+    types as skill substrate, wildcards for membership, bundled skills on
+    click/rope. Echo the unbenchmarked claim on card 03.
   </aside>
 </section>

@@ -3,56 +3,507 @@
   class="bg-brand-panel"
   data-slide-id="under-the-hood"
 >
-  <div class="slide-layout slide-layout--copy">
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_under_the_hood] -->
+  <div class="slide-layout slide-layout--copy slide-layout--hood">
     <h2>Under the hood</h2>
-    <figure class="diagram fragment fade-in" aria-label="Core pipeline">
-      <svg viewBox="0 0 640 200" role="img" xmlns="http://www.w3.org/2000/svg">
+    <figure class="diagram diagram--hood" aria-label="Core pipeline">
+      <svg viewBox="48 0 680 248" role="img" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <marker
             id="pipe-arrow"
-            markerWidth="8"
-            markerHeight="8"
-            refX="7"
-            refY="3"
+            viewBox="0 0 10 10"
+            markerWidth="7"
+            markerHeight="7"
+            refX="9"
+            refY="5"
             orient="auto"
+            markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L7,3 L0,6 Z" fill="#5ec8c8" />
+            <path d="M1,1.5 L9,5 L1,8.5 Z" fill="#5ec8c8" />
           </marker>
         </defs>
-        <g font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#e8e2d8">
-          <rect x="8" y="78" width="88" height="44" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="52" y="105" text-anchor="middle">tokeniser</text>
-          <line x1="96" y1="100" x2="112" y2="100" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
-          <rect x="112" y="78" width="72" height="44" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="148" y="105" text-anchor="middle">parser</text>
-          <line x1="184" y1="100" x2="200" y2="100" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
-          <rect x="200" y="78" width="56" height="44" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="228" y="105" text-anchor="middle">lang</text>
-          <line x1="256" y1="100" x2="272" y2="100" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
-          <rect x="272" y="78" width="64" height="44" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="304" y="105" text-anchor="middle">linker</text>
-          <line x1="336" y1="100" x2="352" y2="100" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
-          <rect x="352" y="78" width="56" height="44" rx="8" fill="#2a1814" stroke="#e8a0b8" stroke-width="2" />
-          <text x="380" y="105" text-anchor="middle">LSP</text>
+
+        <g
+          font-family="IBM Plex Sans, sans-serif"
+          font-size="11"
+          fill="#e8e2d8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <!-- 0: actors -->
+          <g class="fragment fade-in hood-step" data-fragment-index="0">
+            <g transform="translate(96 8)">
+              <rect
+                width="58"
+                height="48"
+                rx="8"
+                fill="#2a1814"
+                stroke="#e8e2d8"
+                stroke-width="2"
+              />
+              <g
+                transform="translate(17 5)"
+                fill="none"
+                stroke="#e8e2d8"
+                stroke-width="1.5"
+              >
+                <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+              </g>
+              <text
+                x="29"
+                y="42"
+                text-anchor="middle"
+                font-size="8"
+                fill="#c4b8a8"
+              >
+                developer
+              </text>
+            </g>
+
+            <line
+              x1="154"
+              y1="22"
+              x2="182"
+              y2="22"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+            <line
+              x1="182"
+              y1="38"
+              x2="154"
+              y2="38"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+
+            <rect
+              x="184"
+              y="10"
+              width="104"
+              height="44"
+              rx="8"
+              fill="#2a1814"
+              stroke="#e8a0b8"
+              stroke-width="2"
+            />
+            <text
+              x="236"
+              y="30"
+              text-anchor="middle"
+              font-size="12"
+              fill="#e8a0b8"
+            >
+              reqlan spec
+            </text>
+            <text
+              x="236"
+              y="44"
+              text-anchor="middle"
+              font-size="9"
+              fill="#8a7a70"
+            >
+              .rq syntax
+            </text>
+
+            <line
+              x1="332"
+              y1="32"
+              x2="300"
+              y2="32"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+            <text
+              x="316"
+              y="22"
+              text-anchor="middle"
+              font-size="8"
+              fill="#8a7a70"
+            >
+              reads
+            </text>
+
+            <g transform="translate(334 8)">
+              <rect
+                width="58"
+                height="48"
+                rx="8"
+                fill="#2a1814"
+                stroke="#e8a0b8"
+                stroke-width="2"
+              />
+              <g
+                transform="translate(17 4)"
+                fill="none"
+                stroke="#e8a0b8"
+                stroke-width="1.4"
+              >
+                <path
+                  d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4"
+                />
+                <path d="M12 2v2" />
+                <path d="M9 12v9" />
+                <path d="M15 12v9" />
+                <path d="M5 16l4 -2" />
+                <path d="M15 14l4 2" />
+                <path d="M9 18h6" />
+                <path d="M10 8v.01" />
+                <path d="M14 8v.01" />
+              </g>
+              <text
+                x="29"
+                y="42"
+                text-anchor="middle"
+                font-size="8"
+                fill="#c4b8a8"
+              >
+                agent
+              </text>
+            </g>
+          </g>
+
+          <!-- 1: indexer -->
+          <g class="fragment fade-in hood-step" data-fragment-index="1">
+            <path
+              d="M236 54 V68"
+              fill="none"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+
+            <rect
+              x="56"
+              y="72"
+              width="328"
+              height="78"
+              rx="12"
+              fill="#18110f"
+              stroke="#5ec8c8"
+              stroke-width="1.6"
+              stroke-dasharray="5 3"
+            />
+            <rect
+              x="68"
+              y="66"
+              width="54"
+              height="14"
+              rx="4"
+              fill="#18110f"
+              stroke="#5ec8c8"
+              stroke-width="1.2"
+            />
+            <text
+              x="95"
+              y="77"
+              text-anchor="middle"
+              font-size="9"
+              fill="#c4b8a8"
+            >
+              indexer
+            </text>
+
+            <rect
+              x="72"
+              y="94"
+              width="68"
+              height="36"
+              rx="7"
+              fill="#2a1814"
+              stroke="#5ec8c8"
+              stroke-width="1.8"
+            />
+            <text x="106" y="116" text-anchor="middle" font-size="10">
+              tokeniser
+            </text>
+            <line
+              x1="140"
+              y1="112"
+              x2="160"
+              y2="112"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+
+            <rect
+              x="160"
+              y="94"
+              width="56"
+              height="36"
+              rx="7"
+              fill="#2a1814"
+              stroke="#5ec8c8"
+              stroke-width="1.8"
+            />
+            <text x="188" y="116" text-anchor="middle" font-size="10">
+              parser
+            </text>
+            <line
+              x1="216"
+              y1="112"
+              x2="236"
+              y2="112"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+
+            <rect
+              x="236"
+              y="94"
+              width="50"
+              height="36"
+              rx="7"
+              fill="#2a1814"
+              stroke="#5ec8c8"
+              stroke-width="1.8"
+            />
+            <text x="261" y="116" text-anchor="middle" font-size="10">lang</text>
+            <line
+              x1="286"
+              y1="112"
+              x2="306"
+              y2="112"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+
+            <rect
+              x="306"
+              y="94"
+              width="62"
+              height="36"
+              rx="7"
+              fill="#2a1814"
+              stroke="#5ec8c8"
+              stroke-width="1.8"
+            />
+            <text x="337" y="116" text-anchor="middle" font-size="10">
+              linker
+            </text>
+          </g>
+
+          <!-- 2: index -->
+          <g class="fragment fade-in hood-step" data-fragment-index="2">
+            <line
+              x1="368"
+              y1="112"
+              x2="430"
+              y2="112"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+            <rect
+              x="430"
+              y="90"
+              width="78"
+              height="44"
+              rx="8"
+              fill="#2a1814"
+              stroke="#e8a0b8"
+              stroke-width="2.2"
+            />
+            <text
+              x="469"
+              y="110"
+              text-anchor="middle"
+              font-size="13"
+              fill="#e8a0b8"
+            >
+              index
+            </text>
+            <text
+              x="469"
+              y="124"
+              text-anchor="middle"
+              font-size="8"
+              fill="#8a7a70"
+            >
+              one graph
+            </text>
+          </g>
+
+          <!-- 3: surfaces -->
+          <g class="fragment fade-in hood-step" data-fragment-index="3">
+            <line
+              x1="508"
+              y1="112"
+              x2="552"
+              y2="112"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+            <rect
+              x="552"
+              y="94"
+              width="56"
+              height="36"
+              rx="8"
+              fill="#2a1814"
+              stroke="#e8a0b8"
+              stroke-width="2"
+            />
+            <text x="580" y="116" text-anchor="middle">LSP</text>
+
+            <line
+              x1="580"
+              y1="94"
+              x2="580"
+              y2="58"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+            <rect
+              x="544"
+              y="24"
+              width="72"
+              height="30"
+              rx="8"
+              fill="#2a1814"
+              stroke="#5ec8c8"
+              stroke-width="2"
+            />
+            <text x="580" y="44" text-anchor="middle" font-size="11">
+              editor
+            </text>
+
+            <line
+              x1="608"
+              y1="112"
+              x2="660"
+              y2="112"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+            <rect
+              x="660"
+              y="94"
+              width="56"
+              height="36"
+              rx="8"
+              fill="#2a1814"
+              stroke="#5ec8c8"
+              stroke-width="2"
+            />
+            <text x="688" y="116" text-anchor="middle">MCP</text>
+          </g>
+
+          <!-- 4: CLI tree -->
+          <g class="fragment fade-in hood-step" data-fragment-index="4">
+            <line
+              x1="469"
+              y1="134"
+              x2="469"
+              y2="164"
+              stroke="#5ec8c8"
+              stroke-width="1.75"
+              marker-end="url(#pipe-arrow)"
+            />
+            <rect
+              x="437"
+              y="164"
+              width="64"
+              height="28"
+              rx="8"
+              fill="#2a1814"
+              stroke="#5ec8c8"
+              stroke-width="2"
+            />
+            <text x="469" y="182" text-anchor="middle" font-size="11">CLI</text>
+
+            <path
+              d="M501 178 H518 M518 152 H534 M518 178 H534 M518 204 H534"
+              fill="none"
+              stroke="#5ec8c8"
+              stroke-width="1.6"
+            />
+            <path
+              d="M518 152 V204"
+              fill="none"
+              stroke="#5ec8c8"
+              stroke-width="1.6"
+            />
+
+            <rect
+              x="534"
+              y="140"
+              width="118"
+              height="32"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c8"
+              stroke-width="1.5"
+            />
+            <text x="593" y="154" text-anchor="middle" font-size="10">
+              export
+            </text>
+            <text
+              x="593"
+              y="166"
+              text-anchor="middle"
+              font-size="8"
+              fill="#c4b8a8"
+            >
+              html · md
+            </text>
+
+            <rect
+              x="534"
+              y="176"
+              width="118"
+              height="32"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c8"
+              stroke-width="1.5"
+            />
+            <text x="593" y="190" text-anchor="middle" font-size="10">
+              search
+            </text>
+            <text
+              x="593"
+              y="202"
+              text-anchor="middle"
+              font-size="8"
+              fill="#c4b8a8"
+            >
+              search · click · rope
+            </text>
+
+            <rect
+              x="534"
+              y="212"
+              width="118"
+              height="24"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c8"
+              stroke-width="1.5"
+            />
+            <text x="593" y="228" text-anchor="middle" font-size="10">
+              check
+            </text>
+          </g>
         </g>
-        <line x1="380" y1="78" x2="380" y2="42" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
-        <rect x="344" y="12" width="72" height="36" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-        <text x="380" y="35" text-anchor="middle" fill="#e8e2d8" font-size="10" font-family="IBM Plex Sans, sans-serif">editor</text>
-        <line x1="304" y1="122" x2="304" y2="156" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
-        <rect x="260" y="156" width="88" height="36" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-        <text x="304" y="179" text-anchor="middle" fill="#e8e2d8" font-size="10" font-family="IBM Plex Sans, sans-serif">CLI · check …</text>
-        <line x1="336" y1="122" x2="420" y2="156" stroke="#5ec8c8" stroke-width="2" marker-end="url(#pipe-arrow)" />
-        <rect x="392" y="156" width="56" height="36" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-        <text x="420" y="179" text-anchor="middle" fill="#e8e2d8" font-size="10" font-family="IBM Plex Sans, sans-serif">MCP</text>
       </svg>
     </figure>
-    <p class="caption fragment fade-in">
+    <p class="caption fragment fade-in" data-fragment-index="5">
       Core in Rust. One index behind all of it.
     </p>
   </div>
   <aside class="notes">
-    2 minutes. CUT FOR 20 MINUTES. One pipeline in Rust: parse, analyse, link.
-    The same index backs the CLI, MCP, LSP, and the editor extension — not four
-    separate parsers.
+    2 minutes. CUT FOR 20 MINUTES. Walk fragments: actors (developer writes,
+    agent reads) → indexer → index → LSP/editor/MCP → CLI tree → caption.
   </aside>
 </section>

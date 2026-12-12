@@ -36,6 +36,11 @@ body {
   font-size: var(--r-main-font-size);
 }
 
+/* Beat .reveal-viewport { color:#000 } from reveal.css. */
+.reveal.reveal-viewport {
+  color: var(--rq-cream);
+}
+
 .reveal .slides section {
   text-align: left;
   padding: 1rem 1.35rem 1.15rem;
@@ -45,7 +50,8 @@ body {
 
 /* rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system] */
 .reveal .slides > section.present {
-  display: flex;
+  /* Reveal sets inline display:block on .present — keep the column fill. */
+  display: flex !important;
   flex-direction: column;
   height: 100%;
 }
@@ -120,9 +126,15 @@ body {
 }
 
 .reveal h1,
-.reveal h2 {
+.reveal h2,
+.reveal h3 {
   margin: 0 0 0.45rem;
   line-height: 1.15;
+  color: var(--rq-cream);
+}
+
+.reveal h3 {
+  font-size: 0.72em;
 }
 
 .reveal .slide-layout--split-portrait h2,
@@ -548,6 +560,230 @@ body {
   height: 6em;
 }
 
+/* rq:["../../reqlan rq/marketing_and_media/tutorials.rq".intro_thank_you_card] */
+.reveal .slide-layout--title-flip {
+  grid-template-columns: 1fr 1.618fr;
+}
+
+.reveal .slide-layout--title-flip .title-cards {
+  grid-template-rows: auto auto;
+  align-content: space-between;
+  height: 100%;
+}
+
+.reveal .slide-layout--title-flip .thank-you-main {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: end;
+  justify-items: end;
+  gap: 0.7rem 1rem;
+  text-align: right;
+}
+
+.reveal .slide-layout--title-flip .thank-you-main > .logo {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 4.6em;
+  height: 4.6em;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.reveal .slide-layout--title-flip .thank-you-copy {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+}
+
+.reveal .slide-layout--title-flip .thank-you-copy h2 {
+  margin: 0;
+  font-size: 2.05em;
+  line-height: 1.05;
+}
+
+.reveal .slide-layout--title-flip .thank-you-copy .subtitle {
+  margin: 0.2rem 0 0;
+}
+
+.reveal .slide-layout--title-flip .thank-you-qr {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 5.8em;
+  height: 5.8em;
+  max-width: none;
+  max-height: none;
+  flex: 0 0 auto;
+  padding: 0.22em;
+}
+
+.reveal .title-card--actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.65rem;
+  height: auto;
+  min-height: 0;
+  padding: 0.7rem;
+  overflow: hidden;
+}
+
+.reveal .title-card--actions .thank-you-ed {
+  align-self: center;
+  width: 3.6em;
+  height: 3.6em;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+}
+
+.reveal .action-bento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+}
+
+.reveal .action-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.1rem;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0.55rem 0.6rem;
+  color: var(--rq-aqua);
+  background: color-mix(in srgb, black 28%, var(--rq-panel));
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 42%, transparent);
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+.reveal .action-tile:hover,
+.reveal .action-tile:focus-visible {
+  color: var(--rq-cream);
+  border-color: var(--rq-aqua);
+  background: color-mix(in srgb, var(--rq-aqua) 14%, var(--rq-panel));
+}
+
+.reveal .action-tile--accent {
+  border-color: color-mix(in srgb, var(--rq-aqua) 72%, transparent);
+  background: color-mix(in srgb, var(--rq-aqua) 12%, var(--rq-panel));
+}
+
+.reveal .action-tile__label {
+  font-size: 0.42em;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.reveal .action-tile__hint {
+  font-size: 0.32em;
+  font-weight: 600;
+  line-height: 1.1;
+  color: color-mix(in srgb, var(--rq-cream) 72%, transparent);
+}
+
+.reveal .title-card--person {
+  gap: 0.55rem;
+  justify-content: center;
+  height: auto;
+  min-height: 0;
+  padding: 0.7rem 0.75rem;
+}
+
+.reveal .person-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  margin: 0;
+  font-size: 0.42em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.reveal .person-links a {
+  color: var(--rq-aqua);
+  text-decoration: none;
+}
+
+.reveal .person-links a:hover,
+.reveal .person-links a:focus-visible {
+  color: var(--rq-cream);
+}
+
+.reveal .slide-layout--title .presenter-card--embedded {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.reveal .slide-layout--title .presenter-card--embedded .presenter-card__photo-frame {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 3.4em;
+  height: 3.4em;
+}
+
+.reveal .slide-layout--title .presenter-card--embedded .presenter-card__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system] */
+.reveal code {
+  font-family: var(--r-code-font);
+  font-size: 0.88em;
+  font-weight: 500;
+  padding: 0.2em 0.55em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--rq-aqua) 14%, var(--rq-panel));
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 48%, transparent);
+  color: #d7f6ff;
+  white-space: nowrap;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.reveal .chip code {
+  background: color-mix(in srgb, var(--rq-aqua) 18%, black);
+  border-color: color-mix(in srgb, var(--rq-aqua) 60%, transparent);
+}
+
+.reveal pre code {
+  font-size: inherit;
+  font-weight: inherit;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  white-space: inherit;
+}
+
 .reveal .code-label {
   display: block;
   flex: 0 0 auto;
@@ -732,9 +968,9 @@ body {
 .reveal .slide-rows {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.28rem;
   width: 100%;
-  margin-top: 0.55rem;
+  margin-top: 0.3rem;
   min-height: 0;
 }
 
@@ -743,11 +979,40 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 2.4rem;
-  padding: 0.5rem 0.85rem;
+  min-height: 2rem;
+  padding: 0.35rem 0.85rem;
   background: color-mix(in srgb, black 22%, var(--rq-panel));
   border: 1px solid color-mix(in srgb, var(--rq-aqua) 28%, transparent);
   border-radius: 10px;
+}
+
+.reveal .slide-row--strikeable {
+  position: relative;
+}
+
+.reveal .slide-row__strike {
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  top: 50%;
+  height: 0.18rem;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rq-rust) 85%, var(--rq-pink));
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+
+.reveal .slide-row__strike.visible {
+  transform: translateY(-50%) scaleX(1);
+}
+
+.reveal .slide-row--strikeable:has(.slide-row__strike.visible) .slide-row__verb {
+  color: color-mix(in srgb, var(--rq-cream) 55%, transparent);
+  transition: color 0.25s ease;
 }
 
 .reveal .slide-row__verb {
@@ -801,10 +1066,245 @@ body {
   width: 48%;
 }
 
+.reveal .compare-table--matrix {
+  font-size: 0.62em;
+}
+
+/* Stack slide: card matrix fills the pane; assertion stays small. */
+.reveal .slide-layout--stack {
+  overflow: hidden;
+  gap: 0.3rem;
+}
+
+.reveal .slide-layout--stack > h2,
+.reveal .slide-layout--stack > .caption,
+.reveal .slide-layout--stack > .stack-key {
+  flex: 0 0 auto;
+}
+
+.reveal .slide-layout--stack > .compare-table--cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  margin-top: 0.15rem;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0.55rem;
+  font-size: 0.78em;
+}
+
+.reveal .slide-layout--stack > .compare-table--cards th,
+.reveal .slide-layout--stack > .compare-table--cards td {
+  padding: 0.95rem 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 28%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, black 28%, var(--rq-panel));
+  vertical-align: middle;
+  box-shadow: 0 8px 22px color-mix(in srgb, black 28%, transparent);
+}
+
+.reveal .slide-layout--stack > .compare-table--cards thead th {
+  font-size: 0.92em;
+  text-align: center;
+}
+
+.reveal .slide-layout--stack > .compare-table--cards th[scope="col"]:first-child {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.reveal .slide-layout--stack > .compare-table--cards th[scope="row"] {
+  width: 22%;
+  text-align: center;
+  font-size: 1.05em;
+}
+
+.reveal .slide-layout--stack > .compare-table--cards tbody tr {
+  height: 50%;
+}
+
+.reveal .slide-layout--stack > .compare-table--cards td.is-open {
+  letter-spacing: 0.04em;
+}
+
+.reveal .stack-rq {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin-right: 0.35em;
+  line-height: 0;
+}
+
+.reveal .stack-rq img {
+  display: block;
+  width: 1.05em;
+  height: 1.05em;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rq-aqua) 35%, transparent));
+}
+
+.reveal .stack-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  margin: 0;
+  color: color-mix(in srgb, var(--rq-cream) 68%, transparent);
+  font-size: 0.38em;
+  line-height: 1.25;
+}
+
+.reveal .stack-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+/* Growing compare list: space between tool rows and stepped points. */
+.reveal .compare-table--grow th,
+.reveal .compare-table--grow td {
+  padding: 0.7rem 0.8rem;
+}
+
+.reveal .compare-table--grow tbody tr + tr th,
+.reveal .compare-table--grow tbody tr + tr td {
+  padding-top: 1.05rem;
+  border-top: 1px solid color-mix(in srgb, var(--rq-aqua) 28%, transparent);
+}
+
+.reveal .compare-table--grow li + li {
+  margin-top: 0.38rem;
+}
+
+/* Why not X: fill the viewport; mute past steps; focus the current pair. */
+.reveal .slide-layout--why-not {
+  overflow: hidden;
+  gap: 0.4rem;
+}
+
+.reveal .slide-layout--why-not > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.reveal .slide-layout--why-not > .compare-table--grow {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  margin-top: 0;
+  table-layout: fixed;
+}
+
+.reveal .slide-layout--why-not > .compare-table--grow thead th {
+  padding-top: 0.2rem;
+  padding-bottom: 0.45rem;
+}
+
+.reveal .slide-layout--why-not > .compare-table--grow tbody tr {
+  height: 25%;
+}
+
+.reveal .slide-layout--why-not > .compare-table--grow th,
+.reveal .slide-layout--why-not > .compare-table--grow td {
+  padding: 0.45rem 0.7rem;
+  vertical-align: middle;
+}
+
+.reveal .slide-layout--why-not > .compare-table--grow tbody tr + tr th,
+.reveal .slide-layout--why-not > .compare-table--grow tbody tr + tr td {
+  padding-top: 0.55rem;
+}
+
+.reveal .slide-layout--why-not > .chip {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: auto;
+  display: inline-block;
+}
+
+.reveal
+  .slide-layout--why-not:has(.fragment.current-fragment)
+  .fragment.visible:not(.current-fragment) {
+  opacity: 0.34 !important;
+  filter: saturate(0.55);
+}
+
+.reveal .slide-layout--why-not .fragment.current-fragment {
+  opacity: 1 !important;
+  filter: none;
+}
+
+.reveal .slide-layout--why-not th.fragment.current-fragment {
+  color: var(--rq-aqua);
+}
+
+.reveal .slide-layout--why-not li.fragment.current-fragment {
+  color: var(--rq-cream);
+  filter: brightness(1.08);
+}
+
+.reveal .slide-layout--why-not > .chip.current-fragment {
+  border-color: var(--rq-aqua);
+  color: var(--rq-aqua);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rq-aqua) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+}
+
+.reveal .compare-table--matrix th[scope="col"]:first-child {
+  width: 22%;
+}
+
+.reveal .compare-table--matrix th[scope="row"] {
+  color: var(--rq-cream);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reveal .compare-table--matrix td:first-child {
+  width: auto;
+  color: var(--rq-cream);
+}
+
+.reveal .compare-table--matrix td.is-open {
+  color: color-mix(in srgb, var(--rq-cream) 65%, transparent);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.reveal .compare-table ul {
+  margin: 0;
+  padding-left: 1.05em;
+  list-style: disc;
+}
+
+.reveal .compare-table li {
+  margin: 0.15rem 0;
+  line-height: 1.3;
+}
+
+.reveal .compare-table li + li {
+  margin-top: 0.28rem;
+}
+
 .reveal .chip-stack {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+}
+
+.reveal .chip-stack--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.reveal .slide-layout--split > .slide-pane > h3 {
+  margin: 0 0 0.35rem;
+  color: var(--rq-aqua);
+  font-size: 0.62em;
 }
 
 .reveal .chip {
@@ -848,31 +1348,171 @@ body {
   color: var(--rq-cream);
 }
 
-.reveal .ladder {
-  display: flex;
-  align-items: stretch;
-  gap: 0.45rem;
-  width: 100%;
-  margin-top: 0.85rem;
+/* rq:["../../reqlan rq/marketing_and_media/tutorials.rq".intro_limits] */
+.reveal .slide-layout--limits {
+  gap: 0.55rem;
+  overflow: hidden;
 }
 
-.reveal .ladder__step {
-  flex: 1 1 0;
-  margin: 0;
-  padding: 0.75rem 0.7rem;
-  background: color-mix(in srgb, black 22%, var(--rq-panel));
-  border: 1px solid color-mix(in srgb, var(--rq-aqua) 30%, transparent);
-  border-radius: 10px;
-  font-size: 0.55em;
-  line-height: 1.35;
-  color: var(--rq-cream);
-}
-
-.reveal .ladder__edge {
+.reveal .slide-layout--limits > h2 {
   flex: 0 0 auto;
-  align-self: center;
+  margin: 0;
+}
+
+.reveal .slide-layout--limits > .limits-lead {
+  flex: 0 0 auto;
+  margin: 0;
+  max-width: 38rem;
+  font-size: 0.56em;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--rq-cream) 78%, transparent);
+}
+
+.reveal .limits-bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  align-content: center;
+  align-items: stretch;
+}
+
+.reveal .limits-bento > .bento-tile--limits {
+  padding: 0;
+  min-height: 0;
+  max-height: 100%;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--rq-aqua) 42%, transparent);
+  background: color-mix(in srgb, var(--rq-panel) 88%, transparent);
+}
+
+.reveal
+  .limits-bento:has(> .bento-tile.current-fragment)
+  > .bento-tile.visible:not(.current-fragment) {
+  opacity: 0.42;
+  filter: saturate(0.65);
+}
+
+.reveal .limits-bento > .bento-tile.current-fragment {
+  border-style: solid;
+  border-color: var(--rq-aqua);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rq-aqua) 55%, transparent),
+    0 0 20px color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+  opacity: 1;
+  filter: none;
+  z-index: 1;
+}
+
+.reveal .limits-bento > .bento-tile > pre.code,
+.reveal .limits-bento > .bento-tile > pre.code.code-wrapper {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.58em;
+  overflow: hidden;
+}
+
+.reveal .limits-bento > .bento-tile > pre.code > .code-label {
+  padding: 0.55rem 0.8rem 0;
+}
+
+.reveal .limits-bento > .bento-tile > pre.code code {
+  overflow: hidden;
+  padding: 0.35rem 0.8rem 0.85rem;
+  line-height: 1.45;
+}
+
+/* rq:["../../reqlan rq/marketing_and_media/tutorials.rq".intro_adoption] */
+.reveal .slide-layout--adoption {
+  gap: 0.45rem;
+  overflow: hidden;
+}
+
+.reveal .slide-layout--adoption > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.reveal .adoption-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.reveal .adoption-bento > .bento-tile {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.reveal .adoption-bento > .bento-tile .adoption-icon {
+  flex: 0 0 2.1rem;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-right: 1px solid color-mix(in srgb, var(--rq-aqua) 22%, transparent);
   color: var(--rq-aqua);
-  font-size: 0.75em;
+}
+
+.reveal .adoption-bento > .bento-tile .adoption-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  display: block;
+}
+
+.reveal
+  .adoption-bento:has(> .bento-tile.current-fragment)
+  > .bento-tile.visible:not(.current-fragment) {
+  opacity: 0.38;
+  filter: saturate(0.65);
+}
+
+.reveal .adoption-bento > .bento-tile.current-fragment {
+  border-color: var(--rq-aqua);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rq-aqua) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+  opacity: 1;
+  filter: none;
+  z-index: 1;
+}
+
+.reveal .adoption-bento > .bento-tile > pre.code,
+.reveal .adoption-bento > .bento-tile > pre.code.code-wrapper {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.56em;
+  overflow: hidden;
+}
+
+.reveal .adoption-bento > .bento-tile > pre.code code {
+  overflow: hidden;
+  padding: 0.4rem 0.6rem 0.45rem 0.3rem;
+  line-height: 1.32;
 }
 
 .reveal .ledger-list {
@@ -944,6 +1584,61 @@ body {
   flex: 0 0 auto;
 }
 
+.reveal .diagram--plot {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(34vh, 13rem);
+  margin-bottom: 0.35rem;
+}
+
+/* rq:["../../reqlan rq/marketing_and_media/tutorials.rq".intro_under_the_hood] */
+.reveal .slide-layout--hood {
+  overflow: hidden;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.reveal .slide-layout--hood > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.reveal .slide-layout--hood > .caption {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.reveal .diagram--hood {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(58vh, 19rem);
+  width: 100%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reveal .diagram--hood svg {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(58vh, 19rem);
+  margin-inline: auto;
+}
+
+.reveal
+  .diagram--hood:has(.hood-step.current-fragment)
+  .hood-step.fragment.visible:not(.current-fragment) {
+  opacity: 0.32 !important;
+  filter: saturate(0.5);
+}
+
+.reveal .diagram--hood .hood-step.fragment.current-fragment {
+  opacity: 1 !important;
+  filter: brightness(1.08);
+}
+
 .reveal .diagram svg {
   width: 100%;
   height: auto;
@@ -962,6 +1657,104 @@ body {
   align-items: stretch;
 }
 
+/* Stay visible; bold only while this fragment is current. */
+.reveal .fragment.rq-bold {
+  opacity: 1;
+  visibility: inherit;
+}
+
+.reveal .fragment.rq-bold.current-fragment {
+  font-weight: 700;
+  filter: brightness(1.18);
+}
+
+.reveal pre.code:has(.rq-bold.current-fragment) .rq-bold:not(.current-fragment) {
+  opacity: 0.42;
+}
+
+/* Fill the viewport; no inner scroll on the syntax walkthrough. */
+.reveal section[data-slide-id="what-it-is"] .slide-layout--copy {
+  overflow: hidden;
+  height: 100%;
+}
+
+.reveal section[data-slide-id="what-it-is"] .slide-layout--split {
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.reveal section[data-slide-id="what-it-is"] .slide-layout--split > .slide-pane {
+  overflow: hidden;
+}
+
+.reveal section[data-slide-id="what-it-is"] .pane-label {
+  margin: 0;
+  line-height: 1.15;
+  flex: 0 0 auto;
+}
+
+.reveal section[data-slide-id="what-it-is"] .pane-label--spacer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.reveal section[data-slide-id="what-it-is"] .slide-layout--split > .slide-pane {
+  gap: 0.28rem;
+}
+
+.reveal section[data-slide-id="what-it-is"] .slide-pane--stack {
+  gap: 0.3rem;
+}
+
+.reveal section[data-slide-id="what-it-is"] .slide-pane pre.code {
+  flex: 1 1 auto;
+  min-height: 0;
+  font-size: 0.78em;
+  line-height: 1.4;
+  overflow: hidden;
+}
+
+.reveal section[data-slide-id="what-it-is"] .slide-pane pre.code.code--pin {
+  flex: 0 0 auto;
+  font-size: 0.72em;
+}
+
+.reveal section[data-slide-id="what-it-is"] .slide-pane pre.code code {
+  overflow: hidden;
+  padding: 0.7rem 0.85rem 0.85rem;
+}
+
+.reveal section[data-slide-id="what-it-is"] .what-it-is-tools {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.55rem 0.7rem;
+  overflow: auto;
+  border-color: color-mix(in srgb, var(--rq-aqua) 42%, transparent);
+  background: color-mix(in srgb, black 32%, var(--rq-panel));
+}
+
+.reveal section[data-slide-id="what-it-is"] .what-it-is-tools .two-col {
+  margin-top: 0;
+  gap: 0.7rem;
+  height: 100%;
+}
+
+.reveal section[data-slide-id="what-it-is"] .what-it-is-tools .two-col > div {
+  min-width: 0;
+}
+
+.reveal section[data-slide-id="what-it-is"] .what-it-is-tools h3 {
+  margin: 0 0 0.3rem;
+}
+
+.reveal section[data-slide-id="what-it-is"] .what-it-is-tools .caption {
+  margin: 0.3rem 0 0;
+  font-size: 0.48em;
+  color: color-mix(in srgb, var(--rq-cream) 72%, transparent);
+}
+
 .reveal .slide-layout--split > .slide-pane {
   display: flex;
   flex-direction: column;
@@ -973,6 +1766,305 @@ body {
 
 .reveal .slide-layout--split > .slide-pane h2 {
   font-size: 0.95em;
+}
+
+/* rq:["../../reqlan rq/marketing_and_media/tutorials.rq".intro_for_agents] */
+.reveal .slide-layout--agents-bento {
+  gap: 0.45rem;
+  overflow: hidden;
+}
+
+.reveal .slide-layout--agents-bento > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.reveal .slide-layout--agents-bento > .diagram {
+  flex: 0 0 auto;
+  margin: 0;
+  max-height: 9.25rem;
+  overflow: hidden;
+}
+
+.reveal .slide-layout--agents-bento > .diagram svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: 9.25rem;
+  margin-inline: auto;
+}
+
+.reveal .agents-bento {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.reveal .agents-bento-phase {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 0.55rem;
+  min-height: 0;
+  z-index: 1;
+}
+
+.reveal .agents-bento-phase--search {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+.reveal .agents-bento-phase--bench {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.reveal .agents-bento-phase .bento-tile > pre.code,
+.reveal .agents-bento-phase .bento-tile > pre.code.code-wrapper {
+  font-size: 0.58em;
+}
+
+.reveal .agents-bento-phase .bento-tile > pre.code.assertion-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.reveal .agents-bento-phase--bench .bento-tile--bench {
+  border-style: dashed;
+}
+
+.reveal .agents-bento-phase .bento-tile--click {
+  padding: 0.35rem 0.7rem 0.7rem;
+  gap: 0.35rem;
+}
+
+.reveal .agents-bento-phase .bento-tile--click > .code-label {
+  padding: 0;
+}
+
+.reveal .agents-bento-line {
+  margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.58em;
+  line-height: 1.45;
+  color: var(--rq-cream);
+  text-align: left;
+}
+
+.reveal .agents-bento-line strong {
+  color: var(--rq-aqua);
+  font-weight: 700;
+}
+
+.reveal .agents-bento-phase--bench.fragment.custom {
+  opacity: 0;
+  visibility: hidden;
+  z-index: 2;
+  background: color-mix(in srgb, black 55%, var(--rq-panel));
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.reveal .agents-bento-phase--bench.fragment.custom.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* rq:["../../reqlan rq/marketing_and_media/tutorials.rq".intro_shopping_cart_demo] */
+.reveal .slide-layout--demo-bento {
+  gap: 0.55rem;
+  overflow: hidden;
+}
+
+.reveal .slide-layout--demo-bento > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.reveal .demo-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  /* Row 2 = fixed terminal height (Issues block); row 1 scrolls inside tiles. */
+  grid-template-rows: minmax(0, 1fr) 8.75rem;
+  gap: 0.55rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.reveal .demo-bento-comment {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+.reveal .bento-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, black 28%, var(--rq-panel));
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.reveal .bento-tile--rq {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.reveal .bento-tile--src {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.reveal .bento-tile--term {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.reveal .bento-tile--focus {
+  border-color: var(--rq-aqua);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rq-aqua) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+}
+
+.reveal .bento-tile--focus.bento-tile--ok {
+  border-color: #8fd9b8;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #8fd9b8 55%, transparent),
+    0 0 18px color-mix(in srgb, #8fd9b8 16%, transparent);
+}
+
+.reveal .bento-tile--focus.bento-tile--alert {
+  border-color: var(--rq-pink);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rq-pink) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--rq-pink) 16%, transparent);
+}
+
+.reveal .bento-tile > .code-label,
+.reveal .bento-tile > pre.code > .code-label {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.reveal .bento-tile > pre.code,
+.reveal .bento-tile > pre.code.code-wrapper {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.54em;
+  line-height: 1.4;
+}
+
+.reveal .bento-tile--term > pre.code,
+.reveal .bento-tile--term > pre.code.code-wrapper {
+  font-size: 0.52em;
+}
+
+.reveal .bento-tile > pre.code code {
+  --code-gutter-width: 1.35rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.55rem 0.7rem 0.7rem;
+  /* Same left reserve as diff gutters so pane text columns share one edge. */
+  padding-left: calc(0.7rem + var(--code-gutter-width));
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--rq-aqua) 35%, transparent) transparent;
+}
+
+.reveal .bento-tile > pre.code code::-webkit-scrollbar {
+  width: 0.4rem;
+}
+
+.reveal .bento-tile > pre.code code::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--rq-aqua) 35%, transparent);
+  border-radius: 999px;
+}
+
+.reveal .bento-file {
+  display: block;
+  margin-top: 0.55em;
+  color: color-mix(in srgb, var(--rq-cream) 55%, transparent);
+  font-size: 0.92em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.reveal .bento-file:first-child {
+  margin-top: 0;
+}
+
+.reveal code.diff-code {
+  white-space: normal;
+}
+
+.reveal .diff-line {
+  display: grid;
+  grid-template-columns: var(--code-gutter-width) minmax(0, 1fr);
+  /* Hang into the shared left reserve; body starts on the shared text edge. */
+  margin: 0 -0.7rem 0 calc(-1 * var(--code-gutter-width));
+  width: calc(100% + var(--code-gutter-width) + 0.7rem);
+  padding: 0;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--rq-cream) 42%, transparent);
+}
+
+.reveal .diff-gutter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 2px solid color-mix(in srgb, var(--rq-cream) 32%, transparent);
+  color: color-mix(in srgb, var(--rq-cream) 40%, transparent);
+  font-weight: 700;
+  line-height: inherit;
+  user-select: none;
+}
+
+.reveal .diff-body {
+  min-width: 0;
+  min-height: 1.4em;
+  padding: 0 0.7rem 0 0;
+  white-space: pre-wrap;
+}
+
+.reveal .diff-line--del .diff-gutter {
+  color: #ff8fb0;
+}
+
+.reveal .diff-line--del .diff-body {
+  color: #ffc0d0;
+  background: color-mix(in srgb, var(--rq-pink) 20%, transparent);
+}
+
+.reveal .diff-line--add .diff-gutter {
+  color: #6eebb8;
+}
+
+.reveal .diff-line--add .diff-body {
+  color: #b6edd4;
+  background: color-mix(in srgb, #8fd9b8 20%, transparent);
+}
+
+.reveal .demo-bento-comment > .caption {
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .reveal .demo-steps {

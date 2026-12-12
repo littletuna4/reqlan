@@ -5,40 +5,92 @@
     <p class="body">
       Our ability to generate code has outpaced our ability to understand it.
     </p>
-    <figure class="diagram" aria-label="Illustrative chart: code generated rises over time; code understood stays flat">
-      <svg viewBox="0 0 520 130" role="img" xmlns="http://www.w3.org/2000/svg">
-        <title>Code generated vs understood (illustrative)</title>
-        <line x1="40" y1="100" x2="500" y2="100" stroke="#5ec8c8" stroke-opacity="0.45" stroke-width="1.5" />
-        <line x1="40" y1="100" x2="40" y2="16" stroke="#5ec8c8" stroke-opacity="0.45" stroke-width="1.5" />
+    <figure
+      class="diagram diagram--plot"
+      aria-label="Illustrative chart: code generated rises steeply; code read rises less after a later split; code understood stays flat"
+    >
+      <svg viewBox="0 0 520 200" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Code generated, read, and understood</title>
+        <line
+          x1="40"
+          y1="176"
+          x2="500"
+          y2="176"
+          stroke="#5ec8c8"
+          stroke-opacity="0.45"
+          stroke-width="1.5"
+        />
+        <line
+          x1="40"
+          y1="176"
+          x2="40"
+          y2="12"
+          stroke="#5ec8c8"
+          stroke-opacity="0.45"
+          stroke-width="1.5"
+        />
+        <!-- Understood splits ~200; read stays with generated until ~390 -->
         <path
-          d="M 48 76 Q 170 72 270 50 T 492 22"
+          d="M 48 148 L 200 142 L 390 62 Q 440 32 470 22 T 500 16"
           fill="none"
           stroke="#5ec8c8"
           stroke-width="3"
           stroke-linecap="round"
         />
         <path
-          d="M 48 76 L 492 76"
+          d="M 48 148 L 200 142 L 390 62 Q 450 78 480 86 T 500 90"
+          fill="none"
+          stroke="#e8a0b8"
+          stroke-width="2.75"
+          stroke-linecap="round"
+        />
+        <path
+          d="M 48 148 L 200 142 L 500 142"
           fill="none"
           stroke="#e8e2d8"
           stroke-width="2.5"
           stroke-dasharray="7 5"
           stroke-linecap="round"
         />
-        <text x="300" y="30" fill="#5ec8c8" font-size="18" font-weight="600" font-family="IBM Plex Sans, sans-serif">generated</text>
-        <text x="300" y="64" fill="#e8e2d8" font-size="18" font-weight="600" font-family="IBM Plex Sans, sans-serif">understood</text>
-        <text x="40" y="122" fill="#c9b8ac" font-size="14" font-family="IBM Plex Sans, sans-serif">illustrative · volume vs time</text>
+        <!-- Legend in open upper-left; swatches + halo keep labels off strokes -->
+        <g stroke-linecap="round">
+          <line x1="56" y1="30" x2="78" y2="30" stroke="#5ec8c8" stroke-width="3" />
+          <line x1="56" y1="54" x2="78" y2="54" stroke="#e8a0b8" stroke-width="2.75" />
+          <line
+            x1="56"
+            y1="78"
+            x2="78"
+            y2="78"
+            stroke="#e8e2d8"
+            stroke-width="2.5"
+            stroke-dasharray="7 5"
+          />
+        </g>
+        <g
+          font-size="17"
+          font-weight="600"
+          font-family="IBM Plex Sans, sans-serif"
+          stroke="#1c0f0d"
+          stroke-width="5"
+          paint-order="stroke"
+          stroke-linejoin="round"
+        >
+          <text x="86" y="35" fill="#5ec8c8">generated</text>
+          <text x="86" y="59" fill="#e8a0b8">read</text>
+          <text x="86" y="83" fill="#e8e2d8">understood</text>
+        </g>
       </svg>
     </figure>
-    <pre
-      class="code assertion-card fragment fade-in"
-      data-lang="rq"
-    ><span class="code-label">claim</span><code class="language-rq nohighlight" data-noescape>agent-intent-drifts-out-of-the-repo-and-agents-are-starved-of-the-why {
+    <pre class="code assertion-card fragment fade-in" data-lang="rq">
+    <!-- <span class="code-label">claim</span> -->
+    <code class="language-rq nohighlight" data-noescape>agent-intent-drifts-out-of-the-repo-and-agents-are-starved-of-the-why {
     The rule ends up in a chat, not the repo.
     @status to-prove
+    @claim
 }</code></pre>
   </div>
   <aside class="notes">
-    2 minutes. Generation outruns understanding; the drift problem is claim A1. The chart is illustrative, not data. Reveal the assertion card after the chart.
+    2 minutes. Generation outruns reading; reading outruns understanding. The
+    chart is illustrative, not data. Reveal the assertion card after the chart.
   </aside>
 </section>

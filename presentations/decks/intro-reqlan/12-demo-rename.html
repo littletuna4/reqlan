@@ -1,0 +1,44 @@
+<section
+  data-transition="none"
+  class="bg-brand-panel"
+  data-slide-id="demo-rename"
+>
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_shopping_cart_demo] -->
+  <div class="slide-layout slide-layout--copy slide-layout--demo-bento">
+    <h2>Rename the idea</h2>
+    <div class="demo-bento" aria-label="Shopping cart workspace">
+      <div class="bento-tile bento-tile--rq bento-tile--focus">
+        <pre
+          class="code"
+          data-lang="diff"
+        ><span class="code-label">reqs/cart.rq</span><code class="nohighlight diff-code" data-noescape data-highlighted="yes"><span class="diff-line diff-line--del"><span class="diff-gutter">-</span><span class="diff-body">add_to_cart {</span></span><span class="diff-line diff-line--add"><span class="diff-gutter">+</span><span class="diff-body">add_line_item {</span></span><span class="diff-line"><span class="diff-gutter"></span><span class="diff-body">    Add a product line to the shopping cart.</span></span><span class="diff-line"><span class="diff-gutter"></span><span class="diff-body">    @status done</span></span><span class="diff-line"><span class="diff-gutter"></span><span class="diff-body">}</span></span><span class="diff-line"><span class="diff-gutter"></span><span class="diff-body"></span></span><span class="diff-line"><span class="diff-gutter"></span><span class="diff-body">checkout {</span></span><span class="diff-line"><span class="diff-gutter"></span><span class="diff-body">    Complete purchase for cart contents.</span></span><span class="diff-line"><span class="diff-gutter"></span><span class="diff-body">    implemented in ["../src/checkout.ts"]</span></span><span class="diff-line"><span class="diff-gutter"></span><span class="diff-body">    @status done</span></span><span class="diff-line"><span class="diff-gutter"></span><span class="diff-body">}</span></span></code></pre>
+      </div>
+      <div class="bento-tile bento-tile--src">
+        <pre
+          class="code"
+          data-lang="ts"
+        ><span class="code-label">src/</span><code class="language-typescript" data-trim data-noescape><span class="bento-file">cart.ts</span>
+// rq:[&quot;../reqs/cart.rq&quot;.add_to_cart]
+export function addToCart(itemId: string) {
+  return { itemId, qty: 1 };
+}
+
+<span class="bento-file">cart-api.ts</span>
+// rq:[&quot;../reqs/cart.rq&quot;.add_to_cart]
+export async function postCartItem(itemId: string) {
+  return { itemId, qty: 1 };
+}</code></pre>
+      </div>
+      <div class="bento-tile bento-tile--term">
+        <pre
+          class="code"
+          data-lang="txt"
+        ><span class="code-label">terminal</span><code class="language-plaintext" data-trim></code></pre>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    About 30 seconds. Aqua border marks the one changed tile. Do not touch
+    TypeScript. Terminal is blank — check has not run yet.
+  </aside>
+</section>

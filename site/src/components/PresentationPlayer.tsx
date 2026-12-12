@@ -1,5 +1,6 @@
 "use client";
 // rq:["../../../reqlan rq/site/site.rq".sync_presentations]
+// rq:["../../../reqlan rq/site/site.rq".player_slide_url]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_unsplash]
@@ -8,10 +9,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { parseAsInteger, useQueryState } from "nuqs";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 
 import { highlightRqCodeBlocksInHtml, highlightRqHtml } from "@/lib/rq-highlight";
 import { sitePath } from "@/lib/paths";
+import {
+  indexOfSlideId,
+  normalizeSlideFragment,
+  normalizeSlideId,
+  type SlideFragment,
+  type SlideId,
+} from "@/lib/tutorial-transport";
 import { unsplashImageUrl, unsplashPosition, type UnsplashPosition } from "@/lib/unsplash-slide";
 import {
   assembleRevealFolder,
@@ -26,6 +34,16 @@ const MSG_SOURCE = "reqlan-tutorial";
 const slideParser = parseAsInteger.withDefault(1).withOptions({
   history: "replace",
   clearOnDefault: true,
+  shallow: true,
+});
+
+const slideIdParser = parseAsString.withOptions({
+  history: "replace",
+  shallow: true,
+});
+
+const fragmentParser = parseAsInteger.withOptions({
+  history: "replace",
   shallow: true,
 });
 
@@ -71,8 +89,9 @@ type RevealApi = {
   navigatePrev?: () => void;
   right?: () => void;
   left?: () => void;
-  slide?: (h: number, v?: number) => void;
-  getIndices?: () => { h: number; v: number };
+  slide?: (h: number, v?: number, f?: number) => void;
+  getIndices?: () => { h: number; v: number; f?: number };
+  getCurrentSlide?: () => HTMLElement | undefined;
   getTotalSlides?: () => number;
   isLastSlide?: () => boolean;
   isFirstSlide?: () => boolean;
@@ -89,6 +108,39 @@ type RevealApi = {
   configure?: (options: Record<string, unknown>) => void;
   isReady?: () => boolean;
 };
+
+function revealFragmentIndex(api: RevealApi): SlideFragment {
+  return normalizeSlideFragment(api.getIndices?.().f);
+}
+
+function revealSlideId(api: RevealApi): SlideId {
+  const el = api.getCurrentSlide?.();
+  if (!(el instanceof HTMLElement)) {
+    return null;
+  }
+  return normalizeSlideId(el.getAttribute("data-slide-id"));
+}
+
+function startIndexFromUrl(
+  slidesRoot: HTMLElement,
+  slideParam: string | null,
+  idParam: string | null,
+): number {
+  const byId = normalizeSlideId(idParam);
+  if (byId) {
+    const found = indexOfSlideId(slidesRoot, byId);
+    if (found !== null) {
+      return found;
+    }
+  }
+  const startFromUrl = Number(slideParam || "1");
+  return Math.max(
+    0,
+    (Number.isFinite(startFromUrl) && startFromUrl >= 1
+      ? Math.floor(startFromUrl)
+      : 1) - 1,
+  );
+}
 
 const LANG_CLASS: Record<string, string> = {
   ts: "typescript",
@@ -418,6 +470,8 @@ export function PresentationPlayer({ revision }: { revision: string }) {
   const deckId = searchParams.get("deck") || "gs-01-why-reqlan";
   const embedded = searchParams.get("embed") === "1";
   const [urlSlide, setUrlSlide] = useQueryState("slide", slideParser);
+  const [urlSlideId, setUrlSlideId] = useQueryState("id", slideIdParser);
+  const [urlFragment, setUrlFragment] = useQueryState("f", fragmentParser);
   const rootRef = useRef<HTMLDivElement>(null);
   const slidesRef = useRef<HTMLDivElement>(null);
   const revealRef = useRef<RevealApi | null>(null);
@@ -430,7 +484,7 @@ export function PresentationPlayer({ revision }: { revision: string }) {
   const [canNext, setCanNext] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
 
-  const goToSlide = useCallback((index0: number) => {
+  const goToSlide = useCallback((index0: number, fragment: SlideFragment = null) => {
     const api = revealRef.current ?? window.Reveal;
     if (!api?.slide) return;
     const totalSlides = api.getTotalSlides?.() ?? 0;
@@ -438,15 +492,24 @@ export function PresentationPlayer({ revision }: { revision: string }) {
       totalSlides > 0
         ? Math.max(0, Math.min(index0, totalSlides - 1))
         : Math.max(0, index0);
-    const current = api.getIndices?.().h;
-    if (current === clamped) return;
-    api.slide(clamped);
+    const indices = api.getIndices?.();
+    const currentH = indices?.h;
+    const currentF = normalizeSlideFragment(indices?.f);
+    const targetF = normalizeSlideFragment(fragment);
+    if (currentH === clamped && currentF === targetF) return;
+    if (targetF !== null) {
+      api.slide(clamped, 0, targetF);
+    } else {
+      api.slide(clamped);
+    }
   }, []);
 
   const syncPosition = useCallback(() => {
     const api = revealRef.current ?? window.Reveal;
     if (!api?.getIndices) return;
     const { h } = api.getIndices();
+    const fragment = revealFragmentIndex(api);
+    const slideId = revealSlideId(api);
     setIndex(h);
     const slideTotal = api.getTotalSlides?.() ?? 0;
     setTotal(slideTotal);
@@ -467,6 +530,8 @@ export function PresentationPlayer({ revision }: { revision: string }) {
           source: MSG_SOURCE,
           type: "state",
           index: h,
+          id: slideId,
+          fragment,
           total: slideTotal,
           canPrev: prev,
           canNext: next,
@@ -476,8 +541,10 @@ export function PresentationPlayer({ revision }: { revision: string }) {
     } else if (!embedded) {
       applyingFromUrl.current = true;
       void setUrlSlide(h + 1);
+      void setUrlSlideId(slideId);
+      void setUrlFragment(fragment);
     }
-  }, [embedded, setUrlSlide]);
+  }, [embedded, setUrlFragment, setUrlSlide, setUrlSlideId]);
 
   const deckApi = useCallback((): RevealApi | null => {
     return revealRef.current ?? window.Reveal ?? null;
@@ -523,8 +590,18 @@ export function PresentationPlayer({ revision }: { revision: string }) {
         return;
       }
       if (data.type === "goto") {
-        const index0 = Number(data.index);
-        if (Number.isFinite(index0)) goToSlide(index0);
+        const byId = normalizeSlideId(data.id);
+        const fromId =
+          byId && slidesRef.current
+            ? indexOfSlideId(slidesRef.current, byId)
+            : null;
+        const index0 =
+          fromId !== null
+            ? fromId
+            : Number(data.index);
+        if (Number.isFinite(index0)) {
+          goToSlide(index0, normalizeSlideFragment(data.fragment));
+        }
       }
     }
 
@@ -532,15 +609,20 @@ export function PresentationPlayer({ revision }: { revision: string }) {
     return () => window.removeEventListener("message", onMessage);
   }, [embedded, goPrev, goNext, goToSlide]);
 
-  // Standalone player: honor URL slide changes (back/forward).
+  // Standalone player: honor URL slide / id / fragment changes (back/forward).
   useEffect(() => {
     if (embedded) return;
     if (applyingFromUrl.current) {
       applyingFromUrl.current = false;
       return;
     }
-    goToSlide(Math.max(0, urlSlide - 1));
-  }, [embedded, urlSlide, goToSlide]);
+    const root = slidesRef.current;
+    const byId = normalizeSlideId(urlSlideId);
+    const fromId = root && byId ? indexOfSlideId(root, byId) : null;
+    const index0 =
+      fromId !== null ? fromId : Math.max(0, urlSlide - 1);
+    goToSlide(index0, normalizeSlideFragment(urlFragment));
+  }, [embedded, urlSlide, urlSlideId, urlFragment, goToSlide]);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -616,8 +698,9 @@ export function PresentationPlayer({ revision }: { revision: string }) {
 
         await RevealCtor.initialize({
           embedded: true,
-          // Parent tutorial URL (or standalone ?slide=) owns position — not Reveal hash.
+          // Parent tutorial URL (or standalone ?slide=&f=) owns position — not Reveal hash.
           hash: false,
+          fragmentInURL: false,
           slideNumber: false,
           controls: !embedded,
           controlsTutorial: false,
@@ -655,17 +738,19 @@ export function PresentationPlayer({ revision }: { revision: string }) {
         api.on?.("fragmentshown", onSlideChanged);
         api.on?.("fragmenthidden", onSlideChanged);
 
-        const startFromUrl = Number(
-          new URLSearchParams(window.location.search).get("slide") || "1",
+        const bootParams = new URLSearchParams(window.location.search);
+        const startIndex = startIndexFromUrl(
+          slidesRef.current,
+          bootParams.get("slide"),
+          bootParams.get("id"),
         );
-        const startIndex = Math.max(
-          0,
-          (Number.isFinite(startFromUrl) && startFromUrl >= 1
-            ? Math.floor(startFromUrl)
-            : 1) - 1,
-        );
-        if (startIndex > 0 && typeof api.slide === "function") {
-          api.slide(startIndex);
+        const startFragment = normalizeSlideFragment(bootParams.get("f"));
+        if (typeof api.slide === "function") {
+          if (startFragment !== null) {
+            api.slide(startIndex, 0, startFragment);
+          } else if (startIndex > 0) {
+            api.slide(startIndex);
+          }
         }
         syncPosition();
 

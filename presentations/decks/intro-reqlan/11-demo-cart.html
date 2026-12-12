@@ -1,0 +1,55 @@
+<section
+  data-transition="none"
+  class="bg-brand-panel"
+  data-slide-id="demo-cart"
+>
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_shopping_cart_demo] -->
+  <div class="slide-layout slide-layout--copy slide-layout--demo-bento">
+    <h2>what is reqlan check? cart example.</h2>
+    <div class="demo-bento" aria-label="Shopping cart workspace">
+      <div class="bento-tile bento-tile--rq">
+        <pre
+          class="code"
+          data-lang="rq"
+        ><span class="code-label">reqs/cart.rq</span><code class="language-rq nohighlight" data-noescape>add_to_cart {
+    Add a product line to the shopping cart.
+    @status done
+}
+
+checkout {
+    Complete purchase for cart contents.
+    implemented in ["../src/checkout.ts"]
+    @status done
+}</code></pre>
+      </div>
+      <div class="bento-tile bento-tile--src">
+        <pre
+          class="code"
+          data-lang="ts"
+        ><span class="code-label">src/</span><code class="language-typescript" data-trim data-noescape><span class="bento-file">cart.ts</span>
+// rq:[&quot;../reqs/cart.rq&quot;.add_to_cart]
+export function addToCart(itemId: string) {
+  return { itemId, qty: 1 };
+}
+
+<span class="bento-file">cart-api.ts</span>
+// rq:[&quot;../reqs/cart.rq&quot;.add_to_cart]
+export async function postCartItem(itemId: string) {
+  return { itemId, qty: 1 };
+}</code></pre>
+      </div>
+      <div class="bento-tile bento-tile--term bento-tile--focus bento-tile--ok">
+        <pre
+          class="code"
+          data-lang="txt"
+        ><span class="code-label">terminal</span><code class="language-plaintext" data-trim>$ reqlan check
+No issues.</code></pre>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    About 45 seconds. Same bento on the next two slides — only one tile will
+    change. Here the terminal tile is focused: check is green. Next: rename only
+    cart.rq.
+  </aside>
+</section>

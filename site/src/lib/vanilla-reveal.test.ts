@@ -36,7 +36,7 @@ describe("vanilla reveal deck", () => {
     assert.equal(deckKind(deck), "reveal");
     const html = vanillaRevealHtml(deck);
     const sections = html.match(/<section\b/g);
-    assert.equal(sections?.length, 19);
+    assert.equal(sections?.length, 18);
     assert.match(html, /data-slide-id="title"/);
     assert.match(html, /data-slide-id="thank-you"/);
     assert.equal(playerVanillaRevealHtml(deck), html);

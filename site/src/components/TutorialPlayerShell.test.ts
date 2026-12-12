@@ -1,4 +1,5 @@
 // rq:["../../../reqlan rq/site/site.rq".tutorial_player_transport]
+// rq:["../../../reqlan rq/site/site.rq".player_slide_url]
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -8,6 +9,7 @@ import { fileURLToPath } from "node:url";
 const dir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(dir, "TutorialPlayerShell.tsx"), "utf8");
 const css = readFileSync(join(dir, "TutorialPlayerShell.module.css"), "utf8");
+const playerSource = readFileSync(join(dir, "PresentationPlayer.tsx"), "utf8");
 
 describe("tutorial player transport", () => {
   it("lets < and > wrap to an adjacent lesson when the slide cannot move", () => {
@@ -28,5 +30,23 @@ describe("tutorial player transport", () => {
     assert.match(source, /event\.source !== playerWindow/);
     assert.match(css, /\.preloadFrame\s*\{/);
     assert.match(css, /clip-path:\s*inset\(50%\)/);
+  });
+
+  it("keeps fragment state in the lesson URL", () => {
+    assert.match(source, /useQueryState\("f"/);
+    assert.match(source, /normalizeSlideFragment\(data\.fragment\)/);
+    assert.match(source, /fragment: normalizeSlideFragment\(fragment\)/);
+    assert.match(playerSource, /useQueryState\("f"/);
+    assert.match(playerSource, /fragment,/);
+    assert.match(playerSource, /bootParams\.get\("f"\)/);
+  });
+
+  it("keeps slide id in the lesson URL", () => {
+    assert.match(source, /useQueryState\("id"/);
+    assert.match(source, /normalizeSlideId\(data\.id\)/);
+    assert.match(source, /normalizeSlideId\(slideId\)/);
+    assert.match(playerSource, /useQueryState\("id"/);
+    assert.match(playerSource, /bootParams\.get\("id"\)/);
+    assert.match(playerSource, /id: slideId/);
   });
 });

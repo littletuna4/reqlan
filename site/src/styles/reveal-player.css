@@ -46,6 +46,8 @@
   min-height: 0;
   height: auto;
   background: var(--rq-bg);
+  /* Beat .reveal-viewport { color:#000 } from reveal.css. */
+  color: var(--rq-text);
 }
 
 .presentation-player:fullscreen,
@@ -63,7 +65,8 @@
 
 /* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system] */
 .presentation-player .reveal .slides > section.present {
-  display: flex;
+  /* Reveal sets inline display:block on .present — keep the column fill. */
+  display: flex !important;
   flex-direction: column;
   height: 100%;
 }
@@ -139,13 +142,18 @@
 }
 
 .presentation-player .reveal h1,
-.presentation-player .reveal h2 {
+.presentation-player .reveal h2,
+.presentation-player .reveal h3 {
   margin: 0 0 0.45rem;
   line-height: 1.12;
   letter-spacing: -0.025em;
   font-weight: 600;
   color: var(--rq-text);
   text-wrap: balance;
+}
+
+.presentation-player .reveal h3 {
+  font-size: 0.72em;
 }
 
 .presentation-player .reveal .slide-layout--split-portrait h2,
@@ -580,6 +588,199 @@
   height: 6em;
 }
 
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_thank_you_card] */
+.presentation-player .reveal .slide-layout--title-flip {
+  grid-template-columns: 1fr 1.618fr;
+}
+
+.presentation-player .reveal .slide-layout--title-flip .title-cards {
+  grid-template-rows: auto auto;
+  align-content: space-between;
+  height: 100%;
+}
+
+.presentation-player .reveal .slide-layout--title-flip .thank-you-main {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: end;
+  justify-items: end;
+  gap: 0.7rem 1rem;
+  text-align: right;
+}
+
+.presentation-player .reveal .slide-layout--title-flip .thank-you-main > .logo {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 4.6em;
+  height: 4.6em;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.presentation-player .reveal .slide-layout--title-flip .thank-you-copy {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+}
+
+.presentation-player .reveal .slide-layout--title-flip .thank-you-copy h2 {
+  margin: 0;
+  font-size: 2.05em;
+  line-height: 1.05;
+}
+
+.presentation-player .reveal .slide-layout--title-flip .thank-you-copy .subtitle {
+  margin: 0.2rem 0 0;
+}
+
+.presentation-player .reveal .slide-layout--title-flip .thank-you-qr {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 5.8em;
+  height: 5.8em;
+  max-width: none;
+  max-height: none;
+  flex: 0 0 auto;
+  padding: 0.22em;
+}
+
+.presentation-player .reveal .title-card--actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.65rem;
+  height: auto;
+  min-height: 0;
+  padding: 0.7rem;
+  overflow: hidden;
+}
+
+.presentation-player .reveal .title-card--actions .thank-you-ed {
+  align-self: center;
+  width: 3.6em;
+  height: 3.6em;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+}
+
+.presentation-player .reveal .action-bento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+}
+
+.presentation-player .reveal .action-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.1rem;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0.55rem 0.6rem;
+  color: var(--rq-aqua);
+  background: color-mix(in srgb, black 28%, var(--rq-panel));
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 42%, transparent);
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+.presentation-player .reveal .action-tile:hover,
+.presentation-player .reveal .action-tile:focus-visible {
+  color: var(--rq-text);
+  border-color: var(--rq-aqua);
+  background: color-mix(in srgb, var(--rq-aqua) 14%, var(--rq-panel));
+}
+
+.presentation-player .reveal .action-tile--accent {
+  border-color: color-mix(in srgb, var(--rq-aqua) 72%, transparent);
+  background: color-mix(in srgb, var(--rq-aqua) 12%, var(--rq-panel));
+}
+
+.presentation-player .reveal .action-tile__label {
+  font-size: 0.42em;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.presentation-player .reveal .action-tile__hint {
+  font-size: 0.32em;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--rq-text-muted);
+}
+
+.presentation-player .reveal .title-card--person {
+  gap: 0.55rem;
+  justify-content: center;
+  height: auto;
+  min-height: 0;
+  padding: 0.7rem 0.75rem;
+}
+
+.presentation-player .reveal .person-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  margin: 0;
+  font-size: 0.42em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.presentation-player .reveal .person-links a {
+  color: var(--rq-aqua);
+  text-decoration: none;
+}
+
+.presentation-player .reveal .person-links a:hover,
+.presentation-player .reveal .person-links a:focus-visible {
+  color: var(--rq-text);
+}
+
+.presentation-player .reveal .slide-layout--title .presenter-card--embedded {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.presentation-player .reveal .slide-layout--title .presenter-card--embedded .presenter-card__photo-frame {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 3.4em;
+  height: 3.4em;
+}
+
+.presentation-player .reveal .slide-layout--title .presenter-card--embedded .presenter-card__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 @media (max-width: 720px) {
   .presentation-player .reveal .slide-layout--split-portrait,
   .presentation-player .reveal .slide-layout--split-landscape,
@@ -644,6 +845,37 @@
   max-height: min(28vh, 12rem);
   font-size: 0.42em;
   margin-bottom: 0.35rem;
+}
+
+/* rq:["../../reqlan rq/marketing_and_media/tutorials.rq".slide_visual_system] */
+.presentation-player .reveal code {
+  font-family: var(--r-code-font);
+  font-size: 0.88em;
+  font-weight: 500;
+  padding: 0.2em 0.55em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--rq-aqua) 14%, var(--rq-panel));
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 48%, transparent);
+  color: var(--rq-code-fg);
+  white-space: nowrap;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.presentation-player .reveal .chip code {
+  background: color-mix(in srgb, var(--rq-aqua) 18%, black);
+  border-color: color-mix(in srgb, var(--rq-aqua) 60%, transparent);
+}
+
+.presentation-player .reveal pre code {
+  font-size: inherit;
+  font-weight: inherit;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  white-space: inherit;
 }
 
 .presentation-player .reveal pre.code code,
@@ -919,9 +1151,9 @@
 .presentation-player .reveal .slide-rows {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.28rem;
   width: 100%;
-  margin-top: 0.55rem;
+  margin-top: 0.3rem;
   min-height: 0;
 }
 
@@ -930,8 +1162,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 2.4rem;
-  padding: 0.5rem 0.85rem;
+  min-height: 2rem;
+  padding: 0.35rem 0.85rem;
   background: color-mix(in srgb, black 22%, var(--rq-panel));
   border: 1px solid color-mix(in srgb, var(--rq-aqua) 28%, transparent);
   border-radius: 10px;
@@ -994,6 +1226,18 @@
   gap: 0.4rem;
 }
 
+.presentation-player .reveal .chip-stack--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.presentation-player .reveal .slide-layout--split > .slide-pane > h3 {
+  margin: 0 0 0.35rem;
+  color: var(--rq-aqua);
+  font-size: 0.62em;
+}
+
 .presentation-player .reveal .chip {
   margin: 0;
   padding: 0.4rem 0.7rem;
@@ -1035,31 +1279,181 @@
   color: var(--rq-text);
 }
 
-.presentation-player .reveal .ladder {
-  display: flex;
-  align-items: stretch;
-  gap: 0.45rem;
-  width: 100%;
-  margin-top: 0.85rem;
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_limits] */
+.presentation-player .reveal .slide-layout--limits {
+  gap: 0.55rem;
+  overflow: hidden;
 }
 
-.presentation-player .reveal .ladder__step {
-  flex: 1 1 0;
-  margin: 0;
-  padding: 0.75rem 0.7rem;
-  background: color-mix(in srgb, black 22%, var(--rq-panel));
-  border: 1px solid color-mix(in srgb, var(--rq-aqua) 30%, transparent);
-  border-radius: 10px;
-  font-size: 0.55em;
-  line-height: 1.35;
-  color: var(--rq-text);
-}
-
-.presentation-player .reveal .ladder__edge {
+.presentation-player .reveal .slide-layout--limits > h2 {
   flex: 0 0 auto;
-  align-self: center;
+  margin: 0;
+}
+
+.presentation-player .reveal .slide-layout--limits > .limits-lead {
+  flex: 0 0 auto;
+  margin: 0;
+  max-width: 38rem;
+  font-size: 0.56em;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--rq-text) 78%, transparent);
+}
+
+.presentation-player .reveal .limits-bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  align-content: center;
+  align-items: stretch;
+}
+
+.presentation-player .reveal .limits-bento > .bento-tile--limits {
+  padding: 0;
+  min-height: 0;
+  max-height: 100%;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--rq-aqua) 42%, transparent);
+  background: color-mix(in srgb, var(--rq-panel) 88%, transparent);
+}
+
+.presentation-player
+  .reveal
+  .limits-bento:has(> .bento-tile.current-fragment)
+  > .bento-tile.visible:not(.current-fragment) {
+  opacity: 0.42;
+  filter: saturate(0.65);
+}
+
+.presentation-player .reveal .limits-bento > .bento-tile.current-fragment {
+  border-style: solid;
+  border-color: var(--rq-aqua);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rq-aqua) 55%, transparent),
+    0 0 20px color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+  opacity: 1;
+  filter: none;
+  z-index: 1;
+}
+
+.presentation-player .reveal .limits-bento > .bento-tile > pre.code,
+.presentation-player
+  .reveal
+  .limits-bento
+  > .bento-tile
+  > pre.code.code-wrapper {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.58em;
+  overflow: hidden;
+}
+
+.presentation-player .reveal .limits-bento > .bento-tile > pre.code > .code-label {
+  padding: 0.55rem 0.8rem 0;
+}
+
+.presentation-player .reveal .limits-bento > .bento-tile > pre.code code {
+  overflow: hidden;
+  padding: 0.35rem 0.8rem 0.85rem;
+  line-height: 1.45;
+}
+
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_adoption] */
+.presentation-player .reveal .slide-layout--adoption {
+  gap: 0.45rem;
+  overflow: hidden;
+}
+
+.presentation-player .reveal .slide-layout--adoption > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.presentation-player .reveal .adoption-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.presentation-player .reveal .adoption-bento > .bento-tile {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.presentation-player .reveal .adoption-bento > .bento-tile .adoption-icon {
+  flex: 0 0 2.1rem;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-right: 1px solid color-mix(in srgb, var(--rq-aqua) 22%, transparent);
   color: var(--rq-aqua);
-  font-size: 0.75em;
+}
+
+.presentation-player .reveal .adoption-bento > .bento-tile .adoption-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  display: block;
+}
+
+.presentation-player
+  .reveal
+  .adoption-bento:has(> .bento-tile.current-fragment)
+  > .bento-tile.visible:not(.current-fragment) {
+  opacity: 0.38;
+  filter: saturate(0.65);
+}
+
+.presentation-player .reveal .adoption-bento > .bento-tile.current-fragment {
+  border-color: var(--rq-aqua);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rq-aqua) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+  opacity: 1;
+  filter: none;
+  z-index: 1;
+}
+
+.presentation-player .reveal .adoption-bento > .bento-tile > pre.code,
+.presentation-player
+  .reveal
+  .adoption-bento
+  > .bento-tile
+  > pre.code.code-wrapper {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.48em;
+  overflow: hidden;
+}
+
+.presentation-player .reveal .adoption-bento > .bento-tile > pre.code code {
+  overflow: hidden;
+  padding: 0.45rem 0.65rem 0.5rem 0.35rem;
+  line-height: 1.35;
 }
 
 .presentation-player .reveal .ledger-list {
@@ -1131,6 +1525,60 @@
   flex: 0 0 auto;
 }
 
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_under_the_hood] */
+.presentation-player .reveal .slide-layout--hood {
+  overflow: hidden;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.presentation-player .reveal .slide-layout--hood > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.presentation-player .reveal .slide-layout--hood > .caption {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.presentation-player .reveal .diagram--hood {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(58vh, 19rem);
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.presentation-player .reveal .diagram--hood svg {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(58vh, 19rem);
+  display: block;
+  margin-inline: auto;
+}
+
+.presentation-player
+  .reveal
+  .diagram--hood:has(.hood-step.current-fragment)
+  .hood-step.fragment.visible:not(.current-fragment) {
+  opacity: 0.32 !important;
+  filter: saturate(0.5);
+}
+
+.presentation-player
+  .reveal
+  .diagram--hood
+  .hood-step.fragment.current-fragment {
+  opacity: 1 !important;
+  filter: brightness(1.08);
+}
+
 .presentation-player .reveal .diagram svg {
   width: 100%;
   height: auto;
@@ -1149,6 +1597,166 @@
   align-items: stretch;
 }
 
+/* Stay visible; bold only while this fragment is current. */
+.presentation-player .reveal .fragment.rq-bold {
+  opacity: 1;
+  visibility: inherit;
+}
+
+.presentation-player .reveal .fragment.rq-bold.current-fragment {
+  font-weight: 700;
+  filter: brightness(1.18);
+}
+
+.presentation-player
+  .reveal
+  pre.code:has(.rq-bold.current-fragment)
+  .rq-bold:not(.current-fragment) {
+  opacity: 0.42;
+}
+
+/* Fill the viewport; no inner scroll on the syntax walkthrough. */
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .slide-layout--copy {
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .slide-layout--split {
+  overflow: hidden;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .slide-layout--split
+  > .slide-pane {
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .pane-label {
+  margin: 0;
+  line-height: 1.1;
+  flex: 0 0 auto;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .pane-label--spacer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .slide-layout--split
+  > .slide-pane {
+  gap: 0.28rem;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .slide-pane--stack {
+  gap: 0.3rem;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .slide-pane
+  pre.code {
+  flex: 1 1 auto;
+  min-height: 0;
+  font-size: 0.72em;
+  line-height: 1.35;
+  overflow: hidden;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .slide-pane
+  pre.code.code--pin {
+  flex: 0 0 auto;
+  font-size: 0.68em;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .slide-pane
+  pre.code
+  code {
+  overflow: hidden;
+  padding: 0.65rem 0.8rem 0.8rem;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .what-it-is-tools {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.55rem 0.7rem;
+  overflow: auto;
+  border-color: color-mix(in srgb, var(--rq-aqua) 42%, transparent);
+  background: color-mix(in srgb, black 32%, var(--rq-panel));
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .what-it-is-tools
+  .two-col {
+  margin-top: 0;
+  gap: 0.65rem;
+  height: 100%;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .what-it-is-tools
+  .two-col
+  > div {
+  min-width: 0;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .what-it-is-tools
+  h3 {
+  margin: 0 0 0.28rem;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .what-it-is-tools
+  .caption {
+  margin: 0.28rem 0 0;
+  font-size: 0.48em;
+  color: color-mix(in srgb, var(--rq-cream) 72%, transparent);
+}
+
 .presentation-player .reveal .slide-layout--split > .slide-pane {
   display: flex;
   flex-direction: column;
@@ -1160,6 +1768,305 @@
 
 .presentation-player .reveal .slide-layout--split > .slide-pane h2 {
   font-size: 0.95em;
+}
+
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_for_agents] */
+.presentation-player .reveal .slide-layout--agents-bento {
+  gap: 0.45rem;
+  overflow: hidden;
+}
+
+.presentation-player .reveal .slide-layout--agents-bento > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.presentation-player .reveal .slide-layout--agents-bento > .diagram {
+  flex: 0 0 auto;
+  margin: 0;
+  max-height: 9.25rem;
+  overflow: hidden;
+}
+
+.presentation-player .reveal .slide-layout--agents-bento > .diagram svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: 9.25rem;
+  margin-inline: auto;
+}
+
+.presentation-player .reveal .agents-bento {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.presentation-player .reveal .agents-bento-phase {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 0.55rem;
+  min-height: 0;
+  z-index: 1;
+}
+
+.presentation-player .reveal .agents-bento-phase--search {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+.presentation-player .reveal .agents-bento-phase--bench {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.presentation-player .reveal .agents-bento-phase .bento-tile > pre.code,
+.presentation-player .reveal .agents-bento-phase .bento-tile > pre.code.code-wrapper {
+  font-size: 0.58em;
+}
+
+.presentation-player .reveal .agents-bento-phase .bento-tile > pre.code.assertion-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.presentation-player .reveal .agents-bento-phase--bench .bento-tile--bench {
+  border-style: dashed;
+}
+
+.presentation-player .reveal .agents-bento-phase .bento-tile--click {
+  padding: 0.35rem 0.7rem 0.7rem;
+  gap: 0.35rem;
+}
+
+.presentation-player .reveal .agents-bento-phase .bento-tile--click > .code-label {
+  padding: 0;
+}
+
+.presentation-player .reveal .agents-bento-line {
+  margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.58em;
+  line-height: 1.45;
+  color: var(--rq-cream);
+  text-align: left;
+}
+
+.presentation-player .reveal .agents-bento-line strong {
+  color: var(--rq-aqua);
+  font-weight: 700;
+}
+
+.presentation-player .reveal .agents-bento-phase--bench.fragment.custom {
+  opacity: 0;
+  visibility: hidden;
+  z-index: 2;
+  background: color-mix(in srgb, black 55%, var(--rq-panel));
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.presentation-player .reveal .agents-bento-phase--bench.fragment.custom.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_shopping_cart_demo] */
+.presentation-player .reveal .slide-layout--demo-bento {
+  gap: 0.55rem;
+  overflow: hidden;
+}
+
+.presentation-player .reveal .slide-layout--demo-bento > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.presentation-player .reveal .demo-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  /* Row 2 = fixed terminal height (Issues block); row 1 scrolls inside tiles. */
+  grid-template-rows: minmax(0, 1fr) 8.75rem;
+  gap: 0.55rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.presentation-player .reveal .demo-bento-comment {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+.presentation-player .reveal .bento-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, black 28%, var(--rq-panel));
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.presentation-player .reveal .bento-tile--rq {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.presentation-player .reveal .bento-tile--src {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.presentation-player .reveal .bento-tile--term {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.presentation-player .reveal .bento-tile--focus {
+  border-color: var(--rq-aqua);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rq-aqua) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+}
+
+.presentation-player .reveal .bento-tile--focus.bento-tile--ok {
+  border-color: #8fd9b8;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #8fd9b8 55%, transparent),
+    0 0 18px color-mix(in srgb, #8fd9b8 16%, transparent);
+}
+
+.presentation-player .reveal .bento-tile--focus.bento-tile--alert {
+  border-color: var(--rq-pink);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rq-pink) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--rq-pink) 16%, transparent);
+}
+
+.presentation-player .reveal .bento-tile > .code-label,
+.presentation-player .reveal .bento-tile > pre.code > .code-label {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.presentation-player .reveal .bento-tile > pre.code,
+.presentation-player .reveal .bento-tile > pre.code.code-wrapper {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.54em;
+  line-height: 1.4;
+}
+
+.presentation-player .reveal .bento-tile--term > pre.code,
+.presentation-player .reveal .bento-tile--term > pre.code.code-wrapper {
+  font-size: 0.52em;
+}
+
+.presentation-player .reveal .bento-tile > pre.code code {
+  --code-gutter-width: 1.35rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.55rem 0.7rem 0.7rem;
+  /* Same left reserve as diff gutters so pane text columns share one edge. */
+  padding-left: calc(0.7rem + var(--code-gutter-width));
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--rq-aqua) 35%, transparent) transparent;
+}
+
+.presentation-player .reveal .bento-tile > pre.code code::-webkit-scrollbar {
+  width: 0.4rem;
+}
+
+.presentation-player .reveal .bento-tile > pre.code code::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--rq-aqua) 35%, transparent);
+  border-radius: 999px;
+}
+
+.presentation-player .reveal .bento-file {
+  display: block;
+  margin-top: 0.55em;
+  color: color-mix(in srgb, var(--rq-text) 55%, transparent);
+  font-size: 0.92em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.presentation-player .reveal .bento-file:first-child {
+  margin-top: 0;
+}
+
+.presentation-player .reveal code.diff-code {
+  white-space: normal;
+}
+
+.presentation-player .reveal .diff-line {
+  display: grid;
+  grid-template-columns: var(--code-gutter-width) minmax(0, 1fr);
+  /* Hang into the shared left reserve; body starts on the shared text edge. */
+  margin: 0 -0.7rem 0 calc(-1 * var(--code-gutter-width));
+  width: calc(100% + var(--code-gutter-width) + 0.7rem);
+  padding: 0;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--rq-text) 42%, transparent);
+}
+
+.presentation-player .reveal .diff-gutter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 2px solid color-mix(in srgb, var(--rq-text) 32%, transparent);
+  color: color-mix(in srgb, var(--rq-text) 40%, transparent);
+  font-weight: 700;
+  line-height: inherit;
+  user-select: none;
+}
+
+.presentation-player .reveal .diff-body {
+  min-width: 0;
+  min-height: 1.4em;
+  padding: 0 0.7rem 0 0;
+  white-space: pre-wrap;
+}
+
+.presentation-player .reveal .diff-line--del .diff-gutter {
+  color: #ff8fb0;
+}
+
+.presentation-player .reveal .diff-line--del .diff-body {
+  color: #ffc0d0;
+  background: color-mix(in srgb, var(--rq-pink) 20%, transparent);
+}
+
+.presentation-player .reveal .diff-line--add .diff-gutter {
+  color: #6eebb8;
+}
+
+.presentation-player .reveal .diff-line--add .diff-body {
+  color: #b6edd4;
+  background: color-mix(in srgb, #8fd9b8 20%, transparent);
+}
+
+.presentation-player .reveal .demo-bento-comment > .caption {
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .presentation-player .reveal .demo-steps {

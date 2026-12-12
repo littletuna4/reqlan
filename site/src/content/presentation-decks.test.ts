@@ -37,7 +37,7 @@ describe("presentation deck schema", () => {
     }
   });
 
-  it("plays nineteen intro slides in S1 to S19 order", () => {
+  it("plays seventeen intro slides with shopping-cart demo trilogy", () => {
     const dir = join(decksDir, "intro-reqlan");
     const indexHtml = readFileSync(join(dir, "index.html"), "utf8");
     const { hrefs } = parseRevealIndex(indexHtml);
@@ -50,22 +50,50 @@ describe("presentation deck schema", () => {
       "06-what-it-is.html",
       "07-why-not-markdown.html",
       "08-start.html",
-      "09-write.html",
-      "10-pin-from-code.html",
-      "11-editor.html",
-      "12-demo.html",
+      "11-demo-cart.html",
+      "12-demo-rename.html",
+      "12-demo-check.html",
+      "16-limits.html",
       "13-exports.html",
       "14-for-agents.html",
       "15-adoption.html",
-      "16-limits.html",
       "17-under-the-hood.html",
-      "18-ledger.html",
       "19-thank-you.html",
     ]);
     const html = introHtml();
+    assert.match(
+      html,
+      /data-slide-id="what-it-is"[\s\S]*cart\.js[\s\S]*rq:\[&quot;\.\/cart\.rq&quot;\.cart_total\]/,
+    );
     assert.match(html, /data-slide-id="problem"[\s\S]*assertion-card/);
-    assert.match(html, /data-slide-id="ledger"[\s\S]*ledger-pip--open/);
+    assert.match(
+      html,
+      /data-slide-id="demo-cart"[\s\S]*slide-layout--demo-bento[\s\S]*demo-bento[\s\S]*bento-tile--term bento-tile--focus bento-tile--ok[\s\S]*No issues\./,
+    );
+    assert.match(
+      html,
+      /data-slide-id="demo-rename"[\s\S]*bento-tile--rq bento-tile--focus[\s\S]*diff-line--del[\s\S]*diff-line--add/,
+    );
+    assert.match(
+      html,
+      /data-slide-id="demo-check"[\s\S]*bento-tile--term bento-tile--focus bento-tile--alert[\s\S]*## Issues \(2\)[\s\S]*\.\.\/reqs\/cart\.rq\.add_to_cart[\s\S]*comment_link/,
+    );
+    assert.equal(
+      /data-slide-id="demo-check"[\s\S]*?<\/section>/.exec(html)?.[0].includes(
+        "rename-breaks-the-check-until-the-links-are-fixed",
+      ),
+      false,
+    );
     assert.match(html, /data-slide-id="thank-you"[\s\S]*Thank you\./);
+  });
+
+  it("lays out the intro thank-you slide", () => {
+    // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_thank_you_card]
+    const html = introHtml();
+    assert.match(
+      html,
+      /data-slide-id="thank-you"[\s\S]*slide-layout--title-flip[\s\S]*title-card--actions[\s\S]*ed-sticker\.svg[\s\S]*action-bento[\s\S]*reqlan\.com[\s\S]*★ star[\s\S]*issues[\s\S]*marketplace\.visualstudio\.com[\s\S]*rate · install[\s\S]*presenter-card[\s\S]*anthony-cerqui\.png[\s\S]*LinkedIn[\s\S]*tony\.is-a\.dev[\s\S]*thank-you-main[\s\S]*Thank you\.[\s\S]*thank-you-qr[\s\S]*reqlan-qr\.svg/,
+    );
   });
 
   it("lays out the intro title slide", () => {

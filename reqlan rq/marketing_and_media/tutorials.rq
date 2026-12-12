@@ -169,6 +169,8 @@ slide_visual_system {
     Quiet chrome per [show_dont_tell] — no dense labels on slides; narration carries detail.
     Background keys: brand-dark, brand-panel, brand-contrast.
     Typography: one heading, one short body, optional code block; logo on title and end cards.
+    Inline `code` uses `--r-code-font` and a compact chip (pad, radius, aqua border);
+    fenced `pre.code` blocks keep the full block chrome, not the inline chip.
     A code block on a copy slide fills the area under the heading.
     The block uses the full slide width and the remaining height.
     The label sits inside the block and keeps the authored case.
@@ -254,27 +256,175 @@ intro_presenter_card {
     )
 }
 
+intro_thank_you_card {
+    The intro thank-you slide mirrors [intro_presenter_card] as a flipped bookend.
+    The card column is on the left. The main thank-you pane is on the right and is wider by the golden ratio, 1.618 to 1.
+    The main pane is right-aligned. It shows the reqlan logo, "Thank you.", "Questions?", and the reqlan.com QR in that pane.
+    The QR image is ["../../presentations/assets/reqlan-qr.svg"].
+    The left column stacks an action bento card above a presenter card.
+    The action card shows the Ed sticker beside a two-by-two tile grid: reqlan.com, star on GitHub, issues, and rate · install on VS Code.
+    The Ed sticker is ["../../presentations/assets/ed-sticker.svg"].
+    The VS Code tile links to the phonebook `vsc` marketplace URL.
+    Action tiles are compact bento cells, not full-width buttons.
+    The presenter card shows the headshot and name from [intro_presenter_card], then LinkedIn and tony.is-a.dev as compact text links.
+    A thin footer card spans the slide with the optional reading note.
+    The slide is ["../../presentations/decks/intro-reqlan/19-thank-you.html"].
+    Style is in ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_presenter_card]
+    aligns with [phonebook]
+    @status done
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:lays out the intro thank-you slide"]
+    )
+}
+
 intro_assertion_weave {
-    The intro deck follows nineteen slides S1 to S19.
+    The intro deck follows eighteen slides: S1 to S19 with S9 (write), S10 (pin-from-code), and S11 (editor) dropped.
+    Pin-from-code lives on what-it-is: cart.js rq: comment beside implemented in.
+    The live check beat is three slides: [intro_shopping_cart_demo].
+    Agent surface beat is [intro_for_agents].
+    Adoption beat is [intro_adoption].
+    Limits / next beat is [intro_limits].
+    Under-the-hood beat is [intro_under_the_hood].
     Claims appear as .rq code blocks with long idea names and @status to-prove.
     Proofs appear later as new ideas that align with those claims and use @status done.
     Partial trust uses @status in-progress with no proof card.
     Phase 1 is hybrid: Reveal fragments reveal assertion and proof cards; no player ledger strip.
     Phase 2 may add a persistent pip strip and dock motion in the player.
     Index comments document 20-minute cuts: drop S5, S13, and S17.
-    Index comments document 10-minute cuts: also drop S4, S10, and S14.
+    Index comments document 10-minute cuts: also drop S4 and S14.
     Deck folder: ["../../presentations/decks/intro-reqlan/"].
     Structure notes: ["../../presentations/decks/intro-reqlan/presentation structure.md"]
     and ["../../presentations/decks/intro-reqlan/presentation structure claude.md"].
     aligns with [vanilla_reveal_deck]
     aligns with [slide_visual_system]
     aligns with [slide_transitions]
+    aligns with [intro_slide_fit]
     @status in-progress
     @todo phase 2 ledger strip, pip dock, proof edge draw in player
     @tests (
-        ["../../site/src/content/presentation-decks.test.ts:plays nineteen intro slides in S1 to S19 order"]
+        ["../../site/src/content/presentation-decks.test.ts:plays eighteen intro slides with shopping-cart demo trilogy"]
         ["../../site/src/content/presentation-decks.test.ts:lays out the intro title slide"]
         ["../../site/src/lib/rq-highlight.test.ts:highlights language-rq blocks in authored slide html"]
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
+    )
+}
+
+intro_slide_fit {
+    Every intro-reqlan slide keeps .slide-layout inside the Reveal frame with no layout scroll.
+    Inner tile code panes may scroll.
+    Checked at the site player size (720×480, margin 0.04) with all fragments shown.
+    aligns with [intro_assertion_weave]
+    aligns with [slide_visual_system]
+    aligns with [intro_shopping_cart_demo]
+    @status done
+    @tests (
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
+    )
+}
+
+intro_for_agents {
+    Intro deck S14 shows one index for agent and developer.
+    Diagram left: agent and developer feed MCP, CLI, LSP (problems), and exports into .rq.
+    Agent uses MCP, CLI, and LSP. Developer uses CLI, LSP, and exports.
+    Bottom assertion cards are removed.
+    Bento phases flick: search on load (bold click · rope beside MCP transcript); fragment covers with not-benchmarked claim (custom fragment).
+    Slide: ["../../presentations/decks/intro-reqlan/14-for-agents.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_assertion_weave]
+    aligns with [intro_slide_fit]
+    aligns with [slide_visual_system]
+    @status done
+}
+
+intro_under_the_hood {
+    Intro deck S17 diagram is centered with comfortable gaps and clean orthogonal arrows.
+    Fragment steps with focus (dim prior): actors → indexer → index → surfaces → CLI → caption.
+    Actors: developer (bust) interacts with reqlan-spec; agent (robot) sits beside it and reads.
+    Indexer container wraps tokeniser → parser → lang → linker and emits one index box.
+    Index fans to LSP (editor above), MCP, and CLI.
+    CLI expands right to export (html, md, …), search (search, click, rope), check.
+    Caption: Core in Rust. One index behind all of it.
+    Slide: ["../../presentations/decks/intro-reqlan/17-under-the-hood.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_assertion_weave]
+    aligns with [intro_slide_fit]
+    aligns with [slide_visual_system]
+    @status done
+    @tests (
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
+    )
+}
+
+intro_adoption {
+    Intro deck S15 is speaker recommendations, not product rules.
+    Heading: Adoption & recommendations.
+    Eight progressive bento tiles hold .rq tips with @opinionated and a small aqua stroke icon:
+    start-with-one-real-requirement, put-reqlan-check-in-ci,
+    require-rq-refs-in-every-test, keep-a-declarative-repo-map,
+    ship-an-ingestion-skill, minimise-agent-edits-to-the-graph,
+    cross-reference-aggressively, capture-bugs-with-regression-links.
+    No code-label headers. Layout: adoption-bento — two columns, four rows; tiles fill the frame.
+    Current fragment gets aqua focus; other visible tiles mute.
+    Slide: ["../../presentations/decks/intro-reqlan/15-adoption.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_assertion_weave]
+    aligns with [intro_slide_fit]
+    aligns with [slide_visual_system]
+    aligns with [intro_shopping_cart_demo]
+    @status done
+    @tests (
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
+    )
+}
+
+intro_limits {
+    Intro deck S16 is future-focused after the honesty beat.
+    Heading: What's next.
+    Lead: check resolves links; it does not invent them.
+    Three equal dashed claim cards in limits-bento (same chrome as demo/agents bentos):
+    - typed-schema-gates — shapes + check as skill substrate
+      (["../ingest/type-system.rq".typed-reqlan] ["../ingest/type-system.rq".type-validation])
+    - wildcard-membership — path+idea fan-out as membership
+      ([wildcard_references])
+    - skills-on-click-rope — tighten rq-*; navigate, don't paste
+      ([cursor_skills_install] [chat_skill_naming] [intro_for_agents])
+    Current fragment gets aqua focus; other visible tiles mute.
+    Slide: ["../../presentations/decks/intro-reqlan/16-limits.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_assertion_weave]
+    aligns with [intro_slide_fit]
+    aligns with [slide_visual_system]
+    @status done
+    @tests (
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
+    )
+}
+
+intro_shopping_cart_demo {
+    Intro deck demo arc uses one shopping-cart workspace across three slides.
+    Shared layout component on every demo slide: slide-layout--demo-bento with h2 and demo-bento.
+    demo-bento tiles: cart.rq | src (cart.ts + cart-api.ts) | terminal.
+    Terminal row is fixed height; rq/src tiles take the remaining bento height and scroll inside the code pane.
+    Optional demo-bento-comment holds a short caption only (rename beat); no assertion card on the check beat.
+    The slide frame does not scroll per [intro_slide_fit]; overflow stays inside tile code panes.
+    Only one bento tile changes per beat; that tile alone carries bento-tile--focus and a coloured border.
+    Happy: baseline files; terminal focus (ok) shows No issues.
+    Change: cart.rq focus with coloured diff add_to_cart → add_line_item; src comments stay stale; caption in the comment slot.
+    Error: terminal focus (alert) prints the exact Issues (2) block for ../reqs/cart.rq.add_to_cart
+    on cart-api.ts and cart.ts as comment_link; exit 1. Diff add/del lines use diff-line colours.
+    Slides: ["../../presentations/decks/intro-reqlan/11-demo-cart.html"]
+    ["../../presentations/decks/intro-reqlan/12-demo-rename.html"]
+    ["../../presentations/decks/intro-reqlan/12-demo-check.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    Terminal copy on the check slide must match a real check run — do not paraphrase the issue lines.
+    aligns with [intro_assertion_weave]
+    aligns with [slide_visual_system]
+    aligns with [intro_slide_fit]
+    @status done
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:plays eighteen intro slides with shopping-cart demo trilogy"]
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
     )
 }
 
