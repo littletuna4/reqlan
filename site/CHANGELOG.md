@@ -1,5 +1,11 @@
 # site
 
+## 0.26.0
+
+### Minor Changes
+
+- fef1543: bris js slide pack
+
 ## 0.25.0
 
 ### Minor Changes
