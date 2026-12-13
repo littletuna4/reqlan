@@ -44,13 +44,22 @@ export type ShowcaseDiagramBlock = {
   content: string;
 };
 
+export type ShowcasePresentationBlock = {
+  kind: "presentation";
+  label?: string;
+  caption?: string;
+  /** Deck id, played by the presentation player route. */
+  deck: string;
+};
+
 export type ShowcaseBlock =
   | ShowcaseCodeBlock
   | ShowcaseFeaturesBlock
   | ShowcaseCalloutBlock
   | ShowcaseExchangeBlock
   | ShowcaseDiagnosticBlock
-  | ShowcaseDiagramBlock;
+  | ShowcaseDiagramBlock
+  | ShowcasePresentationBlock;
 
 export type Showcase = {
   id: string;

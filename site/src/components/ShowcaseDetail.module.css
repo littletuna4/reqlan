@@ -86,6 +86,17 @@
   line-height: 1.5;
 }
 
+.presentationLink {
+  display: inline-block;
+  color: var(--color-aqua-bright);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.presentationLink:hover {
+  text-decoration: underline;
+}
+
 .exchange {
   overflow-x: auto;
   padding: 1rem var(--inset-pad-x);

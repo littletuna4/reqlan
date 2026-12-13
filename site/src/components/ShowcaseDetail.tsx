@@ -107,6 +107,27 @@ function ShowcaseBlockView({
     );
   }
 
+  if ("kind" in block && block.kind === "presentation") {
+    return (
+      <div className={styles.block}>
+        {block.label ? (
+          <p className={shared.syntaxLabel}>{block.label}</p>
+        ) : null}
+        <a
+          href={sitePath(
+            `/presentations/player/?deck=${encodeURIComponent(block.deck)}`,
+          )}
+          className={styles.presentationLink}
+        >
+          Watch the talk →
+        </a>
+        {block.caption ? (
+          <p className={styles.caption}>{block.caption}</p>
+        ) : null}
+      </div>
+    );
+  }
+
   if (!isCodeBlock(block)) {
     return null;
   }
