@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   useId,
   useState,
@@ -18,6 +19,11 @@ type Region = "left" | "right" | "centre";
 type Nudge = {
   x: number;
   y: number;
+};
+
+type NudgeStyle = CSSProperties & {
+  "--nudge-x": `${number}px`;
+  "--nudge-y": `${number}px`;
 };
 
 const IDLE_NUDGE: Nudge = { x: 0, y: 0 };
@@ -57,18 +63,18 @@ export function FluidVenn() {
     setActive(null);
   };
 
-  const leftStyle = {
+  const leftStyle: NudgeStyle = {
     "--nudge-x": `${nudge.x * 14}px`,
     "--nudge-y": `${nudge.y * 10}px`,
-  } as const;
-  const rightStyle = {
+  };
+  const rightStyle: NudgeStyle = {
     "--nudge-x": `${nudge.x * -12}px`,
     "--nudge-y": `${nudge.y * 10}px`,
-  } as const;
-  const centreStyle = {
+  };
+  const centreStyle: NudgeStyle = {
     "--nudge-x": `${nudge.x * 6}px`,
     "--nudge-y": `${nudge.y * 6}px`,
-  } as const;
+  };
 
   return (
     <section

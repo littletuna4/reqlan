@@ -31,6 +31,9 @@ export function vanillaRevealHtml(deck: unknown): string {
   if (deckKind(deck) !== "reveal") {
     throw new Error("Not a reveal deck");
   }
+  if (typeof deck !== "object" || deck === null) {
+    throw new Error("Deck is not an object");
+  }
   const slides = "slides" in deck ? deck.slides : undefined;
   if (!Array.isArray(slides) || slides.length < 1) {
     throw new Error("Reveal deck has no slides");
