@@ -1526,7 +1526,6 @@ body {
 }
 
 .reveal .why-not-matrix__tool {
-  --why-not-icon-half: 1.075em;
   position: absolute;
   left: 50%;
   bottom: 0.5em;
@@ -1535,9 +1534,9 @@ body {
   align-items: center;
   gap: 0.45em;
   max-width: 9.5em;
-  margin: 0 0 0 calc(-1 * var(--why-not-icon-half));
-  transform: rotate(-45deg);
-  transform-origin: var(--why-not-icon-half) bottom;
+  margin: 0;
+  transform: translateX(-50%) rotate(-45deg);
+  transform-origin: center bottom;
   white-space: nowrap;
 }
 
