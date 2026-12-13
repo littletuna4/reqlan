@@ -1,8 +1,10 @@
-//! Dump lexer Id and C-style comment spans for a `.rq` tree as JSON.
+//! Dump lexer Id, C-style comment, InlineCode, and CodeFence spans for a `.rq` tree as JSON.
 //! Oracle for site highlighter parity on the golden corpus.
 //! rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_rq_highlight]
 //! rq:["../../../reqlan rq/core_analysis/rust_port.rq".golden_corpus]
 //! rq:["../../../reqlan rq/core_analysis/rust_port.rq".lexer_rust]
+//! rq:["../../../reqlan rq/language/syntax.rq".inline_code]
+//! rq:["../../../reqlan rq/language/syntax.rq".code_snippets]
 
 use reqlan_parse::{lex, ParseBudget, TokenKind};
 use serde_json::{json, Value};
@@ -32,6 +34,8 @@ fn spans_for_source(relative: &str, source: &str) -> Value {
     let lexed = lex(source, ParseBudget::unlimited());
     let mut ids = Vec::new();
     let mut comments = Vec::new();
+    let mut inline_codes = Vec::new();
+    let mut code_fences = Vec::new();
     for token in &lexed.tokens {
         let text = token.text(source);
         // JS string indices are UTF-16 code units; corpus `.rq` stays in the BMP, so
@@ -54,6 +58,16 @@ fn spans_for_source(relative: &str, source: &str) -> Value {
                     _ => unreachable!(),
                 },
             })),
+            TokenKind::InlineCode => inline_codes.push(json!({
+                "start": start,
+                "end": end,
+                "text": text,
+            })),
+            TokenKind::CodeFence => code_fences.push(json!({
+                "start": start,
+                "end": end,
+                "text": text,
+            })),
             _ => {}
         }
     }
@@ -61,6 +75,8 @@ fn spans_for_source(relative: &str, source: &str) -> Value {
         "path": relative,
         "ids": ids,
         "comments": comments,
+        "inline_codes": inline_codes,
+        "code_fences": code_fences,
     })
 }
 

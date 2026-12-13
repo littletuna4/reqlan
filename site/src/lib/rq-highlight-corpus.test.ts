@@ -2,6 +2,8 @@
 // rq:["../../../reqlan rq/core_analysis/rust_port.rq".golden_corpus]
 // rq:["../../../reqlan rq/core_analysis/rust_port.rq".lexer_rust]
 // rq:["../../../reqlan rq/extension/language/syntax/features-syntax-highlighting.rq".completion_site_identifier_charset]
+// rq:["../../../reqlan rq/language/syntax.rq".inline_code]
+// rq:["../../../reqlan rq/language/syntax.rq".code_snippets]
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -16,7 +18,13 @@ const cratesDir = join(repoDir, "crates");
 const corpusDir = join(repoDir, "testdata/golden-corpus");
 
 type RustSpan = { start: number; end: number; text: string };
-type RustDoc = { path: string; ids: RustSpan[]; comments: RustSpan[] };
+type RustDoc = {
+  path: string;
+  ids: RustSpan[];
+  comments: RustSpan[];
+  inline_codes: RustSpan[];
+  code_fences: RustSpan[];
+};
 
 function rustCorpusSpans(): RustDoc[] {
   const cargo = spawnSync(
@@ -75,16 +83,17 @@ function hostToken(
   );
 }
 
-/** Block comments may be split per line in the site highlighter. */
-function commentRangeCovered(
+/** Contiguous typed coverage for comment / inline-code / fence ranges. */
+function rangeCovered(
   spans: RqTokenSpan[],
   start: number,
   end: number,
+  type: RqTokenSpan["type"],
 ): boolean {
   for (let index = start; index < end; index++) {
     const hit = spans.find(
       (span) =>
-        span.type === "comment" && span.start <= index && span.end > index,
+        span.type === type && span.start <= index && span.end > index,
     );
     if (!hit) {
       return false;
@@ -94,7 +103,7 @@ function commentRangeCovered(
 }
 
 describe("rq highlight golden corpus parity", () => {
-  it("matches Rust lexer Id and comment spans on the golden corpus", () => {
+  it("matches Rust lexer Id, comment, inline-code, and fence spans on the golden corpus", () => {
     assert.equal(existsSync(corpusDir), true, "golden corpus missing");
     const docs = rustCorpusSpans();
     assert.ok(docs.length > 0, "lex_spans returned no documents");
@@ -113,9 +122,25 @@ describe("rq highlight golden corpus parity", () => {
       }
 
       for (const comment of doc.comments) {
-        if (!commentRangeCovered(spans, comment.start, comment.end)) {
+        if (!rangeCovered(spans, comment.start, comment.end, "comment")) {
           failures.push(
             `${doc.path}: missing site comment for @${comment.start}-${comment.end} ${JSON.stringify(comment.text.slice(0, 40))}`,
+          );
+        }
+      }
+
+      for (const inline of doc.inline_codes ?? []) {
+        if (!rangeCovered(spans, inline.start, inline.end, "inline-code")) {
+          failures.push(
+            `${doc.path}: missing site inline-code for @${inline.start}-${inline.end} ${JSON.stringify(inline.text.slice(0, 40))}`,
+          );
+        }
+      }
+
+      for (const fence of doc.code_fences ?? []) {
+        if (!rangeCovered(spans, fence.start, fence.end, "code-fence")) {
+          failures.push(
+            `${doc.path}: missing site code-fence for @${fence.start}-${fence.end} ${JSON.stringify(fence.text.slice(0, 40))}`,
           );
         }
       }

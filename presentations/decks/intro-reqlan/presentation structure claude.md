@@ -23,7 +23,7 @@ I haven't seen `deck.schema.json`. Fields I know exist are marked **[today]** (`
 **Backgrounds [today].**
 
 - `brand-dark`: S1, S18, S19 (bookends).
-- `brand-contrast`: S12 and S16 (the two "this is real" slides: demo and limits).
+- `brand-contrast`: S12 and S16 (the two "this is real" slides: demo and what's next).
 - `brand-panel`: everything else.
 
 **Transitions [today].**
@@ -178,11 +178,11 @@ Format: **Layout · Content · Media · Motion · Notes**. Copy in quotes is on-
 
 ### S3: Agents are savants of the how (2:00) · `brand-panel` · fade
 
-- **Layout.** Heading cols 1-9. Full-width context-window bar (cols 1-12, 96px tall) in the middle. Two short captions under it: left "great at the how", right "starved of the why".
-- **Content.** Heading "Agents know the how. They need the why." Bar segments: large muted "implementation detail the compiler already enforces", small accent "the why". Closing fragment "Spend context on what the compiler can't tell you." Last fragment "Once the specification is detailed, the code you want is cheap."
-- **Media.** SVG bar.
-- **Motion.** Bar fills left to right (500ms). On the "spend context" fragment, the muted segment shrinks and the accent segment grows (700ms). Echo on A1 at "starved of the why".
-- **Notes.** This slide is the old "Opportunities" section folded in.
+- **Layout.** Heading top. Three-column SVG: LAYER · WHO BUILDS · MECHANICAL TOOLS. Caption under.
+- **Content.** Thesis: room for mechanical tools despite AI. Layers problem→hardware. Mechanical fate: amortised (hardware, compilers), made redundant by LLMs (app code), limited penetration (spec/why band).
+- **Media.** SVG three-column solution stack.
+- **Motion.** Fragments bottom-up: hardware+amortised → compilers+amortised → humans/LLMs+redundant-by-LLMs → upper band write-it-down + limited penetration.
+- **Notes.** See `intro_agents_why`.
 
 ### S4: What do developers do? (1:00) · `brand-panel` · fade
 
@@ -212,11 +212,11 @@ Format: **Layout · Content · Media · Motion · Notes**. Copy in quotes is on-
 
 ### S7: Why not markdown (3:00) · `brand-panel` · fade
 
-- **Layout.** Heading top. One growing Misses | reqlan matrix. Chip under the table.
-- **Content.** Markdown → Obsidian/Dendron → Kiro → TLA+/Quint. Chip: "Still want markdown? `reqlan export md`".
+- **Layout.** Heading top. Feature × tool matrix (features Y, tools X). Chip under the table.
+- **Content.** Columns: Markdown · Obsidian/Dendron · Kiro · TLA+/Quint · reqlan. Rows: Built for (READMEs / notetaking / vibecoding / invariant analysis / structured specs) → used as second-brain → atomicity → beside code → hard links / CI → same surface → state-machine invariants → wide adoption. Chip: "Still want markdown? `reqlan export md/json`".
 - **Media.** None.
-- **Motion.** Nothing disappears. Label, then each miss|reqlan pair `fade-up`; spaced rows; chip last.
-- **Notes.** Origin story, 20s: the todo list for an app you were designing got long and unruly. "Webby, not listy" is a speaker line, not slide copy. Obsidian/Dendron: note vaults, soft links.
+- **Motion.** Headers visible; each row one `fade-up` fragment (8 + chip). Current-row highlight; prior rows stay readable. No wash-out.
+- **Notes.** Walk rows. Second-brain is Obsidian's win; reqlan ✗. MD can live beside code — say that. reqlan fails at invariants + adoption; leave those ✗ visible. Built-for frames the lane before the ticks.
 
 ### S8: Start (1:30) · `brand-panel` · none
 
@@ -259,9 +259,9 @@ $ reqlan check
 
 ### S16: What's next (2:00) · `brand-panel` · fade
 
-- **Layout.** Heading + lead, then `limits-bento` — three equal dashed assertion cards.
-- **Content.** Lead: check resolves links; it does not invent them. Cards: `types-and-schema-validation`, `wildcard-membership-links`, `skills-lean-on-click-and-rope`.
-- **Motion.** Fragments fade-in; current tile gets aqua focus, others mute.
+- **Layout.** Heading + lead, then `limits-stage` — three dashed icon cards over a shared code spotlight.
+- **Content.** Lead: check resolves links; it does not invent them. Cards: substrate / fan-out / skills (`typed-schema-gates`, `wildcard-membership`, `skills-on-click-rope`).
+- **Motion.** Card + matching code share a fragment index; current card aqua focus; code uses `current-visible` so only the focused claim is shown.
 - **Notes.** Honesty beat short; pivot to forwards before under-the-hood.
 
 ### S13: Exports and the graph (2:00) · `brand-panel` · fade

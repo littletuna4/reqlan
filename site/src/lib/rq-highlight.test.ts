@@ -1,5 +1,7 @@
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_rq_highlight]
 // rq:["../../../reqlan rq/extension/language/syntax/features-syntax-highlighting.rq".completion_site_identifier_charset]
+// rq:["../../../reqlan rq/language/syntax.rq".inline_code]
+// rq:["../../../reqlan rq/language/syntax.rq".code_snippets]
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -30,6 +32,45 @@ describe("rq highlight", () => {
       0,
     );
     assert.ok(tokens.some((token) => token.type === "body" && token.text === "to-prove"));
+  });
+
+  it("tokenizes single-backtick inline code as one opaque span", () => {
+    const tokens = tokenizeRq(
+      "start {\n    Make a declarative `architecture.rq` file.\n}",
+    );
+    assert.ok(
+      tokens.some(
+        (token) =>
+          token.type === "inline-code" && token.text === "`architecture.rq`",
+      ),
+    );
+    assert.match(highlightRqHtml("`architecture.rq`"), /rq-tok-inline-code/);
+  });
+
+  it("tokenizes line-start triple backticks as a code fence", () => {
+    const tokens = tokenizeRq(
+      "idea {\n    ```rq\n    import \"x\"\n    ```\n}",
+    );
+    const fenceText = tokens
+      .filter((token) => token.type === "code-fence")
+      .map((token) => token.text)
+      .join("");
+    assert.equal(fenceText, "```rq\n    import \"x\"\n    ```");
+    assert.equal(
+      tokens.some((token) => token.type === "keyword" && token.text === "import"),
+      false,
+    );
+  });
+
+  it("does not treat mid-line triple backticks as a code fence", () => {
+    const tokens = tokenizeRq(
+      "idea {\n    fenced ``` bodies must not open comments\n    later ok\n}",
+    );
+    assert.equal(
+      tokens.some((token) => token.type === "code-fence"),
+      false,
+    );
+    assert.ok(tokens.some((token) => token.type === "body" && token.text === "later"));
   });
 
   it("highlights language-rq blocks in authored slide html", () => {

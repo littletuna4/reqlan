@@ -10,6 +10,8 @@ export type RqTokenType =
   | "brace"
   | "punctuation"
   | "diagram"
+  | "inline-code"
+  | "code-fence"
   | "plain";
 
 export interface RqToken {
@@ -61,11 +63,16 @@ export type RqTokenSpan = RqToken & {
   end: number;
 };
 
+type LineLexState = {
+  inBlockComment: boolean;
+  inCodeFence: boolean;
+};
+
 /** Same tokens as tokenizeRq, with string offsets into `code` (handles `\r\n`). */
 export function tokenizeRqSpans(code: string): RqTokenSpan[] {
   const spans: RqTokenSpan[] = [];
   let offset = 0;
-  let inBlockComment = false;
+  let state: LineLexState = { inBlockComment: false, inCodeFence: false };
 
   while (offset < code.length) {
     let lineEnd = offset;
@@ -77,11 +84,8 @@ export function tokenizeRqSpans(code: string): RqTokenSpan[] {
       lineEnd += 1;
     }
     const line = code.slice(offset, lineEnd);
-    const { tokens, inBlockComment: nextBlock } = tokenizeLine(
-      line,
-      inBlockComment,
-    );
-    inBlockComment = nextBlock;
+    const { tokens, state: nextState } = tokenizeLine(line, state);
+    state = nextState;
     for (const token of tokens) {
       spans.push({
         ...token,
@@ -93,8 +97,12 @@ export function tokenizeRqSpans(code: string): RqTokenSpan[] {
     if (offset !== lineEnd) {
       throw new Error("rq-highlight line offset drift");
     }
-    // Newlines inside an open /* */ stay comment-typed so span coverage matches Rust.
-    const breakType = inBlockComment ? "comment" : "plain";
+    // Newlines inside open /* */ or ``` fences stay typed so span coverage matches Rust.
+    const breakType = state.inBlockComment
+      ? "comment"
+      : state.inCodeFence
+        ? "code-fence"
+        : "plain";
     if (code[offset] === "\r") {
       spans.push({
         type: breakType,
@@ -118,11 +126,64 @@ export function tokenizeRqSpans(code: string): RqTokenSpan[] {
   return spans;
 }
 
+const CODE_FENCE_TOOLTIP =
+  "Code fence — opaque multi-line example; not parsed as reqlan";
+
 function tokenizeLine(
   line: string,
-  inBlockComment: boolean,
-): { tokens: RqToken[]; inBlockComment: boolean } {
-  if (inBlockComment) {
+  state: LineLexState,
+): { tokens: RqToken[]; state: LineLexState } {
+  if (state.inCodeFence) {
+    const indent = line.match(/^[ \t]*/)?.[0] ?? "";
+    const content = line.slice(indent.length);
+    if (content.startsWith("```")) {
+      // Closing fence: indent + ``` are inside the Rust CodeFence token; rest is not.
+      const fenceEnd = indent.length + 3;
+      const tokens: RqToken[] = [
+        {
+          type: "code-fence",
+          text: line.slice(0, fenceEnd),
+          tooltip: CODE_FENCE_TOOLTIP,
+        },
+      ];
+      const rest = line.slice(fenceEnd);
+      if (rest) {
+        const restIndent = rest.match(/^\s*/)?.[0] ?? "";
+        const restContent = rest.slice(restIndent.length);
+        if (restIndent) {
+          tokens.push({ type: "plain", text: restIndent });
+        }
+        if (restContent) {
+          tokens.push(
+            ...scanInline(restContent, {
+              atLineStart: restIndent.length === 0,
+              inBlock: true,
+              inList: false,
+              importLine: false,
+            }),
+          );
+        }
+      }
+      return {
+        tokens,
+        state: { inBlockComment: false, inCodeFence: false },
+      };
+    }
+    return {
+      tokens: line
+        ? [
+            {
+              type: "code-fence",
+              text: line,
+              tooltip: CODE_FENCE_TOOLTIP,
+            },
+          ]
+        : [],
+      state: { inBlockComment: false, inCodeFence: true },
+    };
+  }
+
+  if (state.inBlockComment) {
     // Whole line is comment body (including leading indent) until */.
     const close = line.indexOf("*/");
     if (close < 0) {
@@ -136,7 +197,7 @@ function tokenizeLine(
               },
             ]
           : [],
-        inBlockComment: true,
+        state: { inBlockComment: true, inCodeFence: false },
       };
     }
     const commentText = line.slice(0, close + 2);
@@ -165,7 +226,10 @@ function tokenizeLine(
         );
       }
     }
-    return { tokens: closed, inBlockComment: false };
+    return {
+      tokens: closed,
+      state: { inBlockComment: false, inCodeFence: false },
+    };
   }
 
   const indent = line.match(/^\s*/)?.[0] ?? "";
@@ -177,7 +241,7 @@ function tokenizeLine(
   }
 
   if (!content) {
-    return { tokens, inBlockComment };
+    return { tokens, state };
   }
 
   // Align with Rust/Langium: // and /* */, not markdown # headings.
@@ -187,7 +251,7 @@ function tokenizeLine(
       text: content,
       tooltip: "Comment — not part of the requirement",
     });
-    return { tokens, inBlockComment: false };
+    return { tokens, state: { inBlockComment: false, inCodeFence: false } };
   }
 
   if (content.startsWith("/*")) {
@@ -198,7 +262,7 @@ function tokenizeLine(
         text: content,
         tooltip: "Comment — not part of the requirement",
       });
-      return { tokens, inBlockComment: true };
+      return { tokens, state: { inBlockComment: true, inCodeFence: false } };
     }
     tokens.push({
       type: "comment",
@@ -216,7 +280,39 @@ function tokenizeLine(
         }),
       );
     }
-    return { tokens, inBlockComment: false };
+    return { tokens, state: { inBlockComment: false, inCodeFence: false } };
+  }
+
+  // Line-start triple backticks open a CODE_FENCE (mid-line ``` is prose).
+  if (content.startsWith("```")) {
+    const afterOpen = content.slice(3);
+    const sameLineClose = afterOpen.indexOf("```");
+    if (sameLineClose >= 0) {
+      const fenceLen = 3 + sameLineClose + 3;
+      tokens.push({
+        type: "code-fence",
+        text: content.slice(0, fenceLen),
+        tooltip: CODE_FENCE_TOOLTIP,
+      });
+      const rest = content.slice(fenceLen);
+      if (rest) {
+        tokens.push(
+          ...scanInline(rest, {
+            atLineStart: false,
+            inBlock: indent.length > 0,
+            inList: false,
+            importLine: false,
+          }),
+        );
+      }
+      return { tokens, state: { inBlockComment: false, inCodeFence: false } };
+    }
+    tokens.push({
+      type: "code-fence",
+      text: content,
+      tooltip: CODE_FENCE_TOOLTIP,
+    });
+    return { tokens, state: { inBlockComment: false, inCodeFence: true } };
   }
 
   tokens.push(
@@ -228,7 +324,7 @@ function tokenizeLine(
     }),
   );
 
-  return { tokens, inBlockComment: false };
+  return { tokens, state: { inBlockComment: false, inCodeFence: false } };
 }
 
 type ScanContext = {
@@ -420,6 +516,15 @@ function scanToken(
       }),
     },
     {
+      // Opaque INLINE_CODE — same shape as Rust match_inline_code (non-empty, no newline).
+      match: /^`[^`\n]+`/,
+      build: (value) => ({
+        type: "inline-code",
+        text: value,
+        tooltip: "Inline code — opaque example text",
+      }),
+    },
+    {
       match: /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/,
       build: (value) => ({
         type: "string",
@@ -468,7 +573,7 @@ function scanToken(
       },
     },
     {
-      match: /^[^\s\w"@\[{}\],:.\-→─└]+/,
+      match: /^[^\s\w"`'@\[{}\],:.\-→─└]+/,
       build: (value) => ({
         type: context.inBlock ? "body" : "plain",
         text: value,
@@ -569,8 +674,7 @@ export function highlightRqHtml(code: string): string {
       if (token.type === "plain") {
         return text;
       }
-      const kind = token.type === "file-ref" ? "file-ref" : token.type;
-      return `<span class="rq-tok rq-tok-${kind}">${text}</span>`;
+      return `<span class="rq-tok rq-tok-${token.type}">${text}</span>`;
     })
     .join("");
 }

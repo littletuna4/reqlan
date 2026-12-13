@@ -30,7 +30,11 @@
 - Our ability to generate code is massively
 - Our ability to understand all of of that code is impaired without tooling
 - Agents are fantastic, but also kinda crappy.
-  - They're savants - exeptional grasp for and the how
+  - They're savants - exceptional grasp of the how
+  - Solution stack (S3): problem → ideation/alpha → requirements →
+    application spec → application code → bit flipping → enabling hardware
+  - Lower layers amortised (lithography/CAD, low-level compilers, frameworks +
+    humans/LLMs); write the why / alpha / problem insight down on the upper band
   - Limited context window.
     - need to continuously be fed the why and the bigger picture.
     - lots of context wasted in irrelevant implementation details
@@ -84,24 +88,26 @@
 - search layer for
 - fairly unopinionated
 
-### Why not x · growing matrix (`07-why-not-markdown.html`)
+### Why not x · feature matrix (`07-why-not-markdown.html`)
 
-Layout: one matrix table — rows stay. Tool label, then each miss|reqlan pair as a `fade-up` fragment; spaced rows; export chip last.
+Layout: features on Y, tools on X (Markdown · Obsidian/Dendron · Kiro · TLA+/Quint · reqlan).
+Column headers at −45° with icon + short name (Dendron/Quint as aka under name).
+Larger feature labels; compact mark rows; strong yes/partial/no colour.
+Built-for purpose pills (≤3-word labels). Export chip last (section sibling).
 
-- Markdown
-  - misses: weak atoms / webby lists · DRY copy-paste · no checker / @status elsewhere · README-shaped
-  - reqlan: named ideas · reference once · @status + `reqlan check` · built for specs
-  - speaker: todo list outgrew a README; webby, not listy
-- Obsidian / Dendron
-  - misses: note vaults, not repo specs · soft wikilinks / no CI · graph for humans, not agents
-  - reqlan: spec graph in the repo · broken links fail check · same surface for humans, agents, CI
-- Kiro
-  - misses: workflow, not a language · process outside a checkable graph
-  - reqlan: spec graph beside code · same syntax agents and CI verify
-- TLA+/Quint
-  - misses: formal often overkill · strong on state machines · weak for semantics / architecture
-  - reqlan: lighter graph for intent · checks links, not proofs
-- escape: `reqlan export md`
+| Feature | MD | Obs | Kiro | TLA | reqlan |
+| --- | --- | --- | --- | --- | --- |
+| Built for | READMEs | notetaking | vibecoding | invariant analysis | structured specs |
+| Encourages atomicity | ✗ | ~ | ✗ | ~ | ✓ |
+| Specs beside the code | ✓ | ~ | ~ | ✓ | ✓ |
+| Hard links / CI gate | ✗ | ✗ | ✗ | ~ | ✓ |
+| Same surface: humans, agents, CI | ✗ | ✗ | ✗ | ✗ | ✓ |
+| Used as second-brain | ~ | ✓ | ✗ | ✗ | ✓ |
+| State machine invariant checking | ✗ | ✗ | ✗ | ✓ | ✗ |
+| Wide adoption | ✓ | ✓ | ~ | ~ | ✗ |
+
+- speaker: MD can live beside code; second-brain is Obsidian + reqlan; honesty on invariants + adoption
+- escape: `reqlan export md/json`
 
 ### Summary
 
@@ -163,11 +169,11 @@ premise of rope:
 -> assertions: verifiability
 -> untested assertion: context efficiency of atomic semantics search/navigation
 
-### Export
+### Export (`13-exports.html`)
 
-- static html exports
-- md
-- json...
+- real HTML-export graph PNG left; formats + tip + QR right
+- static html / md / json
+- tip: slice with attributes (`@docs` in, `@secret` out) via `--filter`
 - example qr reqlan.com/spec
 
 ### Agentic interfaces
@@ -190,9 +196,9 @@ Speaker tips as progressive bento tiles with icons + `@opinionated` rq blocks (n
 - `capture-bugs-with-regression-links` — name the bug; link the regression test when found
 - `agents-sit-beside-the-spec-and-read-it` — keep `.rq` in the repo; point the agent at click, don't paste the why into chat
 
-### Limits / what's next (S16):
+### What's next (S16):
 
-Honest lead + three dashed claim cards in `limits-bento`:
+Honest lead + three dashed icon cards in `limits-stage`; focused card reveals its claim code full-width:
 
 - `typed-schema-gates` — shapes + check as skill substrate
 - `wildcard-membership` — path+idea fan-out as membership

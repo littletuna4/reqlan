@@ -1,10 +1,8 @@
 <section data-transition="fade" class="bg-brand-panel" data-slide-id="problem">
-  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] -->
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_problem] -->
   <div class="slide-layout slide-layout--copy">
     <h2>Code is easy now. Keeping it in your head isn't.</h2>
-    <p class="body">
-      Our ability to generate code has outpaced our ability to understand it.
-    </p>
+
     <figure
       class="diagram diagram--plot"
       aria-label="Illustrative chart: code generated rises steeply; code read rises less after a later split; code understood stays flat"
@@ -29,33 +27,51 @@
           stroke-opacity="0.45"
           stroke-width="1.5"
         />
-        <!-- Understood splits ~200; read stays with generated until ~390 -->
+        <!-- Understood splits ~200; read stays with generated until ~390 then still rises -->
+        <!-- Coincident segments offset by ~stroke width so lines do not stack -->
         <path
-          d="M 48 148 L 200 142 L 390 62 Q 440 32 470 22 T 500 16"
+          d="M 48 145 L 200 139 L 390 56 C 422 42 470 18 500 14"
           fill="none"
           stroke="#5ec8c8"
           stroke-width="3"
           stroke-linecap="round"
+          stroke-linejoin="round"
         />
         <path
-          d="M 48 148 L 200 142 L 390 62 Q 450 78 480 86 T 500 90"
+          d="M 48 148.5 L 200 142.5 L 390 62 C 422 50 470 42 500 40"
           fill="none"
           stroke="#e8a0b8"
           stroke-width="2.75"
           stroke-linecap="round"
+          stroke-linejoin="round"
         />
         <path
-          d="M 48 148 L 200 142 L 500 142"
+          d="M 48 152 L 200 146 L 500 146"
           fill="none"
           stroke="#e8e2d8"
           stroke-width="2.5"
           stroke-dasharray="7 5"
           stroke-linecap="round"
+          stroke-linejoin="round"
         />
         <!-- Legend in open upper-left; swatches + halo keep labels off strokes -->
         <g stroke-linecap="round">
-          <line x1="56" y1="30" x2="78" y2="30" stroke="#5ec8c8" stroke-width="3" />
-          <line x1="56" y1="54" x2="78" y2="54" stroke="#e8a0b8" stroke-width="2.75" />
+          <line
+            x1="56"
+            y1="30"
+            x2="78"
+            y2="30"
+            stroke="#5ec8c8"
+            stroke-width="3"
+          />
+          <line
+            x1="56"
+            y1="54"
+            x2="78"
+            y2="54"
+            stroke="#e8a0b8"
+            stroke-width="2.75"
+          />
           <line
             x1="56"
             y1="78"
@@ -81,16 +97,9 @@
         </g>
       </svg>
     </figure>
-    <pre class="code assertion-card fragment fade-in" data-lang="rq">
-    <!-- <span class="code-label">claim</span> -->
-    <code class="language-rq nohighlight" data-noescape>agent-intent-drifts-out-of-the-repo-and-agents-are-starved-of-the-why {
-    The rule ends up in a chat, not the repo.
-    @status to-prove
-    @claim
-}</code></pre>
   </div>
   <aside class="notes">
     2 minutes. Generation outruns reading; reading outruns understanding. The
-    chart is illustrative, not data. Reveal the assertion card after the chart.
+    chart is illustrative, not data.
   </aside>
 </section>

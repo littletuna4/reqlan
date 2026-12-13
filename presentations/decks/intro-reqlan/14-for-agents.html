@@ -6,56 +6,246 @@
   <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_for_agents] -->
   <div class="slide-layout slide-layout--copy slide-layout--agents-bento">
     <h2>For agents</h2>
-    <figure class="diagram" aria-label="Agent and developer reach the same index">
-      <svg viewBox="0 0 450 148" role="img" xmlns="http://www.w3.org/2000/svg">
+    <figure
+      class="diagram"
+      aria-label="Agent and developer reach the same index"
+    >
+      <svg
+        viewBox="0 0 580 250"
+        role="img"
+        xmlns="http://www.w3.org/2000/svg"
+        preserveAspectRatio="xMidYMid meet"
+      >
         <defs>
           <marker
             id="agent-arrow"
-            markerWidth="8"
-            markerHeight="8"
-            refX="7"
-            refY="3"
+            viewBox="0 0 10 10"
+            markerWidth="9"
+            markerHeight="9"
+            refX="9"
+            refY="5"
             orient="auto"
+            markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L7,3 L0,6 Z" fill="#5ec8c8" />
+            <path d="M1,1.5 L9,5 L1,8.5 Z" fill="#5ec8c8" />
           </marker>
         </defs>
-        <g font-family="IBM Plex Sans, sans-serif" fill="#e8e2d8">
-          <rect x="8" y="18" width="78" height="36" rx="8" fill="#2a1814" stroke="#e8a0b8" stroke-width="2" />
-          <text x="47" y="41" text-anchor="middle" font-size="14">agent</text>
+        <g
+          font-family="IBM Plex Sans, sans-serif"
+          fill="#e8e2d8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <!-- agent → MCP / CLI (lane x=148) -->
+          <path
+            d="M120 44 C148 44 160 36 191 36"
+            fill="none"
+            stroke="#5ec8c8"
+            stroke-width="2.5"
+            marker-end="url(#agent-arrow)"
+          />
+          <path
+            d="M120 68 H140 Q148 68 148 76 V84 Q148 92 160 92 H191"
+            fill="none"
+            stroke="#5ec8c8"
+            stroke-width="2.5"
+            marker-end="url(#agent-arrow)"
+          />
 
-          <rect x="8" y="94" width="78" height="36" rx="8" fill="#2a1814" stroke="#e8e2d8" stroke-width="2" />
-          <text x="47" y="117" text-anchor="middle" font-size="13">developer</text>
+          <!-- developer → LSP / exports (lane x=172) -->
+          <path
+            d="M120 182 H164 Q172 182 172 174 V164 Q172 156 184 156 H191"
+            fill="none"
+            stroke="#5ec8c8"
+            stroke-width="2"
+            opacity="0.85"
+            marker-end="url(#agent-arrow)"
+          />
+          <path
+            d="M120 206 C164 206 176 214 191 214"
+            fill="none"
+            stroke="#5ec8c8"
+            stroke-width="2"
+            opacity="0.85"
+            marker-end="url(#agent-arrow)"
+          />
 
-          <line x1="86" y1="30" x2="126" y2="30" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
-          <line x1="86" y1="36" x2="126" y2="56" stroke="#5ec8c8" stroke-width="1.5" opacity="0.75" />
-          <line x1="86" y1="42" x2="126" y2="82" stroke="#5ec8c8" stroke-width="1.5" opacity="0.75" />
+          <!-- interfaces → one spine → .rq -->
+          <path
+            d="M310 36 H342 Q350 36 350 44"
+            fill="none"
+            stroke="#5ec8c8"
+            stroke-width="2.5"
+          />
+          <path
+            d="M310 92 H350"
+            fill="none"
+            stroke="#5ec8c8"
+            stroke-width="2.5"
+          />
+          <path
+            d="M310 156 H350"
+            fill="none"
+            stroke="#5ec8c8"
+            stroke-width="2"
+            opacity="0.85"
+          />
+          <path
+            d="M310 214 H342 Q350 214 350 206"
+            fill="none"
+            stroke="#5ec8c8"
+            stroke-width="2"
+            opacity="0.85"
+          />
+          <path
+            d="M350 44 V206"
+            fill="none"
+            stroke="#5ec8c8"
+            stroke-width="2.25"
+          />
+          <path
+            d="M350 130 H391"
+            fill="none"
+            stroke="#5ec8c8"
+            stroke-width="2.5"
+            marker-end="url(#agent-arrow)"
+          />
 
-          <line x1="86" y1="100" x2="126" y2="64" stroke="#5ec8c8" stroke-width="1.5" opacity="0.75" />
-          <line x1="86" y1="112" x2="126" y2="100" stroke="#5ec8c8" stroke-width="1.5" opacity="0.75" />
-          <line x1="86" y1="124" x2="126" y2="132" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
+          <!-- actors -->
+          <rect
+            x="12"
+            y="32"
+            width="108"
+            height="48"
+            rx="20"
+            fill="#2a1814"
+            stroke="#e8a0b8"
+            stroke-width="2.5"
+          />
+          <text
+            x="66"
+            y="62"
+            text-anchor="middle"
+            font-size="18"
+            font-weight="700"
+            fill="#e8a0b8"
+          >
+            agent
+          </text>
 
-          <rect x="128" y="12" width="72" height="32" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="164" y="33" text-anchor="middle" font-size="13">MCP</text>
+          <rect
+            x="12"
+            y="170"
+            width="108"
+            height="48"
+            rx="20"
+            fill="#2a1814"
+            stroke="#e8e2d8"
+            stroke-width="2"
+          />
+          <text x="66" y="200" text-anchor="middle" font-size="15">
+            developer
+          </text>
 
-          <rect x="128" y="48" width="72" height="32" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="164" y="69" text-anchor="middle" font-size="13">CLI</text>
+          <!-- interfaces: agent path bold -->
+          <rect
+            x="200"
+            y="14"
+            width="110"
+            height="44"
+            rx="20"
+            fill="#2a1814"
+            stroke="#5ec8c8"
+            stroke-width="2.5"
+          />
+          <text
+            x="255"
+            y="42"
+            text-anchor="middle"
+            font-size="17"
+            font-weight="700"
+            fill="#5ec8c8"
+          >
+            MCP
+          </text>
 
-          <rect x="128" y="84" width="72" height="32" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="164" y="99" text-anchor="middle" font-size="13">LSP</text>
-          <text x="164" y="111" text-anchor="middle" font-size="9" fill="#c4b8a8">problems</text>
+          <rect
+            x="200"
+            y="70"
+            width="110"
+            height="44"
+            rx="20"
+            fill="#2a1814"
+            stroke="#5ec8c8"
+            stroke-width="2.5"
+          />
+          <text
+            x="255"
+            y="98"
+            text-anchor="middle"
+            font-size="17"
+            font-weight="700"
+            fill="#5ec8c8"
+          >
+            CLI
+          </text>
 
-          <rect x="128" y="120" width="72" height="24" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="164" y="136" text-anchor="middle" font-size="12">exports</text>
+          <rect
+            x="200"
+            y="130"
+            width="110"
+            height="52"
+            rx="20"
+            fill="#2a1814"
+            stroke="#5ec8c8"
+            stroke-width="2"
+          />
+          <text x="255" y="152" text-anchor="middle" font-size="15">LSP</text>
+          <text
+            x="255"
+            y="170"
+            text-anchor="middle"
+            font-size="11"
+            fill="#c4b8a8"
+          >
+            problems
+          </text>
 
-          <line x1="200" y1="28" x2="298" y2="68" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
-          <line x1="200" y1="64" x2="298" y2="74" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
-          <line x1="200" y1="100" x2="298" y2="80" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
-          <line x1="200" y1="132" x2="298" y2="86" stroke="#5ec8c8" stroke-width="2" marker-end="url(#agent-arrow)" />
+          <rect
+            x="200"
+            y="194"
+            width="110"
+            height="40"
+            rx="20"
+            fill="#2a1814"
+            stroke="#5ec8c8"
+            stroke-width="2"
+          />
+          <text x="255" y="220" text-anchor="middle" font-size="14">
+            exports
+          </text>
 
-          <rect x="300" y="48" width="132" height="56" rx="8" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="366" y="74" text-anchor="middle" font-size="16" font-family="JetBrains Mono, monospace">.rq</text>
-          <text x="366" y="92" text-anchor="middle" font-size="12" fill="#8a7a70">same index</text>
+          <!-- same index -->
+          <rect
+            x="400"
+            y="78"
+            width="156"
+            height="94"
+            rx="22"
+            fill="#2a1814"
+            stroke="#5ec8c8"
+            stroke-width="2.5"
+          />
+          <text
+            x="478"
+            y="134"
+            text-anchor="middle"
+            font-size="30"
+            font-weight="700"
+            font-family="JetBrains Mono, monospace"
+          >
+            .rq
+          </text>
         </g>
       </svg>
     </figure>
@@ -98,7 +288,7 @@
   </div>
   <aside class="notes">
     2 minutes. CUT FOR 10 MINUTES. Same index for agent and developer: MCP, CLI,
-    LSP (problems), exports. Flick search (bold click · rope + MCP) then the open
-    benchmarking claim.
+    LSP (problems), exports. Flick search (bold click · rope + MCP) then the
+    open benchmarking claim.
   </aside>
 </section>

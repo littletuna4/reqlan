@@ -186,8 +186,12 @@ slide_rq_highlight {
     Identifier spans match the parser ID terminal and Rust lexer charset `[_a-zA-Z][\w-]*`
     (["../extension/language/syntax/features-syntax-highlighting.rq".completion_site_identifier_charset]).
     Comments are `//` and `/* */` only — not `#`. Mid-line `//` and open `/* */` follow the Rust lexer.
-    On [rust_port.golden_corpus], every Rust `Id` span is covered by a site token and every
-    `SlComment` / `MlComment` span is comment-covered. Oracle: `cargo run -p reqlan-parse --example lex_spans`
+    Single-backtick spans are opaque `inline-code` (["../language/syntax.rq".inline_code]).
+    Line-start triple-backtick fences are opaque `code-fence` (["../language/syntax.rq".code_snippets]);
+    mid-line ``` is prose.
+    On [rust_port.golden_corpus], every Rust `Id` span is covered by a site token; every
+    `SlComment` / `MlComment` span is comment-covered; every `InlineCode` / `CodeFence` span is
+    covered by the matching site token type. Oracle: `cargo run -p reqlan-parse --example lex_spans`
     (["../../crates/reqlan-parse/examples/lex_spans.rs"]).
     Structured decks highlight at render time.
     Vanilla Reveal decks keep plain language-rq source in HTML; the player wraps tokens before insert.
@@ -204,7 +208,10 @@ slide_rq_highlight {
         ["../../site/src/lib/rq-highlight.test.ts:highlights language-rq blocks in authored slide html"]
         ["../../site/src/lib/rq-highlight.test.ts:tokenizes idea names and attributes"]
         ["../../site/src/lib/rq-highlight.test.ts:keeps hyphenated idea names as one ID token"]
-        ["../../site/src/lib/rq-highlight-corpus.test.ts:matches Rust lexer Id and comment spans on the golden corpus"]
+        ["../../site/src/lib/rq-highlight.test.ts:tokenizes single-backtick inline code as one opaque span"]
+        ["../../site/src/lib/rq-highlight.test.ts:tokenizes line-start triple backticks as a code fence"]
+        ["../../site/src/lib/rq-highlight.test.ts:does not treat mid-line triple backticks as a code fence"]
+        ["../../site/src/lib/rq-highlight-corpus.test.ts:matches Rust lexer Id, comment, inline-code, and fence spans on the golden corpus"]
     )
 }
 
@@ -241,7 +248,7 @@ intro_presenter_card {
     The small card links to the maker site.
     A thin footer card spans the width of the slide, under the main pane and the two cards.
     The footer shows the talk date and the talk context on one line.
-    The date is 7 December 2026.
+    The date is 14 December 2026.
     The context is Brisbane.
     The footer uses the same dark panel, light text, and thin aqua border as the other cards.
     The three cards and the footer stay in the brand palette and stay readable on the dark slide.
@@ -258,23 +265,123 @@ intro_presenter_card {
 
 intro_thank_you_card {
     The intro thank-you slide mirrors [intro_presenter_card] as a flipped bookend.
-    The card column is on the left. The main thank-you pane is on the right and is wider by the golden ratio, 1.618 to 1.
-    The main pane is right-aligned. It shows the reqlan logo, "Thank you.", "Questions?", and the reqlan.com QR in that pane.
+    The card column is on the left. The main thank-you pane is on the right and is wider (about 1.5 to 1.15) so the left action list can stay room-readable.
+    The action card is taller than the presenter card by the golden ratio, 1.618 to 1.
+    The main pane is a right-aligned vertical golden split: the thank-you hero (logo, "Thank you.", "Questions?") sits in the taller 1.618 band above the QR in the shorter 1 band.
+    The QR width is the minor golden share of the pane, about 0.382 of the pane width.
     The QR image is ["../../presentations/assets/reqlan-qr.svg"].
-    The left column stacks an action bento card above a presenter card.
-    The action card shows the Ed sticker beside a two-by-two tile grid: reqlan.com, star on GitHub, issues, and rate · install on VS Code.
+    The left column stacks an action card above a presenter card with no empty band between them.
+    Inside the action card, Ed takes the major golden column (1.618) and the link list takes the minor column (1), so Ed is the prominent mark of the pane.
+    Ed fills most of that major column as a large sticker.
     The Ed sticker is ["../../presentations/assets/ed-sticker.svg"].
-    The VS Code tile links to the phonebook `vsc` marketplace URL.
-    Action tiles are compact bento cells, not full-width buttons.
-    The presenter card shows the headshot and name from [intro_presenter_card], then LinkedIn and tony.is-a.dev as compact text links.
-    A thin footer card spans the slide with the optional reading note.
+    The minor column is a vertical list of short link rows: reqlan.com, ★ star, issues, VS Code (rate · install), and cert quiz for ["../site/certs.rq".assessment_page].
+    The VS Code row links to the phonebook `vsc` marketplace URL.
+    The cert quiz row links to `https://reqlan.com/certs/assessment/`.
+    Action labels, presenter name/role/links, and the reading footer use larger type than default slide chrome.
+    The presenter card shows the headshot and name from [intro_presenter_card], then LinkedIn and tony.is-a.dev as readable text links.
+    A thin footer card spans the slide with the optional reading note in readable type.
     The slide is ["../../presentations/decks/intro-reqlan/19-thank-you.html"].
     Style is in ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
     aligns with [intro_presenter_card]
     aligns with [phonebook]
+    aligns with ["../site/certs.rq".assessment_page]
     @status done
     @tests (
         ["../../site/src/content/presentation-decks.test.ts:lays out the intro thank-you slide"]
+    )
+}
+
+intro_problem {
+    Intro deck S2 is chart-led: heading, one body line, and a full-remaining-height plot.
+    No assertion card on this slide.
+    The plot fills leftover vertical space under the copy.
+    Slide: ["../../presentations/decks/intro-reqlan/02-problem.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_assertion_weave]
+    aligns with [intro_slide_fit]
+    aligns with [slide_visual_system]
+    @status done
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:plays seventeen intro slides with shopping-cart demo trilogy"]
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
+    )
+}
+
+intro_agents_why {
+    Intro deck S3 thesis: mechanical tools still have room despite AI.
+    Left column is one SOLUTION shell with a vertical spine label (like the
+    stack quadrant row headers) and nested part rows of that deliverable.
+    Part rows mute/emphasise with the matching fragment (hardware, bits, code,
+    or upper band).
+    Right columns: who builds, then mechanical split into tools/utility and
+    everyday visibility/interaction.
+    Lower stack: utility is useful already; everyday visibility is less
+    (amortised into the stack; at application code, made redundant by LLMs).
+    Parts (top→bottom): problem, ideation/alpha, requirements, application
+    spec, application code, bit flipping, enabling hardware.
+    Fragments build bottom-up: hardware, compilers, application code, then the
+    upper band — utility still thin, everyday interaction barely reaches the
+    why — write the why / alpha / problem insight down.
+    No assertion card on this slide.
+    Slide: ["../../presentations/decks/intro-reqlan/03-agents-why.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_assertion_weave]
+    aligns with [intro_slide_fit]
+    aligns with [slide_visual_system]
+    aligns with [intro_problem]
+    aligns with [intro_stack]
+    @status done
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:plays seventeen intro slides with shopping-cart demo trilogy"]
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
+    )
+}
+
+intro_what_developers_do {
+    Intro deck S4 asks what developers do, then reframes.
+    Layout: slide-rows--two-col (3×2 activity grid), full-width assertion
+    card with readable .rq type (primary), then a short muted Unsplash band
+    visible from the first frame (~5rem, panel scrim + low opacity;
+    photo-1498050108023-c5249f4df085; [slide_unsplash]).
+    Fits [intro_slide_fit] at 720×480.
+    Rows reveal as fragments: Write/Refactor/Merge code (then strike),
+    Autocomplete (LSP/IDE), Prompt Chat (LSP·IDE·LLM), Search (LSP·IDE·LLM),
+    Gather requirements and Write specifications (dashed emerging-tooling).
+    Card: editor-relevance claim, then specifications-beside-code opinion.
+    After Write/Refactor/Merge appears, the next fragment draws a strike across
+    that row and mutes the verb before later rows land.
+    Slide: ["../../presentations/decks/intro-reqlan/04-what-developers-do.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_assertion_weave]
+    aligns with [intro_slide_fit]
+    aligns with [slide_unsplash]
+    aligns with [slide_visual_system]
+    @status done
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:strikes write-code on what-developers-do"]
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
+    )
+}
+
+intro_stack {
+    Intro deck S5 is a labeled 2×2 verification quadrant.
+    Columns: Structural coherence, Logical accuracy.
+    Rows: languages, specification; row labels rotate 90 degrees.
+    Each cell has a tool sub-box and an owner-emoji sub-box.
+    Languages × logical accuracy splits into tests and developer acceptance.
+    Specification × structural coherence splits into with reqlan (top) and
+    with markdown (bottom); with reqlan reveals on a later fragment.
+    Fragments: structural column, logical column, specification row plus key,
+    then with reqlan.
+    Cut for 20 minutes.
+    Slide: ["../../presentations/decks/intro-reqlan/05-stack.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_assertion_weave]
+    aligns with [intro_slide_fit]
+    aligns with [slide_visual_system]
+    @status done
+    @tests (
+        ["../../site/src/content/presentation-decks.test.ts:lays out the intro stack quadrant"]
     )
 }
 
@@ -282,9 +389,10 @@ intro_assertion_weave {
     The intro deck follows eighteen slides: S1 to S19 with S9 (write), S10 (pin-from-code), and S11 (editor) dropped.
     Pin-from-code lives on what-it-is: cart.js rq: comment beside implemented in.
     The live check beat is three slides: [intro_shopping_cart_demo].
+    Exports beat is [intro_exports].
     Agent surface beat is [intro_for_agents].
     Adoption beat is [intro_adoption].
-    Limits / next beat is [intro_limits].
+    What's next beat is [intro_limits].
     Under-the-hood beat is [intro_under_the_hood].
     Claims appear as .rq code blocks with long idea names and @status to-prove.
     Proofs appear later as new ideas that align with those claims and use @status done.
@@ -300,12 +408,47 @@ intro_assertion_weave {
     aligns with [slide_visual_system]
     aligns with [slide_transitions]
     aligns with [intro_slide_fit]
+    aligns with [intro_problem]
+    aligns with [intro_agents_why]
+    aligns with [intro_what_developers_do]
+    aligns with [intro_stack]
+    aligns with [intro_why_not]
     @status in-progress
     @todo phase 2 ledger strip, pip dock, proof edge draw in player
     @tests (
-        ["../../site/src/content/presentation-decks.test.ts:plays eighteen intro slides with shopping-cart demo trilogy"]
+        ["../../site/src/content/presentation-decks.test.ts:plays seventeen intro slides with shopping-cart demo trilogy"]
         ["../../site/src/content/presentation-decks.test.ts:lays out the intro title slide"]
+        ["../../site/src/content/presentation-decks.test.ts:lays out the intro stack quadrant"]
         ["../../site/src/lib/rq-highlight.test.ts:highlights language-rq blocks in authored slide html"]
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
+    )
+}
+
+intro_why_not {
+    Intro deck S7 is an honest feature × tool matrix: Markdown, Obsidian/Dendron,
+    Kiro, TLA+/Quint, reqlan.
+    Heading: Why not X?
+    Column headers sit at −45° with an aqua stroke icon beside a short name;
+    Dendron and Quint are aka lines under the name (reqlan uses the logo).
+    Feature labels use larger type; mark rows stay compact.
+    Built-for purpose cells are compact pills (≤3-word labels).
+    Other cells use circular yes / partial / no mark badges with strong colour
+    (aqua fill for yes, pink tint for no, cream for partial).
+    The reqlan column keeps a soft aqua wash.
+    Row order: Built for, Encourages atomicity, Specs beside the code,
+    Hard links / CI gate, Same surface, Used as second-brain (third from bottom;
+    reqlan yes), State machine invariant checking, Wide adoption.
+    Rows reveal as fragments; prior rows stay readable; current row gets aqua focus.
+    Escape chip is a section-level sibling under the layout (not inside .slide-layout)
+    so the matrix keeps frame fit: still want markdown → `reqlan export md/json`.
+    Slide: ["../../presentations/decks/intro-reqlan/07-why-not-markdown.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_assertion_weave]
+    aligns with [intro_slide_fit]
+    aligns with [slide_visual_system]
+    aligns with [intro_stack]
+    @status done
+    @tests (
         ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
     )
 }
@@ -317,6 +460,27 @@ intro_slide_fit {
     aligns with [intro_assertion_weave]
     aligns with [slide_visual_system]
     aligns with [intro_shopping_cart_demo]
+    @status done
+    @tests (
+        ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
+    )
+}
+
+intro_exports {
+    Intro deck S13 shows the same analytical index as a static export.
+    Heading: Exports and the graph.
+    Left: real HTML-export graph PNG (deck asset graph.png).
+    Right: format chips (static HTML · md · json), attribute-slice tip, and reqlan.com/spec QR.
+    Tip: mark ideas with @docs / @secret, then slice via `reqlan export --filter`
+    using ["../core_analysis/search_filters.rq".search_filter_syntax]
+    (`has:docs`, `-has:secret`) per ["../core_analysis/export.rq".export_pipeline].
+    Layout: slide-layout--exports with exports-split (graph | copy).
+    Slide: ["../../presentations/decks/intro-reqlan/13-exports.html"].
+    Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
+    aligns with [intro_assertion_weave]
+    aligns with [intro_slide_fit]
+    aligns with [slide_visual_system]
+    aligns with ["../docs/docs.rq".export_docs_tag]
     @status done
     @tests (
         ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
@@ -382,15 +546,19 @@ intro_limits {
     Intro deck S16 is future-focused after the honesty beat.
     Heading: What's next.
     Lead: check resolves links; it does not invent them.
-    Three equal dashed claim cards in limits-bento (same chrome as demo/agents bentos):
+    limits-stage: three dashed icon cards (substrate / fan-out / skills)
+    plus a shared spotlight code panel under the row.
+    Same fragment index reveals the card and its claim block together:
     - typed-schema-gates — shapes + check as skill substrate
       (["../ingest/type-system.rq".typed-reqlan] ["../ingest/type-system.rq".type-validation])
     - wildcard-membership — path+idea fan-out as membership
       ([wildcard_references])
     - skills-on-click-rope — tighten rq-*; navigate, don't paste
       ([cursor_skills_install] [chat_skill_naming] [intro_for_agents])
-    Current fragment gets aqua focus; other visible tiles mute.
-    Slide: ["../../presentations/decks/intro-reqlan/16-limits.html"].
+    Current card gets aqua focus; other visible cards mute.
+    Code panels use current-visible — only the focused claim is shown, full-width.
+    Heading and limits-stage sit as one vertically centered block.
+    Slide: ["../../presentations/decks/intro-reqlan/16-whats-next.html"].
     Style: ["../../presentations/player/theme.css"] and ["../../site/src/styles/reveal-player.css"].
     aligns with [intro_assertion_weave]
     aligns with [intro_slide_fit]
@@ -423,7 +591,7 @@ intro_shopping_cart_demo {
     aligns with [intro_slide_fit]
     @status done
     @tests (
-        ["../../site/src/content/presentation-decks.test.ts:plays eighteen intro slides with shopping-cart demo trilogy"]
+        ["../../site/src/content/presentation-decks.test.ts:plays seventeen intro slides with shopping-cart demo trilogy"]
         ["../../site/src/content/intro-reqlan-fit.test.ts:keeps every intro slide layout inside the frame with no scroll"]
     )
 }

@@ -590,31 +590,41 @@
 
 /* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_thank_you_card] */
 .presentation-player .reveal .slide-layout--title-flip {
-  grid-template-columns: 1fr 1.618fr;
+  grid-template-columns: 1.15fr 1.5fr;
+  gap: 0.618rem 1rem;
 }
 
 .presentation-player .reveal .slide-layout--title-flip .title-cards {
-  grid-template-rows: auto auto;
-  align-content: space-between;
+  grid-template-rows: 1.618fr 1fr;
+  gap: 0.618rem;
   height: 100%;
 }
 
 .presentation-player .reveal .slide-layout--title-flip .thank-you-main {
   display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto auto;
-  align-content: center;
-  align-items: end;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1.618fr 1fr;
+  align-items: center;
   justify-items: end;
-  gap: 0.7rem 1rem;
+  gap: 0.618rem;
   text-align: right;
 }
 
-.presentation-player .reveal .slide-layout--title-flip .thank-you-main > .logo {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  width: 4.6em;
-  height: 4.6em;
+.presentation-player .reveal .slide-layout--title-flip .thank-you-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.618rem;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.presentation-player .reveal .slide-layout--title-flip .thank-you-main > .logo,
+.presentation-player .reveal .slide-layout--title-flip .thank-you-hero > .logo {
+  width: 5.236em;
+  height: 5.236em;
   max-width: none;
   max-height: none;
   margin: 0;
@@ -623,64 +633,78 @@
 }
 
 .presentation-player .reveal .slide-layout--title-flip .thank-you-copy {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: end;
-  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.382rem;
 }
 
 .presentation-player .reveal .slide-layout--title-flip .thank-you-copy h2 {
   margin: 0;
-  font-size: 2.05em;
-  line-height: 1.05;
+  font-size: 2.8em;
+  line-height: 1;
 }
 
 .presentation-player .reveal .slide-layout--title-flip .thank-you-copy .subtitle {
-  margin: 0.2rem 0 0;
+  margin: 0;
+  font-size: 1.35em;
+}
+
+.presentation-player .reveal .slide-layout--title-flip .title-footer {
+  font-size: 0.58em;
+  line-height: 1.3;
+  padding: 0.4rem 1rem;
 }
 
 .presentation-player .reveal .slide-layout--title-flip .thank-you-qr {
-  grid-column: 2;
-  grid-row: 1 / 3;
   align-self: center;
-  width: 5.8em;
-  height: 5.8em;
-  max-width: none;
-  max-height: none;
+  justify-self: end;
+  width: 38.2%;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
   flex: 0 0 auto;
-  padding: 0.22em;
+  padding: 0.236em;
+  box-sizing: border-box;
 }
 
 .presentation-player .reveal .title-card--actions {
   display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 0.65rem;
-  height: auto;
+  grid-template-columns: 1.618fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 0.382rem;
+  height: 100%;
   min-height: 0;
-  padding: 0.7rem;
+  padding: 0.5rem;
   overflow: hidden;
 }
 
 .presentation-player .reveal .title-card--actions .thank-you-ed {
-  align-self: center;
-  width: 3.6em;
-  height: 3.6em;
-  max-width: none;
-  max-height: none;
+  align-self: stretch;
+  justify-self: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
   margin: 0;
+  padding: 0.236rem;
   border: 0;
   background: transparent;
   border-radius: 50%;
+  object-fit: contain;
 }
 
 .presentation-player .reveal .action-bento {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.4rem;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 0.236rem;
+  width: 100%;
   min-width: 0;
   min-height: 0;
-  height: auto;
+  height: 100%;
 }
 
 .presentation-player .reveal .action-tile {
@@ -688,15 +712,15 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 0.1rem;
+  gap: 0.08rem;
   min-width: 0;
   min-height: 0;
   margin: 0;
-  padding: 0.55rem 0.6rem;
+  padding: 0.2rem 0.45rem;
   color: var(--rq-aqua);
   background: color-mix(in srgb, black 28%, var(--rq-panel));
   border: 1px solid color-mix(in srgb, var(--rq-aqua) 42%, transparent);
-  border-radius: 12px;
+  border-radius: 10px;
   text-decoration: none;
 }
 
@@ -713,32 +737,39 @@
 }
 
 .presentation-player .reveal .action-tile__label {
-  font-size: 0.42em;
-  font-weight: 650;
-  line-height: 1.15;
+  font-size: 0.68em;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .presentation-player .reveal .action-tile__hint {
-  font-size: 0.32em;
+  font-size: 0.42em;
   font-weight: 600;
   line-height: 1.1;
   color: var(--rq-text-muted);
 }
 
 .presentation-player .reveal .title-card--person {
-  gap: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
   justify-content: center;
-  height: auto;
+  align-items: stretch;
+  height: 100%;
   min-height: 0;
-  padding: 0.7rem 0.75rem;
+  padding: 0.65rem 0.8rem;
 }
 
 .presentation-player .reveal .person-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 0.7rem;
+  gap: 0.25rem 0.75rem;
   margin: 0;
-  font-size: 0.42em;
+  font-size: 0.62em;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -767,13 +798,14 @@
   border-radius: 0;
   background: transparent;
   text-align: left;
+  font-size: 0.88em;
 }
 
 .presentation-player .reveal .slide-layout--title .presenter-card--embedded .presenter-card__photo-frame {
   align-self: center;
   flex: 0 0 auto;
-  width: 3.4em;
-  height: 3.4em;
+  width: 2.6em;
+  height: 2.6em;
 }
 
 .presentation-player .reveal .slide-layout--title .presenter-card--embedded .presenter-card__copy {
@@ -905,7 +937,9 @@
   font-weight: 600;
 }
 
-.presentation-player .reveal .rq-tok-string {
+.presentation-player .reveal .rq-tok-string,
+.presentation-player .reveal .rq-tok-inline-code,
+.presentation-player .reveal .rq-tok-code-fence {
   color: #8fd9b8;
 }
 
@@ -1169,11 +1203,186 @@
   border-radius: 10px;
 }
 
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_what_developers_do] */
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"] {
+  padding: 0.55rem 1.1rem 0.6rem;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  .slide-layout--developers {
+  gap: 0.38rem;
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  h2 {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+  font-size: 1.05em;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  .slide-rows--two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.35rem 0.6rem;
+  margin-top: 0;
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  .slide-row {
+  min-height: 1.95rem;
+  padding: 0.38rem 0.75rem;
+  gap: 0.5rem;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  .slide-row__verb {
+  font-size: 0.74em;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  .slide-tag {
+  font-size: 0.54em;
+  padding: 0.24rem 0.55rem;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  .slide-tags-container {
+  gap: 0.28rem;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  pre.code.assertion-card {
+  flex: 1 1 auto;
+  width: 100%;
+  margin: 0;
+  min-height: 0;
+  font-size: 0.68em;
+  line-height: 1.42;
+  overflow: hidden;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  pre.code.assertion-card
+  code {
+  padding: 0.75rem 0.95rem 0.85rem;
+  overflow: hidden;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  .developers-media {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 5.25rem;
+  max-height: 22%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  .developers-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--rq-panel) 52%, transparent);
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-developers-do"]
+  .developers-unsplash {
+  display: block;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center 35%;
+  border-radius: 10px;
+  opacity: 0.48;
+  filter: saturate(0.72) brightness(0.88);
+}
+
+.presentation-player .reveal .slide-row--strikeable {
+  position: relative;
+}
+
+.presentation-player .reveal .slide-row__strike {
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  top: 50%;
+  height: 0.18rem;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rq-rust) 85%, var(--rq-pink));
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+
+.presentation-player .reveal .slide-row__strike.visible {
+  transform: translateY(-50%) scaleX(1);
+}
+
+.presentation-player
+  .reveal
+  .slide-row--strikeable:has(.slide-row__strike.visible)
+  .slide-row__verb {
+  color: color-mix(in srgb, var(--rq-text) 55%, transparent);
+  transition: color 0.25s ease;
+}
+
 .presentation-player .reveal .slide-row__verb {
   margin: 0;
   font-size: 0.72em;
   font-weight: 600;
   color: var(--rq-text);
+}
+
+.presentation-player .reveal .slide-tags-container {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
 }
 
 .presentation-player .reveal .slide-tag {
@@ -1220,16 +1429,651 @@
   width: 48%;
 }
 
-.presentation-player .reveal .chip-stack {
+/* Stack slide: labeled 2×2 quadrant; each cell = tool + owner. */
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_stack] */
+.presentation-player .reveal .slide-layout--stack {
+  overflow: hidden;
+  gap: 0.28rem;
+}
+
+.presentation-player .reveal .slide-layout--stack > h2,
+.presentation-player .reveal .slide-layout--stack > .caption,
+.presentation-player .reveal .slide-layout--stack > .stack-key {
+  flex: 0 0 auto;
+}
+
+.presentation-player .reveal .slide-layout--stack > .stack-quadrant {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.presentation-player .reveal .stack-quadrant {
+  display: grid;
+  grid-template-columns: minmax(2.4rem, 0.42fr) minmax(0, 1.29fr) minmax(0, 1.29fr);
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem 0.45rem;
+  width: 100%;
+  height: 100%;
+  margin-top: 0.05rem;
+  font-size: 0.66em;
+}
+
+.presentation-player .reveal .stack-quadrant__corner {
+  min-width: 0;
+}
+
+.presentation-player .reveal .stack-quadrant__col,
+.presentation-player .reveal .stack-quadrant__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--rq-aqua);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.presentation-player .reveal .stack-quadrant__col {
+  padding: 0.15rem 0.3rem 0.25rem;
+  font-size: 0.9em;
+}
+
+.presentation-player .reveal .stack-quadrant__row {
+  padding: 0;
+  font-size: 0.95em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.presentation-player .reveal .stack-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.4rem;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 28%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, black 28%, var(--rq-panel));
+  box-shadow: 0 8px 22px color-mix(in srgb, black 28%, transparent);
+}
+
+.presentation-player .reveal .stack-cell--open {
+  border-color: color-mix(in srgb, var(--rq-pink) 42%, transparent);
+}
+
+.presentation-player .reveal .stack-cell--split {
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.35rem;
+}
+
+/* Spec cell: markdown fills until reqlan fragment; then grow to half. */
+.presentation-player .reveal .stack-cell--split.stack-cell--reveal-split {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  transition: gap 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.presentation-player
+  .reveal
+  .stack-cell--split.stack-cell--reveal-split:has(> .stack-layer.fragment.visible) {
+  gap: 0.35rem;
+}
+
+.presentation-player .reveal .stack-cell--reveal-split > .stack-layer--open {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.presentation-player .reveal .stack-cell--reveal-split > .stack-layer.fragment {
+  flex: 0 1 0;
+  min-height: 0;
+  overflow: hidden;
+  transition:
+    flex-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease,
+    visibility 0.55s ease;
+}
+
+.presentation-player
+  .reveal
+  .stack-cell--reveal-split
+  > .stack-layer.fragment.visible {
+  flex-grow: 1;
+}
+
+.presentation-player .reveal .stack-layer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.presentation-player .reveal .stack-layer--open .stack-cell__tool {
+  border-color: color-mix(in srgb, var(--rq-pink) 28%, transparent);
+}
+
+.presentation-player .reveal .stack-cell__tool,
+.presentation-player .reveal .stack-cell__owner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.presentation-player .reveal .stack-cell__tool {
+  position: relative;
+  flex-wrap: wrap;
+  gap: 0.18rem 0.35rem;
+  height: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+  background: color-mix(in srgb, black 22%, transparent);
+  color: var(--rq-text);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.presentation-player .reveal .stack-layer__label {
+  position: absolute;
+  left: 0.4rem;
+  top: 0.28rem;
+  margin: 0;
+  color: color-mix(in srgb, var(--rq-text) 62%, transparent);
+  font-size: 0.68em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-transform: lowercase;
+  pointer-events: none;
+}
+
+.presentation-player .reveal .stack-cell__owner {
+  flex-direction: column;
+  gap: 0;
+  align-self: stretch;
+  justify-content: space-evenly;
+  align-items: center;
+  width: 2.35em;
+  padding: 0.3rem;
+  overflow: visible;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 22%, transparent);
+  background: color-mix(in srgb, var(--rq-aqua) 10%, transparent);
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+.presentation-player .reveal .stack-cell__owner--human {
+  border-color: color-mix(in srgb, var(--rq-pink) 40%, transparent);
+  background: color-mix(in srgb, var(--rq-pink) 12%, transparent);
+}
+
+.presentation-player .reveal .stack-rq {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+  line-height: 0;
+}
+
+.presentation-player .reveal .stack-rq img {
+  display: block;
+  width: 1em;
+  height: 1em;
+  transform: scale(1.45);
+  transform-origin: center;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rq-aqua) 35%, transparent));
+}
+
+.presentation-player .reveal .stack-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  margin: 0;
+  color: color-mix(in srgb, var(--rq-text) 68%, transparent);
+  font-size: 0.38em;
+  line-height: 1.25;
+}
+
+.presentation-player .reveal .stack-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.presentation-player .reveal .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Why not X: feature × tool matrix; row reveal; prior rows stay readable. */
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_why_not] */
+.presentation-player .reveal section[data-slide-id="why-not-x"] {
+  position: relative;
+}
+
+.presentation-player .reveal .slide-layout--why-not {
+  position: relative;
+  overflow: visible;
+  /* Clearance for -45deg tool labels that rise above thead into the title band. */
+  gap: 1.15rem;
+  justify-content: flex-start;
+  padding-top: 0.1rem;
+}
+
+.presentation-player .reveal .slide-layout--why-not > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  max-width: 42%;
+}
+
+.presentation-player .reveal .slide-layout--why-not > .why-not-matrix {
+  --why-not-feat-col: 30%;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  overflow: visible;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 0.8em;
+  color: var(--rq-text);
+}
+
+.presentation-player .reveal .why-not-matrix thead th {
+  position: relative;
+  height: 7.4em;
+  padding: 0 0.2em 0.5em;
+  color: var(--rq-aqua);
+  font-weight: 600;
+  text-align: center;
+  vertical-align: bottom;
+  line-height: 1.05;
+  overflow: visible;
+}
+
+.presentation-player .reveal .why-not-matrix__corner {
+  width: var(--why-not-feat-col);
+}
+
+.presentation-player .reveal .why-not-matrix__tool {
+  --why-not-icon-half: 1.075em;
+  position: absolute;
+  left: 50%;
+  bottom: 0.5em;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45em;
+  max-width: 9.5em;
+  margin: 0 0 0 calc(-1 * var(--why-not-icon-half));
+  transform: rotate(-45deg);
+  transform-origin: var(--why-not-icon-half) bottom;
+  white-space: nowrap;
+}
+
+.presentation-player .reveal .why-not-matrix__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.15em;
+  height: 2.15em;
+  border-radius: 0.4em;
+  border: 0;
+  background: transparent;
+  color: var(--rq-aqua);
+}
+
+.presentation-player .reveal .why-not-matrix__icon svg,
+.presentation-player .reveal .why-not-matrix__icon img {
+  width: 1.35em;
+  height: 1.35em;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+.presentation-player .reveal .why-not-matrix__icon--logo {
+  background: transparent;
+}
+
+.presentation-player .reveal .why-not-matrix__label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.08em;
+  min-width: 0;
+}
+
+.presentation-player .reveal .why-not-matrix__name {
+  display: block;
+  font-size: 1.28em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+}
+
+.presentation-player .reveal .why-not-matrix__aka {
+  display: block;
+  font-size: 0.88em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--rq-text) 70%, transparent);
+  line-height: 1;
+}
+
+.presentation-player .reveal .why-not-matrix th[scope="row"] {
+  padding: 0.32em 0.75em 0.32em 0.2em;
+  color: var(--rq-text);
+  font-weight: 700;
+  font-size: 1.16em;
+  text-align: right;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.presentation-player .reveal .why-not-matrix__feat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35em;
+  min-width: 0;
+  text-align: right;
+}
+
+.presentation-player .reveal .why-not-matrix td {
+  padding: 0.2em 0.12em;
+  text-align: center;
+  vertical-align: middle;
+  border-top: 1px solid color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+}
+
+.presentation-player .reveal .why-not-matrix tbody tr:first-child td,
+.presentation-player .reveal .why-not-matrix tbody tr:first-child th {
+  border-top: 1px solid color-mix(in srgb, var(--rq-aqua) 34%, transparent);
+}
+
+.presentation-player .reveal .why-not-matrix tbody tr:not(:first-child) td {
+  padding-top: 0.14em;
+  padding-bottom: 0.14em;
+}
+
+/* Pseudo fill — table-cell border-radius on background is unreliable (esp. bottom-left). */
+.presentation-player .reveal .why-not-matrix__reqlan {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  color: var(--rq-aqua);
+  border-top-color: transparent;
+}
+
+.presentation-player .reveal .why-not-matrix__reqlan::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--rq-aqua) 12%, transparent);
+}
+
+.presentation-player .reveal .why-not-matrix thead th.why-not-matrix__reqlan::before {
+  inset: 0 0 -1px;
+  border-radius: 0.75em 0.75em 0 0;
+}
+
+.presentation-player .reveal .why-not-matrix tbody td.why-not-matrix__reqlan::before {
+  inset: -1px 0;
+}
+
+/* Round the live bottom of the column (last visible row), not DOM last-child. */
+.presentation-player
+  .reveal
+  .why-not-matrix
+  tbody
+  tr.visible:not(:has(~ tr.visible))
+  td.why-not-matrix__reqlan {
+  box-shadow: none;
+  padding-bottom: 0.28em;
+}
+
+.presentation-player
+  .reveal
+  .why-not-matrix
+  tbody
+  tr.visible:not(:has(~ tr.visible))
+  td.why-not-matrix__reqlan::before {
+  inset: -1px 0 0;
+  border-radius: 0 0 0.9em 0.9em;
+}
+
+.presentation-player
+  .reveal
+  .why-not-matrix:not(:has(tbody tr.visible))
+  thead
+  th.why-not-matrix__reqlan::before {
+  inset: 0;
+  border-radius: 0.75em;
+}
+
+.presentation-player .reveal .why-not-matrix tbody td.why-not-matrix__reqlan {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+}
+
+.presentation-player .reveal .why-not-matrix tbody tr:first-child td.why-not-matrix__reqlan {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rq-aqua) 34%, transparent);
+}
+
+.presentation-player .reveal .why-not-matrix__purpose {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.38em 0.5em;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 34%, transparent);
+  background: color-mix(in srgb, black 14%, var(--rq-panel));
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--rq-text);
+  white-space: normal;
+  hyphens: auto;
+}
+
+.presentation-player .reveal .why-not-matrix__reqlan .why-not-matrix__purpose {
+  border-color: color-mix(in srgb, var(--rq-aqua) 60%, transparent);
+  background: color-mix(in srgb, var(--rq-aqua) 18%, var(--rq-panel));
+  color: var(--rq-aqua);
+}
+
+.presentation-player .reveal .why-not-matrix__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  line-height: 1;
+  font-size: 1.12em;
+  font-weight: 700;
+}
+
+.presentation-player .reveal .why-not-matrix__mark--yes {
+  color: #0b2a2a;
+  border-color: color-mix(in srgb, var(--rq-aqua) 70%, transparent);
+  background: color-mix(in srgb, var(--rq-aqua) 78%, #9aefe8);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rq-aqua) 35%, transparent);
+}
+
+.presentation-player .reveal .why-not-matrix__mark--no {
+  color: color-mix(in srgb, var(--rq-pink) 82%, var(--rq-text));
+  border-color: color-mix(in srgb, var(--rq-pink) 42%, transparent);
+  background: color-mix(in srgb, var(--rq-pink) 16%, transparent);
+}
+
+.presentation-player .reveal .why-not-matrix__reqlan .why-not-matrix__mark--no {
+  color: color-mix(in srgb, var(--rq-pink) 88%, var(--rq-text));
+  border-color: color-mix(in srgb, var(--rq-pink) 48%, transparent);
+  background: color-mix(in srgb, var(--rq-pink) 20%, transparent);
+}
+
+.presentation-player .reveal .why-not-matrix__mark--partial {
+  color: color-mix(in srgb, var(--rq-text) 88%, var(--rq-aqua));
+  border-color: color-mix(in srgb, var(--rq-text) 42%, var(--rq-aqua));
+  background: color-mix(in srgb, var(--rq-text) 14%, transparent);
+}
+
+.presentation-player .reveal section[data-slide-id="why-not-x"] > .why-not-escape {
+  position: absolute;
+  left: 1.35rem;
+  bottom: 0.85rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.35em 0.65em;
+  font-size: 0.52em;
+  line-height: 1.25;
+}
+
+.presentation-player .reveal .why-not-escape__icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 0.3em;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 36%, transparent);
+  background: color-mix(in srgb, black 18%, var(--rq-panel));
+  color: var(--rq-aqua);
+}
+
+.presentation-player .reveal .why-not-escape__icon svg {
+  width: 0.7em;
+  height: 0.7em;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+.presentation-player .reveal .why-not-escape__copy {
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.presentation-player
+  .reveal
+  .slide-layout--why-not
+  .why-not-matrix:has(tbody tr.current-fragment)
+  tbody
+  tr.visible:not(.current-fragment) {
+  opacity: 0.28;
+  filter: saturate(0.45);
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="why-not-x"]:has(> .why-not-escape.current-fragment)
+  .why-not-matrix
+  tbody
+  tr.visible {
+  opacity: 0.28;
+  filter: saturate(0.45);
+}
+
+.presentation-player .reveal .slide-layout--why-not .why-not-matrix tbody tr.current-fragment {
+  opacity: 1;
+  filter: none;
+}
+
+/* Row focus on the feature label only — cell fills next to reqlan square off its radius. */
+.presentation-player
+  .reveal
+  .slide-layout--why-not
+  .why-not-matrix
+  tbody
+  tr.current-fragment
+  th {
+  background: color-mix(in srgb, var(--rq-aqua) 10%, transparent);
+  color: var(--rq-aqua);
+  border-radius: 0.45em 0 0 0.45em;
+}
+
+.presentation-player
+  .reveal
+  .slide-layout--why-not
+  .why-not-matrix
+  tbody
+  tr.current-fragment
+  td:not(.why-not-matrix__reqlan) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--rq-aqua) 28%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--rq-aqua) 28%, transparent);
+}
+
+/* Bottom hairline on the last visible row butts into reqlan's radius — drop it. */
+.presentation-player
+  .reveal
+  .slide-layout--why-not
+  .why-not-matrix
+  tbody
+  tr.current-fragment.visible:not(:has(~ tr.visible))
+  td:not(.why-not-matrix__reqlan) {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rq-aqua) 28%, transparent);
+}
+
+.presentation-player .reveal section[data-slide-id="why-not-x"] > .why-not-escape.current-fragment {
+  border-color: var(--rq-aqua);
+  color: var(--rq-aqua);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rq-aqua) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+  opacity: 1;
+  filter: none;
+}
+
+.chip-stack {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
 }
 
 .presentation-player .reveal .chip-stack--inline {
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.4rem;
+  width: 100%;
+}
+
+.presentation-player .reveal .chip-stack--inline > .chip {
+  text-align: center;
+  min-width: 0;
 }
 
 .presentation-player .reveal .slide-layout--split > .slide-pane > h3 {
@@ -1279,10 +2123,63 @@
   color: var(--rq-text);
 }
 
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] */
+.presentation-player .reveal .slide-layout--start {
+  gap: 0.45rem;
+  overflow: hidden;
+}
+
+.presentation-player .reveal .slide-layout--start > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.presentation-player .reveal .slide-layout--start > .start-commands {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 0.55rem;
+  flex: 0 0 auto;
+  min-height: 0;
+  width: 100%;
+  align-items: stretch;
+}
+
+.presentation-player .reveal .slide-layout--start > .start-commands > pre.code {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 0.42em;
+  max-height: none;
+}
+
+.presentation-player .reveal .slide-layout--start > .start-commands > pre.code code {
+  overflow: hidden;
+  padding: 0.55rem 0.7rem 0.65rem;
+}
+
+.presentation-player .reveal .slide-layout--start > .slide-media {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: center;
+}
+
+.presentation-player .reveal .slide-layout--start > .slide-media > .slide-asset--landscape {
+  width: 100%;
+  max-width: min(100%, 42rem);
+  max-height: min(38vh, 14rem);
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 28%, transparent);
+  border-radius: 6px;
+}
+
+.presentation-player .reveal .slide-layout--start > .chip {
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
 /* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_limits] */
 .presentation-player .reveal .slide-layout--limits {
-  gap: 0.55rem;
+  gap: 0.5rem;
   overflow: hidden;
+  justify-content: center;
 }
 
 .presentation-player .reveal .slide-layout--limits > h2 {
@@ -1299,72 +2196,161 @@
   color: color-mix(in srgb, var(--rq-text) 78%, transparent);
 }
 
-.presentation-player .reveal .limits-bento {
+.presentation-player .reveal .limits-stage {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
-  flex: 1 1 auto;
+  grid-template-rows: auto auto;
+  column-gap: 0.65rem;
+  row-gap: 0.85rem;
+  flex: 0 1 auto;
   min-height: 0;
   width: 100%;
   align-content: center;
-  align-items: stretch;
 }
 
-.presentation-player .reveal .limits-bento > .bento-tile--limits {
-  padding: 0;
-  min-height: 0;
-  max-height: 100%;
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--rq-aqua) 42%, transparent);
+.presentation-player .reveal .limits-card {
+  grid-row: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px dashed color-mix(in srgb, var(--rq-aqua) 42%, transparent);
+  border-radius: 10px;
   background: color-mix(in srgb, var(--rq-panel) 88%, transparent);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    opacity 0.25s ease,
+    filter 0.25s ease,
+    transform 0.25s ease;
+}
+
+.presentation-player .reveal .limits-card:nth-of-type(1) {
+  grid-column: 1;
+}
+
+.presentation-player .reveal .limits-card:nth-of-type(2) {
+  grid-column: 2;
+}
+
+.presentation-player .reveal .limits-card:nth-of-type(3) {
+  grid-column: 3;
+}
+
+.presentation-player .reveal .limits-card .limits-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 28%, transparent);
+  background: color-mix(in srgb, black 22%, var(--rq-panel));
+  color: var(--rq-aqua);
+}
+
+.presentation-player .reveal .limits-card .limits-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  display: block;
+}
+
+.presentation-player .reveal .limits-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.presentation-player .reveal .limits-card__index {
+  font-family: var(--rq-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 0.42em;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--rq-aqua) 78%, transparent);
+}
+
+.presentation-player .reveal .limits-card__title {
+  font-size: 0.62em;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--rq-text);
 }
 
 .presentation-player
   .reveal
-  .limits-bento:has(> .bento-tile.current-fragment)
-  > .bento-tile.visible:not(.current-fragment) {
-  opacity: 0.42;
-  filter: saturate(0.65);
+  .limits-stage:has(> .limits-card.current-fragment)
+  > .limits-card.visible:not(.current-fragment) {
+  opacity: 0.4;
+  filter: saturate(0.6);
+  transform: scale(0.985);
 }
 
-.presentation-player .reveal .limits-bento > .bento-tile.current-fragment {
+.presentation-player .reveal .limits-card.current-fragment {
   border-style: solid;
   border-color: var(--rq-aqua);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--rq-aqua) 55%, transparent),
-    0 0 20px color-mix(in srgb, var(--rq-aqua) 18%, transparent);
+    0 0 22px color-mix(in srgb, var(--rq-aqua) 18%, transparent);
   opacity: 1;
   filter: none;
+  transform: translateY(-2px);
   z-index: 1;
 }
 
-.presentation-player .reveal .limits-bento > .bento-tile > pre.code,
-.presentation-player
-  .reveal
-  .limits-bento
-  > .bento-tile
-  > pre.code.code-wrapper {
-  flex: 0 0 auto;
+.presentation-player .reveal .limits-stage > pre.limits-code,
+.presentation-player .reveal .limits-stage > pre.limits-code.code-wrapper {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: stretch;
+  justify-self: stretch;
   width: 100%;
   max-width: none;
   max-height: none;
+  min-height: 11.5rem;
   margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  font-size: 0.58em;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 28%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, black 28%, var(--rq-panel));
+  box-shadow:
+    0 10px 28px color-mix(in srgb, black 35%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--rq-aqua) 12%, transparent);
+  font-size: 0.78em;
   overflow: hidden;
+  transform: translateY(0.45rem) scale(0.985);
+  transform-origin: top center;
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease,
+    visibility 0.28s ease,
+    box-shadow 0.28s ease;
 }
 
-.presentation-player .reveal .limits-bento > .bento-tile > pre.code > .code-label {
-  padding: 0.55rem 0.8rem 0;
+.presentation-player .reveal .limits-stage > pre.limits-code.current-fragment,
+.presentation-player
+  .reveal
+  .limits-stage
+  > pre.limits-code.code-wrapper.current-fragment {
+  transform: translateY(0) scale(1);
+  box-shadow:
+    0 12px 32px color-mix(in srgb, black 40%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--rq-aqua) 40%, transparent),
+    0 0 24px color-mix(in srgb, var(--rq-aqua) 14%, transparent);
+  z-index: 2;
 }
 
-.presentation-player .reveal .limits-bento > .bento-tile > pre.code code {
+.presentation-player .reveal .limits-stage > pre.limits-code > .code-label {
+  padding: 0.75rem 1.05rem 0;
+  font-size: 0.85em;
+}
+
+.presentation-player .reveal .limits-stage > pre.limits-code code {
   overflow: hidden;
-  padding: 0.35rem 0.8rem 0.85rem;
-  line-height: 1.45;
+  padding: 0.5rem 1.05rem 1rem;
+  line-height: 1.5;
 }
 
 /* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_adoption] */
@@ -1446,14 +2432,14 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  font-size: 0.48em;
+  font-size: 0.68em;
   overflow: hidden;
 }
 
 .presentation-player .reveal .adoption-bento > .bento-tile > pre.code code {
   overflow: hidden;
-  padding: 0.45rem 0.65rem 0.5rem 0.35rem;
-  line-height: 1.35;
+  padding: 0.4rem 0.6rem 0.45rem 0.3rem;
+  line-height: 1.28;
 }
 
 .presentation-player .reveal .ledger-list {
@@ -1525,6 +2511,117 @@
   flex: 0 0 auto;
 }
 
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_problem] */
+.presentation-player .reveal .diagram--plot {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0.25rem 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.presentation-player .reveal .diagram--plot svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_agents_why] */
+.presentation-player .reveal .slide-layout--solution-stack {
+  overflow: hidden;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.presentation-player .reveal .slide-layout--solution-stack > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.presentation-player .reveal .slide-layout--solution-stack > .caption {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.presentation-player .reveal .diagram--solution-stack {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(72vh, 24rem);
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.presentation-player .reveal .diagram--solution-stack svg {
+  width: 100%;
+  height: auto;
+  max-height: min(72vh, 24rem);
+  display: block;
+  margin-inline: auto;
+}
+
+.presentation-player
+  .reveal
+  .diagram--solution-stack:has(.stack-step.current-fragment)
+  .stack-step.fragment.visible:not(.current-fragment) {
+  opacity: 0.32 !important;
+  filter: saturate(0.5);
+}
+
+.presentation-player
+  .reveal
+  .diagram--solution-stack
+  .stack-step.fragment.current-fragment {
+  opacity: 1 !important;
+  filter: brightness(1.08);
+}
+
+.presentation-player .reveal .diagram--solution-stack .solution-part {
+  transition:
+    opacity 0.35s ease,
+    filter 0.35s ease;
+}
+
+.presentation-player
+  .reveal
+  .diagram--solution-stack:has(.stack-step.current-fragment)
+  .solution-part {
+  opacity: 0.28;
+  filter: saturate(0.4);
+}
+
+.presentation-player
+  .reveal
+  .diagram--solution-stack:has(.stack-step--hardware.current-fragment)
+  .solution-part--hardware,
+.presentation-player
+  .reveal
+  .diagram--solution-stack:has(.stack-step--bits.current-fragment)
+  .solution-part--bits,
+.presentation-player
+  .reveal
+  .diagram--solution-stack:has(.stack-step--code.current-fragment)
+  .solution-part--code,
+.presentation-player
+  .reveal
+  .diagram--solution-stack:has(.stack-step--upper.current-fragment)
+  .solution-part--upper {
+  opacity: 1;
+  filter: brightness(1.1);
+}
+
+.presentation-player
+  .reveal
+  .diagram--solution-stack:has(.stack-step--upper.current-fragment)
+  .stack-layer-box--upper {
+  fill: #e8a0b8;
+}
+
 /* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_under_the_hood] */
 .presentation-player .reveal .slide-layout--hood {
   overflow: hidden;
@@ -1585,6 +2682,14 @@
   display: block;
 }
 
+.presentation-player .reveal .diagram--solution-stack > svg {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: min(72vh, 24rem);
+  margin-inline: auto;
+}
+
 .presentation-player .reveal .slide-layout--split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1613,6 +2718,27 @@
   pre.code:has(.rq-bold.current-fragment)
   .rq-bold:not(.current-fragment) {
   opacity: 0.42;
+}
+
+/* Syntax chips: highlight current, mute earlier steps. */
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .chip-stack--inline:has(.current-fragment)
+  .chip.visible:not(.current-fragment) {
+  opacity: 0.42 !important;
+  border-color: color-mix(in srgb, var(--rq-aqua) 30%, transparent);
+  color: var(--rq-cream);
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
+  .chip-stack--inline
+  .chip.current-fragment {
+  opacity: 1 !important;
+  border-color: var(--rq-aqua);
+  color: var(--rq-aqua);
 }
 
 /* Fill the viewport; no inner scroll on the syntax walkthrough. */
@@ -1701,6 +2827,23 @@
 .presentation-player
   .reveal
   section[data-slide-id="what-it-is"]
+  pre.code--pin:has(.rq-bold[data-fragment-index="5"].current-fragment)
+  .pin-body {
+  opacity: 0.42;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]:has(
+    .fragment[data-fragment-index="5"].current-fragment
+  )
+  .rq-secondary {
+  opacity: 0.42;
+}
+
+.presentation-player
+  .reveal
+  section[data-slide-id="what-it-is"]
   .slide-pane
   pre.code
   code {
@@ -1714,27 +2857,22 @@
   .what-it-is-tools {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0.55rem 0.7rem;
-  overflow: auto;
-  border-color: color-mix(in srgb, var(--rq-aqua) 42%, transparent);
-  background: color-mix(in srgb, black 32%, var(--rq-panel));
-}
-
-.presentation-player
-  .reveal
-  section[data-slide-id="what-it-is"]
-  .what-it-is-tools
-  .two-col {
   margin-top: 0;
-  gap: 0.65rem;
-  height: 100%;
+  padding: 0.55rem 0.7rem;
+  gap: 0.7rem;
+  overflow: auto;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  height: auto;
+  align-content: center;
+  align-items: center;
 }
 
 .presentation-player
   .reveal
   section[data-slide-id="what-it-is"]
   .what-it-is-tools
-  .two-col
   > div {
   min-width: 0;
 }
@@ -1744,17 +2882,7 @@
   section[data-slide-id="what-it-is"]
   .what-it-is-tools
   h3 {
-  margin: 0 0 0.28rem;
-}
-
-.presentation-player
-  .reveal
-  section[data-slide-id="what-it-is"]
-  .what-it-is-tools
-  .caption {
-  margin: 0.28rem 0 0;
-  font-size: 0.48em;
-  color: color-mix(in srgb, var(--rq-cream) 72%, transparent);
+  margin: 0 0 0.3rem;
 }
 
 .presentation-player .reveal .slide-layout--split > .slide-pane {
@@ -1766,13 +2894,116 @@
   overflow: auto;
 }
 
+/* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_exports] */
+.presentation-player .reveal .slide-layout--exports {
+  gap: 0.35rem;
+  overflow: hidden;
+}
+
+.presentation-player .reveal .slide-layout--exports > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.presentation-player .reveal .exports-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 0.85rem 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.presentation-player .reveal .exports-graph {
+  margin: 0;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(in srgb, black 42%, var(--rq-panel));
+}
+
+.presentation-player .reveal .exports-graph > .slide-asset--portrait {
+  max-height: min(68vh, 22rem);
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.presentation-player .reveal .exports-copy {
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 0;
+}
+
+.presentation-player .reveal .exports-copy > .body {
+  margin: 0;
+  max-width: none;
+  font-size: 0.62em;
+}
+
+.presentation-player .reveal .exports-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--rq-aqua) 28%, transparent);
+  background: color-mix(in srgb, black 28%, var(--rq-panel));
+}
+
+.presentation-player .reveal .exports-tip > .kicker {
+  margin: 0;
+}
+
+.presentation-player .reveal .exports-tip > .caption {
+  margin: 0;
+  font-size: 0.52em;
+}
+
+.presentation-player .reveal .exports-tip > .caption code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.95em;
+}
+
+.presentation-player .reveal .exports-tip > pre.code {
+  margin: 0;
+  font-size: 0.62em;
+}
+
+.presentation-player .reveal .exports-spec {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--rq-aqua);
+}
+
+.presentation-player .reveal .exports-spec .title-qr {
+  width: 4.2rem;
+  height: 4.2rem;
+  max-width: 4.2rem;
+  max-height: 4.2rem;
+  flex: 0 0 auto;
+  padding: 0.2em;
+}
+
+.presentation-player .reveal .exports-spec__label {
+  font-size: 0.52em;
+  font-weight: 600;
+}
+
 .presentation-player .reveal .slide-layout--split > .slide-pane h2 {
   font-size: 0.95em;
 }
 
 /* rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_for_agents] */
 .presentation-player .reveal .slide-layout--agents-bento {
-  gap: 0.45rem;
+  gap: 0.35rem;
   overflow: hidden;
 }
 
@@ -1782,24 +3013,28 @@
 }
 
 .presentation-player .reveal .slide-layout--agents-bento > .diagram {
-  flex: 0 0 auto;
+  flex: 1.618 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
-  max-height: 9.25rem;
+  min-height: 0;
+  max-height: none;
   overflow: hidden;
 }
 
 .presentation-player .reveal .slide-layout--agents-bento > .diagram svg {
   display: block;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   height: 100%;
-  max-height: 9.25rem;
-  margin-inline: auto;
+  max-width: 100%;
+  max-height: none;
 }
 
 .presentation-player .reveal .agents-bento {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  max-height: 38.2%;
   min-height: 0;
   width: 100%;
 }
@@ -1808,13 +3043,13 @@
   position: absolute;
   inset: 0;
   display: grid;
-  gap: 0.55rem;
+  gap: 0.45rem;
   min-height: 0;
   z-index: 1;
 }
 
 .presentation-player .reveal .agents-bento-phase--search {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
 }
 
 .presentation-player .reveal .agents-bento-phase--bench {
@@ -1823,7 +3058,7 @@
 
 .presentation-player .reveal .agents-bento-phase .bento-tile > pre.code,
 .presentation-player .reveal .agents-bento-phase .bento-tile > pre.code.code-wrapper {
-  font-size: 0.58em;
+  font-size: 0.48em;
 }
 
 .presentation-player .reveal .agents-bento-phase .bento-tile > pre.code.assertion-card {
@@ -1838,8 +3073,8 @@
 }
 
 .presentation-player .reveal .agents-bento-phase .bento-tile--click {
-  padding: 0.35rem 0.7rem 0.7rem;
-  gap: 0.35rem;
+  padding: 0.3rem 0.55rem 0.55rem;
+  gap: 0.25rem;
 }
 
 .presentation-player .reveal .agents-bento-phase .bento-tile--click > .code-label {
@@ -1849,8 +3084,8 @@
 .presentation-player .reveal .agents-bento-line {
   margin: 0;
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.58em;
-  line-height: 1.45;
+  font-size: 0.48em;
+  line-height: 1.35;
   color: var(--rq-cream);
   text-align: left;
 }
@@ -2102,6 +3337,11 @@
 @media (prefers-reduced-motion: reduce) {
   .presentation-player .reveal .fragment {
     transition: opacity 0.12s ease !important;
+  }
+
+  .presentation-player .reveal .stack-cell--split.stack-cell--reveal-split,
+  .presentation-player .reveal .stack-cell--reveal-split > .stack-layer.fragment {
+    transition: none;
   }
 }
 

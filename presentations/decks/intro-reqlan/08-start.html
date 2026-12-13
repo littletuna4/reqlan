@@ -1,8 +1,8 @@
 <section data-transition="none" class="bg-brand-panel" data-slide-id="start">
   <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] -->
-  <div class="slide-layout slide-layout--split">
-    <div class="slide-pane">
-      <h2>Get started</h2>
+  <div class="slide-layout slide-layout--copy slide-layout--start">
+    <h2>Get started</h2>
+    <div class="start-commands">
       <pre
         class="code"
         data-lang="txt"
@@ -10,28 +10,28 @@
 $ reqlan init
 Initialized reqlan base at &lt;root&gt;
 Marker: &lt;root&gt;/.reqlan</code></pre>
-    </div>
-    <div class="slide-pane">
       <pre
         class="code fragment fade-in"
         data-lang="txt"
       ><span class="code-label">after init</span><code class="language-plaintext" data-noescape>&lt;root&gt;/
-├── .reqlan/
+├── .reqlan/*.sqlite
 ├── .rqignore
-├── reqlan rq/
-│   └── …
-└── src/
-    └── …</code></pre>
-      <p class="chip fragment fade-in">IDE extension</p>
-      <p class="caption fragment fade-in">
-        A2 · specs beside the code · in-progress
-      </p>
+└── &lt;src… package.json…&gt;</code></pre>
     </div>
+    <figure class="slide-media fragment fade-in">
+      <img
+        class="slide-asset slide-asset--landscape"
+        src="../decks/intro-reqlan/assets/vsc-extension.png"
+        alt="VS Code marketplace: reqlan language support"
+        width="1891"
+        height="892"
+      />
+    </figure>
   </div>
   <aside class="notes">
     About 1.5 minutes. Stage card: commands stay on screen while you alt-tab to
-    the terminal. Run install and init live if you can; the tree matches a
-    typical layout with specs beside src. Mention the IDE extension under the
-    tree.
+    the terminal. Run install and init live if you can; the tree shows the
+    index, ignore file, and the rest of the project. Point at the marketplace
+    shot for the IDE extension.
   </aside>
 </section>

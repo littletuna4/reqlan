@@ -45,6 +45,11 @@
   color: #8ecdb8;
 }
 
+.inlineCode,
+.codeFence {
+  color: #8ecdb8;
+}
+
 .attribute {
   color: #e8a66a;
   font-weight: 600;

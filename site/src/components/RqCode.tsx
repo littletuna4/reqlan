@@ -20,6 +20,8 @@ const tokenStyles: Partial<Record<RqTokenType, string>> = {
   brace: styles.brace,
   punctuation: styles.punctuation,
   diagram: styles.diagram,
+  "inline-code": styles.inlineCode,
+  "code-fence": styles.codeFence,
 };
 
 function tokenClassName(type: RqTokenType, hasTooltip: boolean): string {

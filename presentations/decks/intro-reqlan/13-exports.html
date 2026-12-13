@@ -1,115 +1,64 @@
-<section
-  data-transition="fade"
-  class="bg-brand-panel"
-  data-slide-id="exports"
->
-  <div class="slide-layout slide-layout--split">
-    <div class="slide-pane">
-      <h2>Exports and the graph</h2>
-      <figure class="diagram fragment fade-in" aria-label="Requirement graph">
-        <svg viewBox="0 0 420 220" role="img" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <marker
-              id="exports-arrow"
-              markerWidth="8"
-              markerHeight="8"
-              refX="7"
-              refY="3"
-              orient="auto"
-            >
-              <path d="M0,0 L7,3 L0,6 Z" fill="#5ec8c8" />
-            </marker>
-          </defs>
-          <line
-            x1="105"
-            y1="72"
-            x2="210"
-            y2="52"
-            stroke="#5ec8c8"
-            stroke-width="2"
-            marker-end="url(#exports-arrow)"
-            opacity="0.85"
-          />
-          <line
-            x1="105"
-            y1="72"
-            x2="105"
-            y2="148"
-            stroke="#5ec8c8"
-            stroke-width="2"
-            marker-end="url(#exports-arrow)"
-            opacity="0.85"
-          />
-          <line
-            x1="210"
-            y1="52"
-            x2="315"
-            y2="72"
-            stroke="#5ec8c8"
-            stroke-width="2"
-            marker-end="url(#exports-arrow)"
-            opacity="0.85"
-          />
-          <line
-            x1="210"
-            y1="52"
-            x2="210"
-            y2="168"
-            stroke="#5ec8c8"
-            stroke-width="2"
-            marker-end="url(#exports-arrow)"
-            opacity="0.85"
-          />
-          <line
-            x1="105"
-            y1="148"
-            x2="210"
-            y2="168"
-            stroke="#5ec8c8"
-            stroke-width="2"
-            marker-end="url(#exports-arrow)"
-            opacity="0.85"
-          />
-          <circle cx="105" cy="72" r="28" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="105" y="76" text-anchor="middle" fill="#e8e2d8" font-size="11" font-family="JetBrains Mono, monospace">login</text>
-          <circle cx="210" cy="52" r="28" fill="#2a1814" stroke="#e8a0b8" stroke-width="2" />
-          <text x="210" y="56" text-anchor="middle" fill="#e8e2d8" font-size="9" font-family="JetBrains Mono, monospace">session</text>
-          <circle cx="315" cy="72" r="28" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="315" y="76" text-anchor="middle" fill="#e8e2d8" font-size="8" font-family="JetBrains Mono, monospace">refresh</text>
-          <circle cx="105" cy="148" r="28" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="105" y="152" text-anchor="middle" fill="#e8e2d8" font-size="9" font-family="JetBrains Mono, monospace">auth</text>
-          <circle cx="210" cy="168" r="28" fill="#2a1814" stroke="#5ec8c8" stroke-width="2" />
-          <text x="210" y="172" text-anchor="middle" fill="#e8e2d8" font-size="9" font-family="JetBrains Mono, monospace">tests</text>
-        </svg>
-      </figure>
-      <p class="caption fragment fade-in">This site is a reqlan export.</p>
-    </div>
-    <div class="slide-pane">
-      <div class="chip-stack fragment fade-in">
-        <p class="chip chip--active">static HTML</p>
-        <p class="chip">md</p>
-        <p class="chip">json</p>
-      </div>
-      <a
-        class="fragment fade-in"
-        href="https://reqlan.com/spec"
-        target="_blank"
-        rel="noopener noreferrer"
-        style="display: block; margin-top: 0.75rem; text-align: center"
-      >
+<section data-transition="fade" class="bg-brand-panel" data-slide-id="exports">
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_exports] -->
+  <div class="slide-layout slide-layout--copy slide-layout--exports">
+    <h2>Exports and the graph</h2>
+    <div class="exports-split">
+      <figure class="slide-media exports-graph fragment fade-in" data-fragment-index="0">
         <img
-          class="title-qr"
-          src="../assets/reqlan-qr.svg"
-          alt="QR code for reqlan.com/spec"
-          width="140"
-          height="140"
+          class="slide-asset slide-asset--portrait"
+          src="../decks/intro-reqlan/assets/graph.png"
+          alt="Force-directed requirement graph from an HTML export"
+          width="1118"
+          height="1221"
         />
-      </a>
+      </figure>
+      <div class="slide-copy exports-copy">
+        <p class="body fragment fade-in" data-fragment-index="1">
+          Same index the checker uses — exported as a static site.
+        </p>
+        <div
+          class="chip-stack chip-stack--inline fragment fade-in"
+          data-fragment-index="1"
+        >
+          <p class="chip chip--active">static HTML</p>
+          <p class="chip">md</p>
+          <p class="chip">json</p>
+        </div>
+        <div class="exports-tip fragment fade-in" data-fragment-index="2">
+          <p class="kicker">Tip</p>
+          <p class="caption">
+            Slice with attributes —
+            <code class="rq-tok rq-tok-attribute">@docs</code> in,
+            <code class="rq-tok rq-tok-attribute">@secret</code> out.
+          </p>
+          <pre
+            class="code"
+            data-lang="txt"
+          ><span class="code-label">filter</span><code class="language-plaintext" data-trim data-noescape>$ reqlan export html --filter has:docs
+$ reqlan export html --filter -has:secret</code></pre>
+        </div>
+        <a
+          class="exports-spec fragment fade-in"
+          data-fragment-index="3"
+          href="https://reqlan.com/spec"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            class="title-qr"
+            src="../assets/reqlan-qr.svg"
+            alt="QR code for reqlan.com/spec"
+            width="96"
+            height="96"
+          />
+          <span class="exports-spec__label">reqlan.com/spec</span>
+        </a>
+      </div>
     </div>
   </div>
   <aside class="notes">
-    2 minutes. CUT FOR 20 MINUTES. The graph is the same index the checker uses,
-  exported to static HTML, Markdown, or JSON. Point at reqlan.com/spec as a live
-    example if you have network.
+    2 minutes. CUT FOR 20 MINUTES. Graph shot is a real HTML export. Formats:
+    HTML, Markdown, JSON. Tip: tag with @docs / @secret and slice via --filter
+    (same search filter syntax). Point at reqlan.com/spec if you have network.
   </aside>
 </section>

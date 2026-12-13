@@ -1,50 +1,132 @@
 <section data-transition="fade" class="bg-brand-panel" data-slide-id="stack">
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_stack] -->
   <div class="slide-layout slide-layout--copy slide-layout--stack">
     <h2>The abstraction-verification stack</h2>
     <p class="caption">
       hardware → machine → assembly → IL → languages →
       <strong>specification</strong>
     </p>
-    <table class="compare-table compare-table--matrix compare-table--cards">
-      <thead>
-        <tr>
-          <th scope="col"></th>
-          <th scope="col" class="fragment fade-in" data-fragment-index="0">
-            Structural coherence
-          </th>
-          <th scope="col" class="fragment fade-in" data-fragment-index="1">
-            Logical accuracy
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">languages</th>
-          <td class="fragment fade-in" data-fragment-index="0">
-            compiler / types 🤖
-          </td>
-          <td class="fragment fade-in" data-fragment-index="1">tests 🤖</td>
-        </tr>
-        <tr class="fragment fade-in" data-fragment-index="2">
-          <th scope="row">specification</th>
-          <td>
+    <div class="stack-quadrant" role="table" aria-label="Verification by layer">
+      <div class="stack-quadrant__corner" aria-hidden="true"></div>
+      <div
+        class="stack-quadrant__col fragment fade-in"
+        data-fragment-index="0"
+        role="columnheader"
+      >
+        Structural coherence
+      </div>
+      <div
+        class="stack-quadrant__col fragment fade-in"
+        data-fragment-index="1"
+        role="columnheader"
+      >
+        Logical/semantic accuracy
+      </div>
+
+      <div class="stack-quadrant__row" role="rowheader">implementation</div>
+      <div
+        class="stack-cell fragment fade-in"
+        data-fragment-index="0"
+        role="cell"
+      >
+        <div class="stack-cell__tool">compiler / types</div>
+        <div class="stack-cell__owner" title="deterministic / mechanical">
+          <span aria-hidden="true">🤖</span>
+          <span class="visually-hidden">deterministic</span>
+        </div>
+      </div>
+      <div
+        class="stack-cell stack-cell--split fragment fade-in"
+        data-fragment-index="1"
+        role="cell"
+      >
+        <div class="stack-layer">
+          <div class="stack-cell__tool">tests</div>
+          <div class="stack-cell__owner" title="deterministic / mechanical">
+            <span aria-hidden="true">🤖</span>
+            <span class="visually-hidden">deterministic</span>
+          </div>
+        </div>
+        <div class="stack-layer stack-layer--open">
+          <div class="stack-cell__tool">developer acceptance</div>
+          <div
+            class="stack-cell__owner stack-cell__owner--human"
+            title="human required"
+          >
+            <span aria-hidden="true">🥸</span>
+            <span class="visually-hidden">human required</span>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="stack-quadrant__row fragment fade-in"
+        data-fragment-index="2"
+        role="rowheader"
+      >
+        specification
+      </div>
+      <div
+        class="stack-cell stack-cell--split stack-cell--reveal-split fragment fade-in"
+        data-fragment-index="2"
+        role="cell"
+      >
+        <div class="stack-layer fragment fade-in" data-fragment-index="3">
+          <div class="stack-cell__tool">
+            <span class="stack-layer__label">with reqlan</span>
+            graph / links
+          </div>
+          <div class="stack-cell__owner" title="deterministic / mechanical">
             <span class="stack-rq" title="reqlan">
-              <img src="../assets/logo.svg" alt="reqlan" width="22" height="22" />
+              <img
+                src="../assets/logo.svg"
+                alt="reqlan"
+                width="22"
+                height="22"
+              />
             </span>
-            graph / links 🤖
-          </td>
-          <td class="is-open">customer/developer acceptance 🥸</td>
-        </tr>
-      </tbody>
-    </table>
+            <span aria-hidden="true">🤖</span>
+            <span class="visually-hidden">deterministic</span>
+          </div>
+        </div>
+        <div class="stack-layer stack-layer--open">
+          <div class="stack-cell__tool">
+            <span class="stack-layer__label">with markdown</span>
+            prose / headings
+          </div>
+          <div
+            class="stack-cell__owner stack-cell__owner--human"
+            title="human required"
+          >
+            <span aria-hidden="true">🥸</span>
+            <span class="visually-hidden">human required</span>
+          </div>
+        </div>
+      </div>
+      <div
+        class="stack-cell stack-cell--open fragment fade-in"
+        data-fragment-index="2"
+        role="cell"
+      >
+        <div class="stack-cell__tool">customer acceptance</div>
+        <div
+          class="stack-cell__owner stack-cell__owner--human"
+          title="human required"
+        >
+          <span aria-hidden="true">🥸</span>
+          <span class="visually-hidden">human required</span>
+        </div>
+      </div>
+    </div>
     <p class="stack-key fragment fade-in" data-fragment-index="2">
       <span><span aria-hidden="true">🤖</span> deterministic / mechanical</span>
       <span><span aria-hidden="true">🥸</span> human required</span>
     </p>
   </div>
   <aside class="notes">
-    2 minutes. CUT FOR 20 MINUTES. Stack is the setup. Structural checks land
-    first, then logical accuracy. Spec row: graph is checkable via reqlan; right
-    system is open judgment.
+    2 minutes. CUT FOR 20 MINUTES. Structural first, then logical. Spec row:
+    markdown is human-only; reqlan lands next for graph / links. Languages
+    logical splits tests from developer acceptance; customer acceptance stays
+    open on the spec row.
   </aside>
 </section>

@@ -2,6 +2,8 @@
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".slide_opener]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_presenter_card]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave]
+// rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_problem]
+// rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_what_developers_do]
 // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".vanilla_reveal_deck]
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -53,7 +55,7 @@ describe("presentation deck schema", () => {
       "11-demo-cart.html",
       "12-demo-rename.html",
       "12-demo-check.html",
-      "16-limits.html",
+      "16-whats-next.html",
       "13-exports.html",
       "14-for-agents.html",
       "15-adoption.html",
@@ -65,7 +67,7 @@ describe("presentation deck schema", () => {
       html,
       /data-slide-id="what-it-is"[\s\S]*cart\.js[\s\S]*rq:\[&quot;\.\/cart\.rq&quot;\.cart_total\]/,
     );
-    assert.match(html, /data-slide-id="problem"[\s\S]*assertion-card/);
+    assert.match(html, /data-slide-id="problem"[\s\S]*diagram--plot/);
     assert.match(
       html,
       /data-slide-id="demo-cart"[\s\S]*slide-layout--demo-bento[\s\S]*demo-bento[\s\S]*bento-tile--term bento-tile--focus bento-tile--ok[\s\S]*No issues\./,
@@ -87,12 +89,54 @@ describe("presentation deck schema", () => {
     assert.match(html, /data-slide-id="thank-you"[\s\S]*Thank you\./);
   });
 
+  it("strikes write-code on what-developers-do", () => {
+    // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_what_developers_do]
+    const html = introHtml();
+    assert.match(
+      html,
+      /data-slide-id="what-developers-do"[\s\S]*slide-rows--two-col[\s\S]*slide-row--strikeable[\s\S]*Write\/Refactor\/Merge code[\s\S]*slide-row__strike fragment custom[\s\S]*developers-unsplash[\s\S]*photo-1498050108023-c5249f4df085/,
+    );
+    const theme = readFileSync(
+      join(process.cwd(), "..", "presentations", "player", "theme.css"),
+      "utf8",
+    );
+    const player = readFileSync(
+      join(process.cwd(), "src", "styles", "reveal-player.css"),
+      "utf8",
+    );
+    assert.match(theme, /\.slide-row__strike\.visible/);
+    assert.match(player, /\.slide-row__strike\.visible/);
+  });
+
+  it("lays out the intro stack quadrant", () => {
+    // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_stack]
+    const html = introHtml();
+    assert.match(
+      html,
+      /data-slide-id="stack"[\s\S]*stack-quadrant[\s\S]*Structural coherence[\s\S]*Logical accuracy[\s\S]*stack-cell--split[\s\S]*developer acceptance[\s\S]*with reqlan[\s\S]*with markdown[\s\S]*stack-cell__owner/,
+    );
+    assert.match(html, /data-fragment-index="3"[\s\S]*with reqlan/);
+    assert.match(html, /stack-cell--reveal-split/);
+    const theme = readFileSync(
+      join(process.cwd(), "..", "presentations", "player", "theme.css"),
+      "utf8",
+    );
+    const player = readFileSync(
+      join(process.cwd(), "src", "styles", "reveal-player.css"),
+      "utf8",
+    );
+    assert.match(theme, /\.stack-quadrant\b/);
+    assert.match(player, /\.stack-quadrant\b/);
+    assert.match(theme, /\.stack-cell--reveal-split\b/);
+    assert.match(player, /\.stack-cell--reveal-split\b/);
+  });
+
   it("lays out the intro thank-you slide", () => {
     // rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_thank_you_card]
     const html = introHtml();
     assert.match(
       html,
-      /data-slide-id="thank-you"[\s\S]*slide-layout--title-flip[\s\S]*title-card--actions[\s\S]*ed-sticker\.svg[\s\S]*action-bento[\s\S]*reqlan\.com[\s\S]*★ star[\s\S]*issues[\s\S]*marketplace\.visualstudio\.com[\s\S]*rate · install[\s\S]*presenter-card[\s\S]*anthony-cerqui\.png[\s\S]*LinkedIn[\s\S]*tony\.is-a\.dev[\s\S]*thank-you-main[\s\S]*Thank you\.[\s\S]*thank-you-qr[\s\S]*reqlan-qr\.svg/,
+      /data-slide-id="thank-you"[\s\S]*slide-layout--title-flip[\s\S]*title-card--actions[\s\S]*ed-sticker\.svg[\s\S]*action-bento[\s\S]*reqlan\.com[\s\S]*★ star[\s\S]*issues[\s\S]*marketplace\.visualstudio\.com[\s\S]*VS Code[\s\S]*rate · install[\s\S]*certs\/assessment\/[\s\S]*cert quiz[\s\S]*presenter-card[\s\S]*anthony-cerqui\.png[\s\S]*LinkedIn[\s\S]*tony\.is-a\.dev[\s\S]*thank-you-main[\s\S]*Thank you\.[\s\S]*thank-you-qr[\s\S]*reqlan-qr\.svg/,
     );
   });
 

@@ -1,26 +1,476 @@
-<section data-transition="fade" class="bg-brand-panel" data-slide-id="agents-why">
+<section
+  data-transition="fade"
+  class="bg-brand-panel"
+  data-slide-id="agents-why"
+>
+  <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_agents_why] -->
   <!-- rq:["../../../reqlan rq/marketing_and_media/tutorials.rq".intro_assertion_weave] -->
-  <div class="slide-layout slide-layout--copy">
+  <div class="slide-layout slide-layout--copy slide-layout--solution-stack">
     <h2>Agents know the how. They need the why.</h2>
-    <figure class="diagram" aria-label="Context window: most space is implementation; a small slice is the why">
-      <svg viewBox="0 0 520 90" role="img" xmlns="http://www.w3.org/2000/svg">
-        <title>Agent context window</title>
-        <rect x="8" y="24" width="504" height="40" rx="8" fill="#1c0f0d" stroke="#5ec8c866" stroke-width="1.5" />
-        <rect x="12" y="28" width="388" height="32" rx="6" fill="#4a3a32" />
-        <rect x="404" y="28" width="104" height="32" rx="6" fill="#3a8a8a" stroke="#5ec8c8" stroke-width="1.5" />
-        <text x="206" y="49" fill="#e8e2d8" font-size="14" text-anchor="middle" font-family="IBM Plex Sans, sans-serif">implementation detail</text>
-        <text x="456" y="49" fill="#e8e2d8" font-size="14" font-weight="600" text-anchor="middle" font-family="IBM Plex Sans, sans-serif">the why</text>
+    <figure
+      class="diagram diagram--solution-stack"
+      aria-label="One solution composed of seven parts; who builds each part; mechanical tools split into utility versus everyday visibility"
+    >
+      <svg viewBox="0 0 760 435" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>
+          Solution parts · builders · mechanical utility vs visibility
+        </title>
+        <g
+          font-family="IBM Plex Sans, sans-serif"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <!-- Left: vertical SOLUTION label + nested parts -->
+          <g class="solution-whole">
+            <rect
+              x="4"
+              y="0"
+              width="190"
+              height="435"
+              rx="10"
+              fill="#1c0f0d"
+              stroke="#5ec8c8"
+              stroke-width="2"
+            />
+            <rect x="4" y="0" width="28" height="435" rx="10" fill="#2a403f" />
+            <rect x="20" y="0" width="12" height="435" fill="#2a403f" />
+            <text
+              transform="translate(18 218) rotate(-90)"
+              text-anchor="middle"
+              fill="#5ec8c8"
+              font-size="14"
+              font-weight="700"
+              letter-spacing="0.16em"
+            >
+              SOLUTION
+            </text>
+
+            <g stroke="#5ec8c833" stroke-width="1">
+              <line x1="42" y1="62" x2="182" y2="62" />
+              <line x1="42" y1="124" x2="182" y2="124" />
+              <line x1="42" y1="186" x2="182" y2="186" />
+              <line x1="42" y1="248" x2="182" y2="248" />
+              <line x1="42" y1="310" x2="182" y2="310" />
+              <line x1="42" y1="372" x2="182" y2="372" />
+            </g>
+
+            <g
+              class="solution-part solution-part--upper"
+              font-size="13"
+              font-weight="600"
+            >
+              <circle
+                class="stack-layer-box--upper"
+                cx="50"
+                cy="31"
+                r="3.5"
+                fill="#5ec8c8"
+              />
+              <text x="62" y="36" fill="#e8e2d8">problem</text>
+            </g>
+            <g
+              class="solution-part solution-part--upper"
+              font-size="13"
+              font-weight="600"
+            >
+              <circle
+                class="stack-layer-box--upper"
+                cx="50"
+                cy="93"
+                r="3.5"
+                fill="#5ec8c8"
+              />
+              <text x="62" y="98" fill="#e8e2d8">ideation / alpha</text>
+            </g>
+            <g
+              class="solution-part solution-part--upper"
+              font-size="13"
+              font-weight="600"
+            >
+              <circle
+                class="stack-layer-box--upper"
+                cx="50"
+                cy="155"
+                r="3.5"
+                fill="#5ec8c8"
+              />
+              <text x="62" y="160" fill="#e8e2d8">requirements</text>
+            </g>
+            <g
+              class="solution-part solution-part--upper"
+              font-size="13"
+              font-weight="600"
+            >
+              <circle
+                class="stack-layer-box--upper"
+                cx="50"
+                cy="217"
+                r="3.5"
+                fill="#5ec8c8"
+              />
+              <text x="62" y="222" fill="#e8e2d8">application spec</text>
+            </g>
+            <g
+              class="solution-part solution-part--code"
+              font-size="13"
+              font-weight="600"
+            >
+              <circle cx="50" cy="279" r="3.5" fill="#5ec8c8" />
+              <text x="62" y="284" fill="#e8e2d8">application code</text>
+            </g>
+            <g
+              class="solution-part solution-part--bits"
+              font-size="13"
+              font-weight="600"
+            >
+              <circle cx="50" cy="341" r="3.5" fill="#5ec8c8" />
+              <text x="62" y="346" fill="#e8e2d8">bit flipping</text>
+            </g>
+            <g
+              class="solution-part solution-part--hardware"
+              font-size="13"
+              font-weight="600"
+            >
+              <circle cx="50" cy="403" r="3.5" fill="#5ec8c8" />
+              <text x="62" y="408" fill="#e8e2d8">enabling hardware</text>
+            </g>
+          </g>
+
+          <!-- Column headers -->
+          <g
+            fill="#c4b8a8"
+            font-size="11"
+            font-weight="600"
+            letter-spacing="0.04em"
+          >
+            <text x="210" y="14">WHO BUILDS</text>
+            <text x="410" y="14">MECHANICAL</text>
+            <text x="410" y="30" fill="#5ec8c8" font-size="10">
+              tools / utility
+            </text>
+            <text x="568" y="30" fill="#5ec8c8" font-size="10">
+              everyday visibility
+            </text>
+          </g>
+          <line
+            x1="410"
+            y1="36"
+            x2="748"
+            y2="36"
+            stroke="#5ec8c844"
+            stroke-width="1"
+          />
+
+          <g
+            class="fragment fade-in stack-step stack-step--hardware"
+            data-fragment-index="0"
+          >
+            <rect
+              x="206"
+              y="385"
+              width="188"
+              height="38"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c866"
+              stroke-width="1.25"
+            />
+            <text
+              x="216"
+              y="402"
+              fill="#5ec8c8"
+              font-size="12"
+              font-weight="600"
+            >
+              lithography · HW eng (CAD)
+            </text>
+            <text x="216" y="416" fill="#c4b8a8" font-size="10">
+              built once, reused everywhere
+            </text>
+            <rect
+              x="404"
+              y="385"
+              width="148"
+              height="38"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c866"
+              stroke-width="1.25"
+            />
+            <text
+              x="414"
+              y="409"
+              fill="#e8e2d8"
+              font-size="12"
+              font-weight="600"
+            >
+              useful already
+            </text>
+            <rect
+              x="562"
+              y="385"
+              width="186"
+              height="38"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c866"
+              stroke-width="1.25"
+            />
+            <text
+              x="572"
+              y="402"
+              fill="#e8e2d8"
+              font-size="12"
+              font-weight="600"
+            >
+              low visibility
+            </text>
+            <text x="572" y="416" fill="#c4b8a8" font-size="10">
+              amortised/abstracted/automated
+            </text>
+          </g>
+
+          <g
+            class="fragment fade-in stack-step stack-step--bits"
+            data-fragment-index="1"
+          >
+            <rect
+              x="206"
+              y="323"
+              width="188"
+              height="38"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c866"
+              stroke-width="1.25"
+            />
+            <text
+              x="216"
+              y="340"
+              fill="#5ec8c8"
+              font-size="12"
+              font-weight="600"
+            >
+              low-level compilers
+            </text>
+            <text x="216" y="354" fill="#c4b8a8" font-size="10">
+              mechanical syntax helped
+            </text>
+            <rect
+              x="404"
+              y="323"
+              width="148"
+              height="38"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c866"
+              stroke-width="1.25"
+            />
+            <text
+              x="414"
+              y="347"
+              fill="#e8e2d8"
+              font-size="12"
+              font-weight="600"
+            >
+              useful already
+            </text>
+            <rect
+              x="562"
+              y="323"
+              width="186"
+              height="38"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c866"
+              stroke-width="1.25"
+            />
+            <text
+              x="572"
+              y="340"
+              fill="#e8e2d8"
+              font-size="12"
+              font-weight="600"
+            >
+              low visibility
+            </text>
+            <text x="572" y="354" fill="#c4b8a8" font-size="10">
+              amortised/abstracted/automated
+            </text>
+          </g>
+
+          <g
+            class="fragment fade-in stack-step stack-step--code"
+            data-fragment-index="2"
+          >
+            <rect
+              x="206"
+              y="261"
+              width="188"
+              height="38"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c866"
+              stroke-width="1.25"
+            />
+            <text
+              x="216"
+              y="278"
+              fill="#5ec8c8"
+              font-size="12"
+              font-weight="600"
+            >
+              humans → increasingly LLMs
+            </text>
+            <text x="216" y="292" fill="#c4b8a8" font-size="10">
+              frameworks, libraries, syntax
+            </text>
+            <rect
+              x="404"
+              y="261"
+              width="148"
+              height="38"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c866"
+              stroke-width="1.25"
+            />
+            <text
+              x="414"
+              y="285"
+              fill="#e8e2d8"
+              font-size="12"
+              font-weight="600"
+            >
+              useful already
+            </text>
+            <rect
+              x="562"
+              y="261"
+              width="186"
+              height="38"
+              rx="6"
+              fill="#2a1814"
+              stroke="#5ec8c866"
+              stroke-width="1.25"
+            />
+            <text
+              x="572"
+              y="278"
+              fill="#e8e2d8"
+              font-size="12"
+              font-weight="600"
+            >
+              less visible
+            </text>
+            <text x="572" y="292" fill="#c4b8a8" font-size="10">
+              humans use 📉; agent use 📈
+            </text>
+          </g>
+
+          <g
+            class="fragment fade-in stack-step stack-step--upper"
+            data-fragment-index="3"
+          >
+            <rect
+              x="36"
+              y="8"
+              width="150"
+              height="224"
+              rx="6"
+              fill="none"
+              stroke="#e8a0b8"
+              stroke-width="2"
+            />
+            <rect
+              x="206"
+              y="46"
+              width="188"
+              height="186"
+              rx="6"
+              fill="#2a1814"
+              stroke="#e8a0b8"
+              stroke-width="1.5"
+            />
+            <text
+              x="216"
+              y="120"
+              fill="#e8a0b8"
+              font-size="13"
+              font-weight="600"
+            >
+              write the why / alpha /
+            </text>
+            <text
+              x="216"
+              y="140"
+              fill="#e8a0b8"
+              font-size="13"
+              font-weight="600"
+            >
+              problem insight down
+            </text>
+            <text x="216" y="166" fill="#c4b8a8" font-size="11">
+              scarce context · not compiler-known
+            </text>
+            <rect
+              x="404"
+              y="46"
+              width="148"
+              height="186"
+              rx="6"
+              fill="#2a1814"
+              stroke="#e8a0b8"
+              stroke-width="1.5"
+            />
+            <text
+              x="414"
+              y="120"
+              fill="#e8a0b8"
+              font-size="13"
+              font-weight="600"
+            >
+              room for tools
+            </text>
+            <text x="414" y="146" fill="#c4b8a8" font-size="11">
+              utility still thin
+            </text>
+            <text x="414" y="164" fill="#c4b8a8" font-size="11">up here</text>
+            <rect
+              x="562"
+              y="46"
+              width="186"
+              height="186"
+              rx="6"
+              fill="#2a1814"
+              stroke="#e8a0b8"
+              stroke-width="1.5"
+            />
+            <text
+              x="572"
+              y="120"
+              fill="#e8a0b8"
+              font-size="13"
+              font-weight="600"
+            >
+              limited penetration
+            </text>
+            <text x="572" y="146" fill="#c4b8a8" font-size="11">
+              everyday interaction
+            </text>
+            <text x="572" y="164" fill="#c4b8a8" font-size="11">
+              barely reaches the why
+            </text>
+          </g>
+        </g>
       </svg>
     </figure>
-    <p class="caption">great at the how · starved of the why</p>
-    <p class="body fragment fade-in">
-      Spend context on what the compiler can't tell you.
-    </p>
-    <p class="body fragment fade-in">
-      Once the specification is detailed, the code you want is cheap.
-    </p>
   </div>
   <aside class="notes">
-    2 minutes. Echo A1 without a pip or assertion card. Context window is mostly how; the why is a thin slice. Two fragment lines land the opportunity.
+    2 minutes. Left: SOLUTION parts. Middle: who builds. Right: mechanical split
+    — tools/utility vs everyday visibility/interaction. Lower stack: useful
+    already, but less visible (amortised; at app-code, LLMs). Upper band:
+    utility still thin, everyday interaction barely reaches the why — write the
+    insight down.
   </aside>
 </section>

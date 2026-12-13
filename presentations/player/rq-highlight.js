@@ -35,7 +35,7 @@ export function tokenizeRq(code) {
 export function tokenizeRqSpans(code) {
     const spans = [];
     let offset = 0;
-    let inBlockComment = false;
+    let state = { inBlockComment: false, inCodeFence: false };
     while (offset < code.length) {
         let lineEnd = offset;
         while (lineEnd < code.length &&
@@ -44,8 +44,8 @@ export function tokenizeRqSpans(code) {
             lineEnd += 1;
         }
         const line = code.slice(offset, lineEnd);
-        const { tokens, inBlockComment: nextBlock } = tokenizeLine(line, inBlockComment);
-        inBlockComment = nextBlock;
+        const { tokens, state: nextState } = tokenizeLine(line, state);
+        state = nextState;
         for (const token of tokens) {
             spans.push({
                 ...token,
@@ -57,8 +57,12 @@ export function tokenizeRqSpans(code) {
         if (offset !== lineEnd) {
             throw new Error("rq-highlight line offset drift");
         }
-        // Newlines inside an open /* */ stay comment-typed so span coverage matches Rust.
-        const breakType = inBlockComment ? "comment" : "plain";
+        // Newlines inside open /* */ or ``` fences stay typed so span coverage matches Rust.
+        const breakType = state.inBlockComment
+            ? "comment"
+            : state.inCodeFence
+                ? "code-fence"
+                : "plain";
         if (code[offset] === "\r") {
             spans.push({
                 type: breakType,
@@ -80,8 +84,56 @@ export function tokenizeRqSpans(code) {
     }
     return spans;
 }
-function tokenizeLine(line, inBlockComment) {
-    if (inBlockComment) {
+const CODE_FENCE_TOOLTIP = "Code fence — opaque multi-line example; not parsed as reqlan";
+function tokenizeLine(line, state) {
+    if (state.inCodeFence) {
+        const indent = line.match(/^[ \t]*/)?.[0] ?? "";
+        const content = line.slice(indent.length);
+        if (content.startsWith("```")) {
+            // Closing fence: indent + ``` are inside the Rust CodeFence token; rest is not.
+            const fenceEnd = indent.length + 3;
+            const tokens = [
+                {
+                    type: "code-fence",
+                    text: line.slice(0, fenceEnd),
+                    tooltip: CODE_FENCE_TOOLTIP,
+                },
+            ];
+            const rest = line.slice(fenceEnd);
+            if (rest) {
+                const restIndent = rest.match(/^\s*/)?.[0] ?? "";
+                const restContent = rest.slice(restIndent.length);
+                if (restIndent) {
+                    tokens.push({ type: "plain", text: restIndent });
+                }
+                if (restContent) {
+                    tokens.push(...scanInline(restContent, {
+                        atLineStart: restIndent.length === 0,
+                        inBlock: true,
+                        inList: false,
+                        importLine: false,
+                    }));
+                }
+            }
+            return {
+                tokens,
+                state: { inBlockComment: false, inCodeFence: false },
+            };
+        }
+        return {
+            tokens: line
+                ? [
+                    {
+                        type: "code-fence",
+                        text: line,
+                        tooltip: CODE_FENCE_TOOLTIP,
+                    },
+                ]
+                : [],
+            state: { inBlockComment: false, inCodeFence: true },
+        };
+    }
+    if (state.inBlockComment) {
         // Whole line is comment body (including leading indent) until */.
         const close = line.indexOf("*/");
         if (close < 0) {
@@ -95,7 +147,7 @@ function tokenizeLine(line, inBlockComment) {
                         },
                     ]
                     : [],
-                inBlockComment: true,
+                state: { inBlockComment: true, inCodeFence: false },
             };
         }
         const commentText = line.slice(0, close + 2);
@@ -122,7 +174,10 @@ function tokenizeLine(line, inBlockComment) {
                 }));
             }
         }
-        return { tokens: closed, inBlockComment: false };
+        return {
+            tokens: closed,
+            state: { inBlockComment: false, inCodeFence: false },
+        };
     }
     const indent = line.match(/^\s*/)?.[0] ?? "";
     const content = line.slice(indent.length);
@@ -131,7 +186,7 @@ function tokenizeLine(line, inBlockComment) {
         tokens.push({ type: "plain", text: indent });
     }
     if (!content) {
-        return { tokens, inBlockComment };
+        return { tokens, state };
     }
     // Align with Rust/Langium: // and /* */, not markdown # headings.
     if (content.startsWith("//")) {
@@ -140,7 +195,7 @@ function tokenizeLine(line, inBlockComment) {
             text: content,
             tooltip: "Comment — not part of the requirement",
         });
-        return { tokens, inBlockComment: false };
+        return { tokens, state: { inBlockComment: false, inCodeFence: false } };
     }
     if (content.startsWith("/*")) {
         const close = content.indexOf("*/");
@@ -150,7 +205,7 @@ function tokenizeLine(line, inBlockComment) {
                 text: content,
                 tooltip: "Comment — not part of the requirement",
             });
-            return { tokens, inBlockComment: true };
+            return { tokens, state: { inBlockComment: true, inCodeFence: false } };
         }
         tokens.push({
             type: "comment",
@@ -166,7 +221,36 @@ function tokenizeLine(line, inBlockComment) {
                 importLine: false,
             }));
         }
-        return { tokens, inBlockComment: false };
+        return { tokens, state: { inBlockComment: false, inCodeFence: false } };
+    }
+    // Line-start triple backticks open a CODE_FENCE (mid-line ``` is prose).
+    if (content.startsWith("```")) {
+        const afterOpen = content.slice(3);
+        const sameLineClose = afterOpen.indexOf("```");
+        if (sameLineClose >= 0) {
+            const fenceLen = 3 + sameLineClose + 3;
+            tokens.push({
+                type: "code-fence",
+                text: content.slice(0, fenceLen),
+                tooltip: CODE_FENCE_TOOLTIP,
+            });
+            const rest = content.slice(fenceLen);
+            if (rest) {
+                tokens.push(...scanInline(rest, {
+                    atLineStart: false,
+                    inBlock: indent.length > 0,
+                    inList: false,
+                    importLine: false,
+                }));
+            }
+            return { tokens, state: { inBlockComment: false, inCodeFence: false } };
+        }
+        tokens.push({
+            type: "code-fence",
+            text: content,
+            tooltip: CODE_FENCE_TOOLTIP,
+        });
+        return { tokens, state: { inBlockComment: false, inCodeFence: true } };
     }
     tokens.push(...scanInline(content, {
         atLineStart: true,
@@ -174,7 +258,7 @@ function tokenizeLine(line, inBlockComment) {
         inList: false,
         importLine: false,
     }));
-    return { tokens, inBlockComment: false };
+    return { tokens, state: { inBlockComment: false, inCodeFence: false } };
 }
 /** True when `offset` sits inside a complete same-line `"..."`, `'...'`, or `` `...` ``. */
 function isInsideLineFence(line, offset) {
@@ -333,6 +417,15 @@ function scanToken(text, context) {
             }),
         },
         {
+            // Opaque INLINE_CODE — same shape as Rust match_inline_code (non-empty, no newline).
+            match: /^`[^`\n]+`/,
+            build: (value) => ({
+                type: "inline-code",
+                text: value,
+                tooltip: "Inline code — opaque example text",
+            }),
+        },
+        {
             match: /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/,
             build: (value) => ({
                 type: "string",
@@ -380,7 +473,7 @@ function scanToken(text, context) {
             },
         },
         {
-            match: /^[^\s\w"@\[{}\],:.\-→─└]+/,
+            match: /^[^\s\w"`'@\[{}\],:.\-→─└]+/,
             build: (value) => ({
                 type: context.inBlock ? "body" : "plain",
                 text: value,
@@ -465,8 +558,7 @@ export function highlightRqHtml(code) {
         if (token.type === "plain") {
             return text;
         }
-        const kind = token.type === "file-ref" ? "file-ref" : token.type;
-        return `<span class="rq-tok rq-tok-${kind}">${text}</span>`;
+        return `<span class="rq-tok rq-tok-${token.type}">${text}</span>`;
     })
         .join("");
 }
