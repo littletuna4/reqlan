@@ -75,3 +75,4 @@ packages/extension/bin/
 
 /export/
 /reqlan-export/
+.reqlan/serve-cache/
