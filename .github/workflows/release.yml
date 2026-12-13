@@ -61,8 +61,6 @@ jobs:
       - name: Setup pnpm
         if: steps.pending.outputs.has_pending == 'true'
         uses: pnpm/action-setup@v4
-        with:
-          version: 12.10.1
 
       - name: Setup Node
         if: steps.pending.outputs.has_pending == 'true'

@@ -20,7 +20,7 @@ rustup default stable
 
 if ! command -v pnpm >/dev/null 2>&1; then
   corepack enable
-  corepack prepare pnpm@12.10.1 --activate
+  corepack prepare pnpm@12.28.0 --activate
 fi
 
 # Prefer the Node that owns pnpm. The agent runtime can shadow `node` on PATH.

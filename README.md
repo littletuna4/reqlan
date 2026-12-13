@@ -116,7 +116,7 @@ More examples:
 
 ## Contributing
 
-The workspace uses pnpm 12.10.1, Node 20.10 or later, and a stable Rust toolchain.
+The workspace uses pnpm 12.28.0, Node 20.10 or later, and a stable Rust toolchain.
 
 ```bash
 pnpm install --frozen-lockfile

@@ -196,7 +196,7 @@ jobs:
       - pwsh: |
           $ErrorActionPreference = "Stop"
           corepack enable
-          corepack prepare pnpm@12.10.1 --activate
+          corepack prepare pnpm@12.28.0 --activate
           node --version
           pnpm --version
           $store = (pnpm store path).Trim()
