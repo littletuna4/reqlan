@@ -1,5 +1,11 @@
 # site
 
+## 0.26.1
+
+### Patch Changes
+
+- 5595feb: fix build and ci issues.
+
 ## 0.26.0
 
 ### Minor Changes
