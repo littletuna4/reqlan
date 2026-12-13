@@ -213,7 +213,7 @@ Format: **Layout · Content · Media · Motion · Notes**. Copy in quotes is on-
 ### S7: Why not markdown (3:00) · `brand-panel` · fade
 
 - **Layout.** Heading top. Feature × tool matrix (features Y, tools X). Chip under the table.
-- **Content.** Columns: Markdown · Obsidian/Dendron · Kiro · TLA+/Quint · reqlan. Rows: Built for (READMEs / notetaking / vibecoding / invariant analysis / structured specs) → used as second-brain → atomicity → beside code → hard links / CI → same surface → state-machine invariants → wide adoption. Chip: "Still want markdown? `reqlan export md/json`".
+- **Content.** Columns: Markdown · Obsidian/Dendron · Kiro · TLA+/Quint · reqlan. Rows: Built for (READMEs / notetaking / vibecoding / invariant analysis / structured specs) → used as second-brain → atomicity → beside code → hard links / CI → state-machine invariants → wide adoption. Chip: "Still want markdown? `reqlan export md/json`".
 - **Media.** None.
 - **Motion.** Headers visible; each row one `fade-up` fragment (8 + chip). Current-row highlight; prior rows stay readable. No wash-out.
 - **Notes.** Walk rows. Second-brain is Obsidian's win; reqlan ✗. MD can live beside code — say that. reqlan fails at invariants + adoption; leave those ✗ visible. Built-for frames the lane before the ticks.

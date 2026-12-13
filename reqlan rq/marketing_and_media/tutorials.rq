@@ -436,8 +436,8 @@ intro_why_not {
     (aqua fill for yes, pink tint for no, cream for partial).
     The reqlan column keeps a soft aqua wash.
     Row order: Built for, Encourages atomicity, Specs beside the code,
-    Hard links / CI gate, Same surface, Used as second-brain (third from bottom;
-    reqlan yes), State machine invariant checking, Wide adoption.
+    Hard links / CI gate, Used as second-brain (third from bottom; reqlan yes),
+    State machine invariant checking, Wide adoption.
     Rows reveal as fragments; prior rows stay readable; current row gets aqua focus.
     Escape chip is a section-level sibling under the layout (not inside .slide-layout)
     so the matrix keeps frame fit: still want markdown → `reqlan export md/json`.

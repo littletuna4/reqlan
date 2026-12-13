@@ -101,7 +101,6 @@ Built-for purpose pills (≤3-word labels). Export chip last (section sibling).
 | Encourages atomicity | ✗ | ~ | ✗ | ~ | ✓ |
 | Specs beside the code | ✓ | ~ | ~ | ✓ | ✓ |
 | Hard links / CI gate | ✗ | ✗ | ✗ | ~ | ✓ |
-| Same surface: humans, agents, CI | ✗ | ✗ | ✗ | ✗ | ✓ |
 | Used as second-brain | ~ | ✓ | ✗ | ✗ | ✓ |
 | State machine invariant checking | ✗ | ✗ | ✗ | ✓ | ✗ |
 | Wide adoption | ✓ | ✓ | ~ | ~ | ✗ |

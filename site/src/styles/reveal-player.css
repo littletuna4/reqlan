@@ -1718,17 +1718,20 @@
 }
 
 .presentation-player .reveal .why-not-matrix__tool {
+  /* half of .why-not-matrix__icon width — icon center + matching bottom lift */
+  --why-not-pivot: 1.075em;
   position: absolute;
   left: 50%;
-  bottom: 0.5em;
+  bottom: var(--why-not-pivot);
   display: inline-flex;
   flex-direction: row;
   align-items: center;
   gap: 0.45em;
   max-width: 9.5em;
   margin: 0;
-  transform: translateX(-50%) rotate(-45deg);
-  transform-origin: center bottom;
+  transform: translate(calc(-1 * var(--why-not-pivot)), 50%)
+    rotate(-45deg);
+  transform-origin: var(--why-not-pivot) center;
   white-space: nowrap;
 }
 
@@ -1837,13 +1840,45 @@
   background: color-mix(in srgb, var(--rq-aqua) 12%, transparent);
 }
 
+/* Header: angled extension of the reqlan column (width = W/√2 so the bottom cut = exact W),
+   cropped flush at the bottom of the th cell to join tbody seamlessly. */
 .presentation-player .reveal .why-not-matrix thead th.why-not-matrix__reqlan::before {
-  inset: 0 0 -1px;
+  content: none;
+}
+
+.presentation-player .reveal .why-not-matrix__head-hl {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: inset(-200% -200% 0 0);
+}
+
+.presentation-player .reveal .why-not-matrix__head-hl::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 70.7107%;
+  height: 141.4214%;
   border-radius: 0.75em 0.75em 0 0;
+  background: color-mix(in srgb, var(--rq-aqua) 12%, transparent);
+  transform: rotate(45deg);
+  transform-origin: left bottom;
 }
 
 .presentation-player .reveal .why-not-matrix tbody td.why-not-matrix__reqlan::before {
   inset: -1px 0;
+}
+
+.presentation-player
+  .reveal
+  .why-not-matrix
+  tbody
+  tr:first-child
+  td.why-not-matrix__reqlan::before {
+  inset: 0 0 -1px;
+  border-radius: 0;
 }
 
 /* Round the live bottom of the column (last visible row), not DOM last-child. */
@@ -1865,15 +1900,6 @@
   td.why-not-matrix__reqlan::before {
   inset: -1px 0 0;
   border-radius: 0 0 0.9em 0.9em;
-}
-
-.presentation-player
-  .reveal
-  .why-not-matrix:not(:has(tbody tr.visible))
-  thead
-  th.why-not-matrix__reqlan::before {
-  inset: 0;
-  border-radius: 0.75em;
 }
 
 .presentation-player .reveal .why-not-matrix tbody td.why-not-matrix__reqlan {
