@@ -10,6 +10,7 @@ use reqlan_parse::{Import, ReferenceTarget, Span};
 
 use crate::utf16::range_contains;
 
+use super::anchors::FileAnchor;
 use super::model::DocModel;
 use super::text::{authored_path_span, file_landing_range, ident_span_from, import_span, span_has};
 
@@ -72,8 +73,9 @@ impl DocModel {
                     .or_else(|| self.file_definition(path))
                     .and_then(|target| self.definition_link(doc_uri, leaf, target))
             }
-            Some(ReferenceTarget::File { span, file }) => {
-                self.file_anchor_definition(byte, *span, file).or_else(|| {
+            Some(ReferenceTarget::File { span, file, path_span, anchor_span }) => {
+                let anchor = self.file_anchor(*span, file, *path_span, *anchor_span);
+                anchor.and_then(|anchor| self.file_anchor_definition(byte, &anchor)).or_else(|| {
                     self.file_definition(file)
                         .and_then(|target| self.definition_link(doc_uri, *span, target))
                 })
@@ -103,8 +105,7 @@ impl DocModel {
 
     /// On the anchor segment: the only anchor occurrence. On the path segment: the file start.
     /// rq:["../../../../reqlan rq/language/syntax.rq".reference_file_anchor]
-    fn file_anchor_definition(&self, byte: usize, span: Span, file: &str) -> Option<LocationLink> {
-        let anchor = self.file_anchor(span, file)?;
+    fn file_anchor_definition(&self, byte: usize, anchor: &FileAnchor) -> Option<LocationLink> {
         let uri = Url::from_file_path(&anchor.target.file).ok()?;
         let origin = self.lines.range(&self.text, anchor.anchor_span.start, anchor.anchor_span.end);
         let (origin, target) = match anchor.target.range {

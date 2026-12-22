@@ -9,6 +9,7 @@ use crate::budget::{
     PARSE_TIMEOUT_WARNING,
 };
 use crate::lexer::{lex, visible_tokens};
+use crate::path::file_reference_spans;
 use crate::token::{Span, Token, TokenKind};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -170,7 +171,7 @@ impl<'s> Parser<'s> {
     }
 
     fn span_of(&self, start: &Token, end: &Token) -> Span {
-        Span { start: start.start, end: end.end, line_start: start.line, line_end: end.line }
+        Span { start: start.start, end: end.end, line_start: start.line, line_end: end.end_line }
     }
 
     fn token_text(&self, token: &Token) -> String {
@@ -834,6 +835,12 @@ impl<'s> Parser<'s> {
         if self.at(TokenKind::String) {
             let file_token = self.bump();
             let file_raw = self.token_text(&file_token);
+            let file_span = Span::from_token(&file_token);
+            // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+            let file_target = |span: Span, file: String| {
+                let (path_span, anchor_span) = file_reference_spans(&file, file_span);
+                ReferenceTarget::File { span, file, path_span, anchor_span }
+            };
             if self.eat(TokenKind::Dot).is_some() {
                 if self.at(TokenKind::WildcardName) {
                     let pattern = self.bump_text();
@@ -858,7 +865,7 @@ impl<'s> Parser<'s> {
                 let end = self.current().clone();
                 let span = self.span_of(&start, &end);
                 return match symbols.len() {
-                    0 => ReferenceTarget::File { span, file: file_raw },
+                    0 => file_target(span, file_raw),
                     1 => ReferenceTarget::Qualified {
                         span,
                         path: Some(file_raw),
@@ -880,7 +887,7 @@ impl<'s> Parser<'s> {
                     _ => ReferenceTarget::FileSymbol { span, file: file_raw, symbols },
                 };
             }
-            return ReferenceTarget::File { span: Span::from_token(&file_token), file: file_raw };
+            return file_target(file_span, file_raw);
         }
         if self.at(TokenKind::Url) {
             let token = self.bump();

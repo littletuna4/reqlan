@@ -43,7 +43,7 @@ pub struct DocModel {
     pub(super) refs: Vec<ReferenceTarget>,
     /// Authored path to resolved file, filled on first use for this parse.
     pub(super) located: RefCell<HashMap<String, Option<PathBuf>>>,
-    /// Authored file reference to its anchor target, filled on first use for this parse.
+    /// Authored file reference to its anchor target in another file, filled on first use for this parse.
     pub(super) anchors: RefCell<HashMap<String, Option<AnchorTarget>>>,
 }
 
@@ -284,6 +284,7 @@ impl DocModel {
             server_diagnostics,
             symbols,
             workspace_files,
+            creatable_path: &|authored| self.creatable_path(authored),
         })
     }
 }

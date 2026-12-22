@@ -11,9 +11,11 @@ use lsp_types::{
 use reqlan_index::find_rq_ignore_error_target_lines;
 use reqlan_parse::{Import, Model, ReferenceTarget, Span, TopLevelElement};
 use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 
 const SEARCH_COMMAND: &str = "reqlan.searchReference";
 const CREATE_FILE_COMMAND: &str = "reqlan.importError.createFile";
+const CREATE_REFERENCED_FILE_COMMAND: &str = "reqlan.createReferencedFile";
 const DELETE_COMMAND: &str = "reqlan.refactor.deleteIdea";
 const MOVE_COMMAND: &str = "reqlan.refactor.moveIdea";
 const MOVE_CONTENT_COMMAND: &str = "reqlan.refactor.moveIdeaContent";
@@ -40,6 +42,7 @@ pub struct ActionRequest<'a> {
     pub server_diagnostics: &'a [Diagnostic],
     pub symbols: &'a [SymbolHit],
     pub workspace_files: &'a [String],
+    pub creatable_path: &'a dyn Fn(&str) -> Option<PathBuf>,
 }
 
 pub(crate) fn import_fix_names(
@@ -733,11 +736,7 @@ fn push_file_ref_fixes(
     missing: &str,
     actions: &mut Vec<CodeActionOrCommand>,
 ) {
-    // Get workspace file URIs
     let candidate_files = request.workspace_files;
-    if candidate_files.is_empty() {
-        return;
-    }
 
     // A body qualified reference `["path".idea]` rewrites only the quoted path
     // segment, keeping the idea suffix; a bare file ref replaces the whole range.
@@ -790,6 +789,10 @@ fn push_file_ref_fixes(
         ));
     }
 
+    if let Some(action) = create_file_action(request, diagnostic, missing) {
+        actions.push(action);
+    }
+
     // Add "search for file..." command as fallback
     let args = serde_json::json!({
         "documentUri": request.doc_uri,
@@ -803,6 +806,24 @@ fn push_file_ref_fixes(
         Some(vec![args]),
         vec![diagnostic.clone()],
     ));
+}
+
+/// Create the missing referenced file, then open it.
+/// One extension command does both, so the open cannot run before the file exists.
+fn create_file_action(
+    request: &ActionRequest<'_>,
+    diagnostic: &Diagnostic,
+    missing: &str,
+) -> Option<CodeActionOrCommand> {
+    let uri = Url::from_file_path((request.creatable_path)(missing)?).ok()?;
+    let shown = relative_import_path(request.doc_uri, uri.as_str())?;
+    Some(command_action(
+        format!("Create file \"{shown}\""),
+        CodeActionKind::QUICKFIX,
+        CREATE_REFERENCED_FILE_COMMAND,
+        Some(vec![serde_json::Value::String(uri.to_string())]),
+        vec![diagnostic.clone()],
+    ))
 }
 
 /// Edit range for a missing file reference: the quoted path segment of a body

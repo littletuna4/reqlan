@@ -59,7 +59,8 @@ export function findEmbeddedPathReferencesInText(text: string, lineOffset = 0): 
             range: {
                 start: startPos,
                 end: { line: startPos.line, character: startPos.character + quoted.length }
-            }
+            },
+            suffix: embedded.file.slice(parsed.filePath.length) || undefined
         });
     }
     return references;

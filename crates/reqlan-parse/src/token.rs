@@ -57,6 +57,8 @@ pub struct Token {
     pub start: usize,
     pub end: usize,
     pub line: u32,
+    /// Last line of the token text. A code snippet or block comment can span lines.
+    pub end_line: u32,
     pub column: u32,
 }
 
@@ -84,7 +86,12 @@ pub struct Span {
 
 impl Span {
     pub fn from_token(token: &Token) -> Self {
-        Self { start: token.start, end: token.end, line_start: token.line, line_end: token.line }
+        Self {
+            start: token.start,
+            end: token.end,
+            line_start: token.line,
+            line_end: token.end_line,
+        }
     }
 
     pub fn union(self, other: Self) -> Self {

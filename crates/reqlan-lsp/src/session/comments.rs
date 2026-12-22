@@ -185,11 +185,8 @@ impl Session {
             reference.path.as_deref().and_then(|path| authored_path_span(text, statement, path));
         let idea_span = ident_span_from(text, statement, reference.start, &reference.idea);
         let (target, idea_found, idea_at) = if let Some(authored) = reference.path.as_deref() {
-            let from = source.to_string_lossy();
             let mut hit = None;
-            for candidate in import_path_candidates(authored) {
-                let resolved = resolve_rq_path(&candidate, &from, roots);
-                let absolute = absolute_candidate(&resolved, workspace, source);
+            for absolute in comment_candidates(authored, source, workspace, roots) {
                 if let FileIdea::Present { idea_at } = self.file_idea(&absolute, &reference.idea) {
                     hit = Some((absolute, idea_at));
                     break;
@@ -215,6 +212,22 @@ impl Session {
             idea_found,
             idea_at,
         }
+    }
+
+    /// True when a comment reference in `text` can read `path`. An unqualified reference reads each `.rq` file.
+    /// rq:["../../../../reqlan rq/extension/language/support/open-file-sequencing.rq".dependent_republish]
+    pub(super) fn comment_reads(&self, text: &str, source: &Path, path: &Path) -> bool {
+        let references = find_comment_references_in_text(text);
+        if references.iter().any(|reference| reference.path.is_none()) {
+            return true;
+        }
+        let roots = self.import_roots(source);
+        let workspace = self.workspace_for(source);
+        references.iter().filter_map(|reference| reference.path.as_deref()).any(|authored| {
+            comment_candidates(authored, source, workspace.as_deref(), &roots)
+                .iter()
+                .any(|candidate| candidate == path)
+        })
     }
 
     /// One read of `path`. `Present` is that file; `idea_at` is set only when the same read declares `idea`.
@@ -332,6 +345,21 @@ fn comment_location_link(
         target_range,
         target_selection_range: target_range,
     })
+}
+
+fn comment_candidates(
+    authored: &str,
+    source: &Path,
+    workspace: Option<&Path>,
+    roots: &[ImportRootMapping],
+) -> Vec<PathBuf> {
+    let from = source.to_string_lossy();
+    import_path_candidates(authored)
+        .iter()
+        .map(|candidate| {
+            absolute_candidate(&resolve_rq_path(candidate, &from, roots), workspace, source)
+        })
+        .collect()
 }
 
 fn absolute_candidate(resolved: &str, workspace: Option<&Path>, source: &Path) -> PathBuf {

@@ -1,6 +1,7 @@
 //! Import statements planned for the destination and cleaned up in the source.
 //! rq:["../../../../reqlan rq/extension/mutation/refactor_native_planner.rq".refactor_native_planner]
 //! rq:["../../../../reqlan rq/extension/mutation/refactor_support.rq".refactor_symbol_move]
+//! rq:["../../../../reqlan rq/extension/mutation/refactor_support.rq".refactor_symbol_inbound_imports]
 
 use crate::ast::{FromImport, FromImportSpecifier, Import, Model, TopLevelElement};
 use crate::barrel::file_basename_alias;
@@ -62,7 +63,7 @@ fn find_binding(model: &Model, name: &str) -> Option<Binding> {
     None
 }
 
-fn binding_name(spec: &FromImportSpecifier) -> &str {
+pub(crate) fn binding_name(spec: &FromImportSpecifier) -> &str {
     spec.alias.as_deref().filter(|alias| !alias.is_empty()).unwrap_or(spec.idea.as_str())
 }
 
@@ -92,7 +93,7 @@ pub(crate) fn dest_required_import_edits(
         siblings.remove(name);
     }
 
-    let mut from_needs: BTreeMap<String, Vec<(String, Option<String>)>> = BTreeMap::new();
+    let mut from_needs = FromNeeds::new();
     let mut ns_needs: BTreeMap<String, String> = BTreeMap::new();
     for name in &used {
         if dest_locals.contains(name) {
@@ -122,12 +123,9 @@ pub(crate) fn dest_required_import_edits(
     build_dest_import_edits(dest, dest_model, &from_needs, &ns_needs)
 }
 
-fn push_from(
-    needs: &mut BTreeMap<String, Vec<(String, Option<String>)>>,
-    path: String,
-    idea: String,
-    alias: Option<String>,
-) {
+pub(crate) type FromNeeds = BTreeMap<String, Vec<(String, Option<String>)>>;
+
+pub(crate) fn push_from(needs: &mut FromNeeds, path: String, idea: String, alias: Option<String>) {
     let list = needs.entry(path).or_default();
     if list.iter().any(|(existing, existing_alias)| existing == &idea && existing_alias == &alias) {
         return;
@@ -146,10 +144,10 @@ fn rewrite_import_path(path: &str, source_uri: &str, dest_uri: &str) -> Option<S
     Some(relative_from_file(dest_uri, &target))
 }
 
-fn build_dest_import_edits(
+pub(crate) fn build_dest_import_edits(
     dest: &str,
     model: &Model,
-    from_needs: &BTreeMap<String, Vec<(String, Option<String>)>>,
+    from_needs: &FromNeeds,
     ns_needs: &BTreeMap<String, String>,
 ) -> Vec<TextEdit> {
     let lines = LineMap::new(dest);
@@ -308,7 +306,7 @@ pub(crate) fn unused_import_edits(
     edits
 }
 
-fn specifier_removal(text: &str, spec: &FromImportSpecifier) -> Option<TextEdit> {
+pub(crate) fn specifier_removal(text: &str, spec: &FromImportSpecifier) -> Option<TextEdit> {
     let start = spec.idea_span.start;
     let end = spec.alias_span.map(|span| span.end).unwrap_or(spec.idea_span.end);
     let after = text.get(end..).unwrap_or("");

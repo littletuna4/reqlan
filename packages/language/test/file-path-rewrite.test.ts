@@ -109,6 +109,22 @@ describe('rewritePathToMovedTarget', () => {
         expect(edits).toHaveLength(1);
         expect(edits[0]?.newText).toBe('"../ext/b/foo.rq"');
     });
+
+    // rq:["../../../reqlan rq/extension/mutation/refactor_support.rq".refactor_file_moves]
+    // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+    test('keeps anchor and line suffixes when the target file moves', () => {
+        const referencing = URI.parse('file:///workspace/ext/a/main.rq');
+        const oldTarget = URI.parse('file:///workspace/ext/a/foo.test.ts');
+        const newTarget = URI.parse('file:///workspace/ext/b/foo.test.ts');
+        const edits = buildInboundPathRewriteEdits(
+            findPathReferencesInMovedFile('see ["./foo.test.ts:e2e: lists items"] and ["./foo.test.tsL#3"]', true),
+            referencing,
+            oldTarget,
+            newTarget,
+            (_path, newPath) => JSON.stringify(newPath)
+        );
+        expect(edits.map(edit => edit.newText)).toEqual(['"../b/foo.test.ts:e2e: lists items"', '"../b/foo.test.tsL#3"']);
+    });
 });
 
 describe('findPathReferencesInMovedFile', () => {

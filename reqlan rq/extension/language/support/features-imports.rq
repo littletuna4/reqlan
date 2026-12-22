@@ -265,6 +265,7 @@ file_ref_missing_quick_fix {
         - Replace the missing path with a relative path to an existing workspace file.
         - Candidates are ranked by shared trailing characters (suffix match) between the missing path and candidate file paths. Tiebreaker is shorter path length.
         - The top candidate (when score > 0) is marked `isPreferred: true`.
+        - "Create file" creates the missing file (with missing parent folders), then opens it. One extension command (`reqlan.createReferencedFile`) does both, so the editor never opens the file before it exists. The file is the path that the reference resolves to, with no anchor (["../../../language/syntax.rq".reference_file_anchor]) or line suffix. A path with no extension gets `.rq` ([implicit_file_extension]). URL and folder references get no create action.
         - A "Search for file…" command fallback invokes `reqlan.searchReference` to let the user browse the workspace.
     [code_actions]
     [quick_fixes]
@@ -272,12 +273,15 @@ file_ref_missing_quick_fix {
     @implementation (
         ["../../../../crates/reqlan-lsp/src/analysis/diagnostics.rs"]
         ["../../../../crates/reqlan-lsp/src/code_actions.rs"]
+        ["../../../../crates/reqlan-lsp/src/analysis/paths.rs"]
         ["../../../../crates/reqlan-lsp/src/session.rs"]
+        ["../../../../packages/extension/src/extension/register-import-error-commands.ts"]
     )
     @tests (
         ["../../../../crates/reqlan-lsp/tests/code_actions.rs:offers_file_ref_quick_fix_for_missing_file_reference"]
         ["../../../../crates/reqlan-lsp/tests/code_actions.rs:top_file_ref_quick_fix_is_preferred_on_trailing_match"]
         ["../../../../crates/reqlan-lsp/tests/code_actions.rs:file_ref_quick_fix_for_qualified_reference_with_missing_path"]
+        ["../../../../crates/reqlan-lsp/tests/code_actions.rs:offers_create_file_quick_fix_for_missing_file_references"]
         ["../../../../crates/reqlan-lsp/tests/parity.rs:missing_qualified_rq_file_reports_unresolved_idea"]
     )
 }

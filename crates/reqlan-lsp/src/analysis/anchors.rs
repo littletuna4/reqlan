@@ -6,12 +6,13 @@
 use std::path::PathBuf;
 
 use lsp_types::Range;
-use reqlan_parse::{find_anchor, parse_file_reference_string, unquote_path, AnchorMatch, Span};
+use reqlan_parse::{
+    find_anchor, find_anchor_outside, parse_file_reference_string, unquote_path, AnchorMatch, Span,
+};
 
 use crate::utf16::LineMap;
 
 use super::model::DocModel;
-use super::text::find_in_span;
 
 /// The anchor occurrences in the located target file.
 #[derive(Debug, Clone)]
@@ -22,9 +23,18 @@ pub(super) struct AnchorTarget {
     pub(super) range: Option<Range>,
 }
 
+impl AnchorTarget {
+    fn new(file: PathBuf, text: &str, lines: &LineMap, matches: AnchorMatch, len: usize) -> Self {
+        let range = match matches {
+            AnchorMatch::Unique(at) => Some(lines.range(text, at, at + len)),
+            AnchorMatch::Missing | AnchorMatch::Ambiguous(_) => None,
+        };
+        Self { file, matches, range }
+    }
+}
+
 pub(super) struct FileAnchor {
     pub(super) anchor: String,
-    /// Path text before the `:`, without quotes.
     pub(super) path_span: Span,
     pub(super) anchor_span: Span,
     pub(super) target: AnchorTarget,
@@ -32,43 +42,40 @@ pub(super) struct FileAnchor {
 
 impl DocModel {
     /// Anchor of a file reference whose target file exists, or `None` when there is no anchor.
-    pub(super) fn file_anchor(&self, span: Span, file_raw: &str) -> Option<FileAnchor> {
+    /// When the target is this document, occurrences that overlap `span` do not count.
+    pub(super) fn file_anchor(
+        &self,
+        span: Span,
+        file_raw: &str,
+        path_span: Span,
+        anchor_span: Option<Span>,
+    ) -> Option<FileAnchor> {
+        let anchor_span = anchor_span?;
         let anchor = parse_file_reference_string(&unquote_path(file_raw)).anchor?;
-        let (raw_start, raw_end) = find_in_span(&self.text, span, file_raw)?;
-        let quote = usize::from(file_raw.starts_with(['"', '\'']));
-        let end = raw_end - quote;
-        let start = end.checked_sub(anchor.len())?;
-        if self.text.get(start..end) != Some(anchor.as_str()) {
-            return None;
-        }
-        let target = self.anchor_target(file_raw, &anchor)?;
-        Some(FileAnchor {
-            anchor,
-            path_span: Span { start: raw_start + quote, end: start.saturating_sub(1), ..span },
-            anchor_span: Span { start, end, ..span },
-            target,
-        })
+        let file = self.locate(file_raw)?;
+        let target = if self.file_path.as_ref() == Some(&file) {
+            let matches = find_anchor_outside(&self.text, &anchor, span.start..span.end);
+            AnchorTarget::new(file, &self.text, &self.lines, matches, anchor.len())
+        } else {
+            self.foreign_anchor_target(file_raw, file, &anchor)?
+        };
+        Some(FileAnchor { anchor, path_span, anchor_span, target })
     }
 
-    fn anchor_target(&self, file_raw: &str, anchor: &str) -> Option<AnchorTarget> {
+    fn foreign_anchor_target(
+        &self,
+        file_raw: &str,
+        file: PathBuf,
+        anchor: &str,
+    ) -> Option<AnchorTarget> {
         if let Some(found) = self.anchors.borrow().get(file_raw) {
             return found.clone();
         }
-        let found = self.read_anchor_target(file_raw, anchor);
+        let found = std::fs::read_to_string(&file).ok().map(|text| {
+            let matches = find_anchor(&text, anchor);
+            AnchorTarget::new(file, &text, &LineMap::new(&text), matches, anchor.len())
+        });
         self.anchors.borrow_mut().insert(file_raw.to_string(), found.clone());
         found
-    }
-
-    fn read_anchor_target(&self, file_raw: &str, anchor: &str) -> Option<AnchorTarget> {
-        let file = self.locate(file_raw).filter(|path| path.is_file())?;
-        let text = std::fs::read_to_string(&file).ok()?;
-        let matches = find_anchor(&text, anchor);
-        let range = match matches {
-            AnchorMatch::Unique(at) => {
-                Some(LineMap::new(&text).range(&text, at, at + anchor.len()))
-            }
-            AnchorMatch::Missing | AnchorMatch::Ambiguous(_) => None,
-        };
-        Some(AnchorTarget { file, matches, range })
     }
 }

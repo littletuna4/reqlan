@@ -425,6 +425,132 @@ fn check_reports_anchors_that_do_not_occur_exactly_once() {
     std::fs::remove_dir_all(&root).ok();
 }
 
+fn kind_label_count(rows: &[BrokenReference]) -> Vec<(&str, &str, Option<u32>)> {
+    rows.iter().map(|row| (row.kind.as_str(), row.label.as_str(), row.match_count)).collect()
+}
+
+// rq:["../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
+#[test]
+fn check_reports_slashless_file_references_and_anchors() {
+    let root = scratch("anchor-slashless");
+    std::fs::write(root.join("README.md"), "## Install\n").unwrap();
+    std::fs::write(
+        root.join("host.rq"),
+        "host {\n    [\"README.md\"]\n    [\"README.md:Install\"]\n    [\"README.md:Uninstall\"]\n    [\"GONE.md:Install\"]\n}\n",
+    )
+    .unwrap();
+    let store = sync_root(&root);
+    let rows = run_check(&store, &root, None);
+    assert_eq!(
+        kind_label_count(&rows),
+        vec![
+            ("file_reference", "GONE.md:Install", None),
+            ("file_anchor", "README.md:Uninstall", Some(0))
+        ],
+        "{rows:?}"
+    );
+    std::fs::remove_dir_all(&root).ok();
+}
+
+// rq:["../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
+#[test]
+fn check_ignores_the_own_occurrence_in_a_self_reference_anchor() {
+    let root = scratch("anchor-self");
+    std::fs::write(
+        root.join("host.rq"),
+        "host {\n    stable marker\n    [\"./host.rq:stable marker\"]\n    [\"host.rq:only in this reference\"]\n}\n",
+    )
+    .unwrap();
+    let store = sync_root(&root);
+    let rows = run_check(&store, &root, None);
+    assert_eq!(
+        kind_label_count(&rows),
+        vec![("file_anchor", "host.rq:only in this reference", Some(0))],
+        "{rows:?}"
+    );
+    std::fs::remove_dir_all(&root).ok();
+}
+
+// rq:["../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
+// rq:["../../../reqlan rq/reference_types.rq".file_reference]
+#[test]
+fn check_reports_file_references_outside_idea_bodies() {
+    let root = scratch("anchor-outside");
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(root.join("src/app.ts"), "export const once = 1;\n").unwrap();
+    std::fs::write(
+        root.join("host.rq"),
+        "{\n    [\"./src/gone.ts\"]\n    [\"./src/app.ts:never\"]\n    [\"./src/app.ts:once\"]\n    //rq-ignore-error\n    [\"./src/ignored.ts\"]\n}\nhost {\n    body\n}\n",
+    )
+    .unwrap();
+    let store = sync_root(&root);
+    let rows = run_check(&store, &root, None);
+    assert_eq!(
+        kind_label_count(&rows),
+        vec![
+            ("file_anchor", "./src/app.ts:never", Some(0)),
+            ("file_reference", "./src/gone.ts", None)
+        ],
+        "{rows:?}"
+    );
+    assert!(rows.iter().all(|row| row.source_id.is_none() && row.source_name.is_none()));
+    let lines: Vec<Option<u32>> = rows.iter().map(|row| row.source_line).collect();
+    assert_eq!(lines, vec![Some(2), Some(1)], "{rows:?}");
+    std::fs::remove_dir_all(&root).ok();
+}
+
+// rq:["../../../reqlan rq/core_analysis/rust_port.rq".lexer_rust]
+#[test]
+fn check_reports_the_source_line_after_a_code_snippet() {
+    let root = scratch("line-after-snippet");
+    std::fs::write(
+        root.join("host.rq"),
+        "host {\n    ```rq\n    a\n    b\n    ```\n    [\"./gone.ts\"]\n}\n",
+    )
+    .unwrap();
+    let store = sync_root(&root);
+    let rows = run_check(&store, &root, None);
+    let lines: Vec<Option<u32>> = rows.iter().map(|row| row.source_line).collect();
+    assert_eq!(lines, vec![Some(5)], "{rows:?}");
+    std::fs::remove_dir_all(&root).ok();
+}
+
+// rq:["../../../reqlan rq/core_analysis/check_oom.rq".check_single_source_parse]
+#[test]
+fn check_reports_import_and_file_rows_from_one_source() {
+    let root = scratch("one-source");
+    std::fs::write(root.join("lib.rq"), "seed {\n    ok\n}\nspare {\n    ok\n}\n").unwrap();
+    std::fs::write(root.join("app.ts"), "twice twice\n").unwrap();
+    std::fs::write(
+        root.join("host.rq"),
+        "from \"./lib.rq\" import seed, spare, ghost\nhost {\n    [seed] [\"./gone.ts\"] [\"./app.ts:twice\"]\n}\n",
+    )
+    .unwrap();
+    let store = sync_root(&root);
+    let rows = check_references(
+        &store,
+        &root,
+        CheckReferencesOptions {
+            unused_imports: Some(SparseWildcardHandling::Warn),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let mut found = kind_label_count(&rows);
+    found.sort();
+    assert_eq!(
+        found,
+        vec![
+            ("file_anchor", "./app.ts:twice", Some(2)),
+            ("file_reference", "./gone.ts", None),
+            ("import", "ghost", None),
+            ("unused_import", "spare", None),
+        ],
+        "{rows:?}"
+    );
+    std::fs::remove_dir_all(&root).ok();
+}
+
 #[test]
 fn check_accepts_anchors_that_contain_colons_from_nested_rq() {
     let root = scratch("colon-title");

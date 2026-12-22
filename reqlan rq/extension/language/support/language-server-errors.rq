@@ -24,10 +24,12 @@ file_reference_errors {
         ["../../../../packages/language/src/reqlan-validator.ts"]
         ["../../../../packages/language/src/reqlan-file-link-resolver.ts"]
         ["../../../../packages/language/src/reqlan-document-link-provider.ts"]
+        ["../../../../packages/language/src/reqlan-reference-at-position.ts"]
         ["../../../../packages/language/src/reqlan-ignore-error.ts"]
         ["../../../../packages/language/src/reqlan-embedded-file-references.ts"]
         ["../../../../crates/reqlan-lsp/src/analysis.rs"]
         ["../../../../crates/reqlan-lsp/src/analysis/diagnostics.rs"]
+        ["../../../../crates/reqlan-lsp/src/analysis/anchors.rs"]
         ["../../../../crates/reqlan-index/src/path_resolve.rs"]
     )
     @tests (

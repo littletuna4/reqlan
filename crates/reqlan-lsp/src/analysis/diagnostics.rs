@@ -8,6 +8,7 @@ use lsp_types::{Diagnostic, DiagnosticSeverity};
 use reqlan_index::{find_rq_ignore_error_target_lines, local_name_binding, LocalNameBinding};
 use reqlan_parse::{unquote_path, Import, ReferenceTarget, Span};
 
+use super::anchors::FileAnchor;
 use super::model::{DocModel, LocalNameKind};
 use super::refs::walk_refs;
 use super::text::{ident_span_from, import_span};
@@ -88,15 +89,19 @@ impl DocModel {
                     self.push_unresolved_idea(&mut out, &ignored, &leaf, idea);
                 }
             }
-            ReferenceTarget::File { span, file }
+            ReferenceTarget::File { span, file, .. }
             | ReferenceTarget::FileSymbol { span, file, .. } => {
                 let authored = unquote_path(file);
                 if authored.contains("://") {
                     return;
                 }
                 if self.locate(&authored).is_some() {
-                    if matches!(target, ReferenceTarget::File { .. }) {
-                        self.push_anchor_issue(&mut out, &ignored, *span, file);
+                    if let ReferenceTarget::File { path_span, anchor_span, .. } = target {
+                        if let Some(anchor) =
+                            self.file_anchor(*span, file, *path_span, *anchor_span)
+                        {
+                            self.push_anchor_issue(&mut out, &ignored, &anchor);
+                        }
                     }
                     return;
                 }
@@ -138,12 +143,8 @@ impl DocModel {
         &self,
         out: &mut Vec<Diagnostic>,
         ignored: &HashSet<u32>,
-        span: Span,
-        file: &str,
+        anchor: &FileAnchor,
     ) {
-        let Some(anchor) = self.file_anchor(span, file) else {
-            return;
-        };
         let count = anchor.target.matches.count();
         if count == 1 {
             return;

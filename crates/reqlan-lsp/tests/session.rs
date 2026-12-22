@@ -35,9 +35,11 @@ fn decode_typed_tokens(tokens: &[lsp_types::SemanticToken]) -> Vec<(u32, u32, u3
     out
 }
 
-/// Legend index in `server.rs`: keyword = 6, method = 7.
+/// Legend index in `server.rs`: string = 3, keyword = 6, method = 7, label = 8.
+const TOKEN_STRING: u32 = 3;
 const TOKEN_KEYWORD: u32 = 6;
 const TOKEN_METHOD: u32 = 7;
+const TOKEN_LABEL: u32 = 8;
 
 #[test]
 fn open_file_diagnostics_and_close_drops_the_parse() {
@@ -187,6 +189,31 @@ host {
     }
 }
 
+/// rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".token_colour_sequence]
+/// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+#[test]
+fn semantic_tokens_split_file_reference_anchor_into_label() {
+    let mut session = Session::new();
+    let uri = "file:///anchor-tokens.rq";
+    let line = "    see [\"./a.ts:lists items\"] and [\"./b.ts\"]";
+    session.open(uri, format!("host {{\n{line}\n}}\n"));
+    let tokens = session.semantic_tokens(uri).unwrap();
+    let on_line: Vec<_> = decode_typed_tokens(&tokens.data)
+        .into_iter()
+        .filter(|token| token.0 == 1)
+        .map(|(_, start, len, kind)| (&line[start as usize..(start + len) as usize], kind))
+        .collect();
+    assert_eq!(
+        on_line,
+        vec![
+            ("\"./a.ts:", TOKEN_STRING),
+            ("lists items", TOKEN_LABEL),
+            ("\"", TOKEN_STRING),
+            ("\"./b.ts\"", TOKEN_STRING),
+        ]
+    );
+}
+
 fn word_spans(text: &str, word: &str) -> Vec<(u32, u32, u32)> {
     let bytes = text.as_bytes();
     let needle = word.as_bytes();
@@ -276,6 +303,96 @@ fn neighbor_confirm_suppresses_missing_idea() {
         diagnostics.iter().any(|diagnostic| diagnostic.message.contains("missing_name")),
         "{diagnostics:?}"
     );
+    let _ = fs::remove_dir_all(&root);
+}
+
+fn messages(session: &mut Session, uri: &str) -> Vec<String> {
+    session.diagnostics(uri).into_iter().map(|diagnostic| diagnostic.message).collect()
+}
+
+/// rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".dependent_republish]
+#[test]
+fn editing_a_neighbor_checks_only_its_dependents() {
+    let root = scratch("dependents");
+    let neighbor = root.join("a.rq");
+    fs::write(&neighbor, "alpha {\n}\n").unwrap();
+    let neighbor_uri = file_uri(&neighbor);
+    let host_uri = file_uri(&root.join("host.rq"));
+    let other_uri = file_uri(&root.join("other.rq"));
+    let mut session = Session::new();
+    session.open(&neighbor_uri, "alpha {\n}\n".into());
+    session.open(&host_uri, "from \"./a.rq\" import alpha\nhost {\n    [alpha]\n}\n".into());
+    session.open(&other_uri, "other {\n}\n".into());
+    assert!(messages(&mut session, &host_uri).iter().all(|message| !message.contains("'alpha'")));
+    assert_eq!(session.dependents_of_uri(&neighbor_uri), vec![host_uri.clone()]);
+    session.change(&neighbor_uri, "beta {\n}\n".into());
+    let found = messages(&mut session, &host_uri);
+    assert!(found.iter().any(|message| message.contains("'alpha'")), "{found:?}");
+    let _ = fs::remove_dir_all(&root);
+}
+
+/// rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".dependent_republish]
+#[test]
+fn watched_delete_drops_the_neighbor_and_flags_dependents() {
+    let root = scratch("watched-delete");
+    let neighbor = root.join("a.rq");
+    fs::write(&neighbor, "alpha {\n}\n").unwrap();
+    let host_uri = file_uri(&root.join("host.rq"));
+    let mut session = Session::new();
+    session.open(&host_uri, "from \"./a.rq\" import alpha\nhost {\n    [alpha]\n}\n".into());
+    let found = messages(&mut session, &host_uri);
+    assert!(found.iter().all(|message| !message.contains("Could not resolve import")), "{found:?}");
+    fs::remove_file(&neighbor).unwrap();
+    assert_eq!(session.watched_file_changed(&file_uri(&neighbor)), vec![host_uri.clone()]);
+    let found = messages(&mut session, &host_uri);
+    assert!(found.iter().any(|message| message.contains("Could not resolve import")), "{found:?}");
+    let noisy = file_uri(&root.join("node_modules").join("a.rq"));
+    assert!(session.watched_file_changed(&noisy).is_empty());
+    let _ = fs::remove_dir_all(&root);
+}
+
+/// rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".dependent_republish]
+#[test]
+fn comment_buffers_depend_on_qualified_targets_and_any_rq_when_unqualified() {
+    let root = scratch("comment-dependents");
+    fs::write(root.join("a.rq"), "alpha {\n}\n").unwrap();
+    fs::write(root.join("b.rq"), "beta {\n}\n").unwrap();
+    let qualified = file_uri(&root.join("qualified.py"));
+    let unqualified = file_uri(&root.join("unqualified.py"));
+    let elsewhere = file_uri(&root.join("elsewhere.py"));
+    let mut session = Session::new();
+    session.set_workspace_folders(std::slice::from_ref(&root));
+    session.open(&qualified, "# rq:[\"./a.rq\".alpha]\n".into());
+    session.open(&unqualified, "# rq:[alpha]\n".into());
+    session.open(&elsewhere, "# rq:[\"./b.rq\".beta]\n".into());
+    let mut expected = vec![qualified, unqualified];
+    expected.sort();
+    assert_eq!(session.dependents_of_uri(&file_uri(&root.join("a.rq"))), expected);
+    let _ = fs::remove_dir_all(&root);
+}
+
+/// rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".dependent_republish]
+#[test]
+fn watched_config_rechecks_each_open_buffer() {
+    let root = scratch("watched-config");
+    fs::create_dir_all(root.join(".reqlan")).unwrap();
+    fs::create_dir_all(root.join("lib")).unwrap();
+    fs::write(root.join("lib").join("a.rq"), "alpha {\n}\n").unwrap();
+    let host_uri = file_uri(&root.join("host.rq"));
+    let comment_uri = file_uri(&root.join("host.py"));
+    let mut session = Session::new();
+    session.set_workspace_folders(std::slice::from_ref(&root));
+    session.open(&host_uri, "from \"~/a.rq\" import alpha\nhost {\n    [alpha]\n}\n".into());
+    session.open(&comment_uri, "# rq:[alpha]\n".into());
+    let found = messages(&mut session, &host_uri);
+    assert!(found.iter().any(|message| message.contains("Could not resolve import")), "{found:?}");
+    let config = root.join(".reqlan").join("config.json");
+    fs::write(&config, r#"{"importRoots":[{"alias":"~","root":"./lib"}]}"#).unwrap();
+    let mut expected = vec![host_uri.clone(), comment_uri];
+    expected.sort();
+    assert_eq!(session.watched_file_changed(&file_uri(&config)), expected);
+    let found = messages(&mut session, &host_uri);
+    assert!(found.iter().all(|message| !message.contains("Could not resolve import")), "{found:?}");
     let _ = fs::remove_dir_all(&root);
 }
 

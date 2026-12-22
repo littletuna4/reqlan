@@ -30,6 +30,7 @@ language_server_rust {
     `node` remains only when the setting says so, or when the binary is not on disk yet.
     A local extension build compiles this binary with the napi addon ([extension_host_native_stage]).
     The extension launches `bin/reqlan-lsp`, else that release build. It never launches a debug build, because a debug build is slow and the extension build does not refresh it.
+    The host native stage copies the release build into `bin/`, so a stale `bin/` copy cannot hide a local build.
     Code actions match ["../vsc-primitives.rq".code_actions]: ignore, create below, create all unresolved ideas, import fixes, search or wrap, idea move and delete, and barrel page.
     Expand selection follows the parse (["../vsc-primitives.rq".selection_range]).
     The attribute catalog drives attribute completion.

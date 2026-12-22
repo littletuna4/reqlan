@@ -32,6 +32,7 @@ pub use document::{
     analyze_local_symbolic, analyze_local_symbolic_from_parse, extract_from_parse,
     extract_indexed_document, hash_text, ExtractOptions, EXTRACT_VERSION,
 };
+pub(crate) use document::{file_reference_sites, FileReferenceSite};
 pub use glob::{
     extra_file_matches, glob_list_matches, path_glob_matches, path_glob_may_match_under,
 };

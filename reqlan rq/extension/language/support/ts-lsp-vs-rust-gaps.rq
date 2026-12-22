@@ -17,8 +17,9 @@ lsp_migration_remainder {
     The host passes open texts and index referencers. It does not build a Langium document.
     Barrel page planning is native.
     Document symbols and folding are flat idea lists.
-    Semantic tokens include `keyword` (`import`, `from`, `as`) and file-symbol `method` spans.
-    The theme maps `decorator`, `operator`, `keyword`, and `method` onto TextMate scopes.
+    Semantic tokens include `keyword` (`import`, `from`, `as`), file-symbol `method` spans, and file reference anchor `label` spans (["./open-file-sequencing.rq".token_colour_sequence]).
+    The theme maps `decorator`, `operator`, `keyword`, `method`, and `label` onto TextMate scopes.
+    The node server paints the anchor only through TextMate.
     [lsp_file_watch] is the node document manager.
     The Rust server keeps no closed syntax tree.
     A neighbor read checks the file stamp.

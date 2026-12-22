@@ -9,7 +9,7 @@ refactor_changes {
     other idea references that are affected.
     The index should be resilient to duplication, particularly when ideas move between files:
     the old hosting file URI must be cleared before or when the destination is reindexed.
-    [refactor_file_moves] [refactor_symbol_rename] [refactor_symbol_move] [refactor_symbol_delete] [comment_reference_refactor_support]
+    [refactor_file_moves] [refactor_symbol_rename] [refactor_symbol_move] [refactor_symbol_delete] [refactor_symbol_inbound_imports] [comment_reference_refactor_support]
     Implemented by ["../../../packages/analytical/src/index-store/workspace-index.ts"], ["../../../packages/extension/src/analytical_submodule/index-store/index-service.ts"], ["../../../packages/language/src/reqlan-idea-refactor.ts"], and ["../../../packages/extension/src/mutation_module/register-file-mutation-hooks.ts"].
 }
 
@@ -20,6 +20,7 @@ refactor_file_moves {
     and in other files that pointed at it or at the folder (inbound), including comment paths in code files
     ([comment_reference_refactor_support]).
     Import-root aliases such as `@/old/file.rq` are rewritten when that target moves (`@/new/file.rq`).
+    A rewritten file reference keeps its `L#n` suffix and its anchor (["../../language/syntax.rq".reference_file_anchor]).
     There should be a single prompt per batch asking whether to apply path updates,
     aligned with [move_file] and [rename_file].
     While a rename is in flight, the index file watcher must not delete the pre-move URI
@@ -34,6 +35,7 @@ refactor_file_moves {
         ["../../../packages/language/test/file-path-rewrite.test.ts:finds comment paths in moved rq files together with imports"]
         ["../../../packages/language/test/file-path-rewrite.test.ts:updates a folder reference when the folder is renamed"]
         ["../../../packages/language/test/file-path-rewrite.test.ts:updates an aliased path when the target folder is renamed"]
+        ["../../../packages/language/test/file-path-rewrite.test.ts:keeps anchor and line suffixes when the target file moves"]
         ["../../../packages/extension/test/collect-inbound-referencers.test.ts:includes comment_link target files when an rq file moves"]
         ["../../../packages/extension/test/expand-renamed-paths.test.ts:pairs each file under a renamed folder with its old path"]
         ["../../../packages/extension/test/pending-rename-paths.test.ts:suppresses watcher delete of the pre-move file until cleared"]
@@ -74,7 +76,7 @@ refactor_symbol_move {
         - Remove source imports that the move makes unused.
         - Add the imports that the moved idea needs to the destination.
         - If the source file still refers to the idea, import it from the destination.
-        - Rewrite comment references per [comment_reference_refactor_support].
+        - Re-point imports and references in other files per [refactor_symbol_inbound_imports] and [comment_reference_refactor_support].
         - Reindex without duplicate idea rows for the old hosting file.
     2. Move idea content (`reqlan.refactor.moveIdeaContent`)
         - Do the same as (1).
@@ -105,14 +107,50 @@ refactor_symbol_move {
 
 refactor_symbol_delete {
     An idea declaration should offer a code action to delete it and update references.
-    Deleting should remove the declaration, clear or rewrite AST and comment references
-    that targeted it ([comment_reference_refactor_support]), and reindex affected files.
+    Deleting should remove the declaration, remove imports and clear references per
+    [refactor_symbol_inbound_imports] and [comment_reference_refactor_support], and reindex affected files.
     [refactor_support] [refactor_changes]
     Implemented by ["../../../crates/reqlan-parse/src/refactor/mod.rs"], ["../../../packages/language/src/reqlan-code-action-provider.ts"], ["../../../crates/reqlan-lsp/src/code_actions.rs"], and ["../../../packages/extension/src/mutation_module/refactor/register-idea-refactor-commands.ts"].
     @tests (
         ["../../../crates/reqlan-parse/src/refactor/plan.rs:delete_plan_removes_declaration_and_bracket_references"]
         ["../../../crates/reqlan-parse/src/refactor/plan.rs:delete_plan_removes_matching_comment_references"]
         ["../../../crates/reqlan-lsp/tests/code_actions.rs:offers_move_and_delete_actions_at_an_idea_declaration"]
+    )
+}
+
+refactor_symbol_inbound_imports {
+    Move and delete find how each other file binds the idea through the source file.
+    A binding is a from-import specifier, a qualified import, a namespace import alias, or a quoted path in a bracket reference.
+    A bare name that does not bind through the source file is not a hit.
+    On move:
+        - Change from-import specifiers and qualified imports to `from "<dest>" import idea`. Keep the alias.
+        - Remove the source import when it has no other specifiers.
+        - Change namespace-qualified references to a destination namespace import. Use the alias rules of the source stub.
+        - Change quoted paths in bracket references to the destination.
+        - In the destination, remove the import of the idea and use the bare name.
+    On delete, remove those imports and clear only references that bind to the deleted idea.
+    [refactor_symbol_move] [refactor_symbol_delete] ["./refactor_native_planner.rq".refactor_native_planner]
+    @status done
+    @todo Import statements do not make index edges. The host does not find a closed file that has only an unused import of the idea.
+    @implementation (
+        ["../../../crates/reqlan-parse/src/refactor/inbound.rs"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs"]
+        ["../../../crates/reqlan-parse/src/refactor/pathing.rs"]
+    )
+    @tests (
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:move_plan_repoints_inbound_from_imports_to_the_destination"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:move_plan_removes_a_sole_inbound_import_line"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:move_plan_keeps_the_alias_of_an_inbound_from_import"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:move_plan_replaces_an_inbound_qualified_import"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:move_plan_rewrites_namespace_qualified_references"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:move_plan_rewrites_path_qualified_bracket_references"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:move_plan_rewrites_import_root_alias_inbound_paths"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:move_plan_drops_the_destination_import_of_the_moved_idea"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:move_content_plan_repoints_inbound_imports"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:delete_plan_removes_inbound_imports_of_the_idea"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:delete_plan_clears_aliased_and_namespace_references"]
+        ["../../../crates/reqlan-parse/src/refactor/plan.rs:delete_plan_keeps_same_named_ideas_in_other_files"]
+        ["../../../packages/analytical/test/idea-refactor-plan.test.ts:rewrites an inbound from-import to the destination"]
     )
 }
 

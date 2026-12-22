@@ -17,12 +17,31 @@ export function reqlanStringDelimiter(text: string): '"' | "'" | undefined {
     return undefined;
 }
 
-export function unquoteReqlanString(text: string): string {
+/** `rawOffsets[i]` is where unquoted character `i` starts in the raw text; the last entry is where the content ends. */
+export interface UnquotedReqlanString {
+    value: string;
+    rawOffsets: number[];
+}
+
+const ESCAPE_OR_CHARACTER = /\\(.)|[\s\S]/g;
+
+export function unquoteReqlanStringWithOffsets(text: string): UnquotedReqlanString {
     const delimiter = reqlanStringDelimiter(text);
     if (!delimiter || !text.endsWith(delimiter)) {
-        return text;
+        return { value: text, rawOffsets: Array.from({ length: text.length + 1 }, (_, offset) => offset) };
     }
-    return text.slice(1, -1).replace(/\\(.)/g, '$1');
+    let value = '';
+    const rawOffsets: number[] = [];
+    for (const match of text.slice(1, -1).matchAll(ESCAPE_OR_CHARACTER)) {
+        rawOffsets.push(1 + (match.index ?? 0));
+        value += match[1] ?? match[0];
+    }
+    rawOffsets.push(Math.max(1, text.length - 1));
+    return { value, rawOffsets };
+}
+
+export function unquoteReqlanString(text: string): string {
+    return unquoteReqlanStringWithOffsets(text).value;
 }
 
 export function parseReqlanQuotedString(quoted: string): string {

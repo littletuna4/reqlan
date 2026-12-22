@@ -38,4 +38,25 @@ describe('planIdeaMove', () => {
             expect.objectContaining({ newText: '"../b/dest.rq"' })
         ]);
     });
+
+    test('rewrites an inbound from-import to the destination', () => {
+        const otherUri = 'file:///tmp/a/other.rq';
+        const planned = planIdeaMove(
+            'file:///tmp/a/source.rq',
+            'alpha {\n    body\n}\n',
+            'file:///tmp/b/dest.rq',
+            'other {\n    keep\n}\n',
+            'alpha',
+            {
+                files: [{
+                    uri: otherUri,
+                    text: 'from "./source.rq" import alpha\nuse {\n    [alpha]\n}\n'
+                }]
+            }
+        );
+        const other = planned.find(entry => entry.uri === otherUri);
+        expect(other?.edits.map(edit => edit.newText)).toEqual(
+            expect.arrayContaining(['', 'from "../b/dest.rq" import alpha\n'])
+        );
+    });
 });

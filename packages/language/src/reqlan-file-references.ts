@@ -20,19 +20,16 @@ export interface AnchorMatch {
 const LINE_SUFFIX_PATTERN = /^(.*?)L#(\d+)(?:-(\d+))?$/;
 
 export function parseFileReferenceString(file: string): ParsedFileReference {
-    const lineMatch = LINE_SUFFIX_PATTERN.exec(file);
-    const lineParsed = lineMatch
-        ? {
-            filePath: lineMatch[1],
-            lineStart: Number.parseInt(lineMatch[2], 10),
-            lineEnd: lineMatch[3] ? Number.parseInt(lineMatch[3], 10) : Number.parseInt(lineMatch[2], 10)
-        }
-        : { filePath: file };
-    const anchorParsed = parseAnchorSuffix(lineParsed.filePath);
+    const anchorParsed = parseAnchorSuffix(file);
+    const lineMatch = LINE_SUFFIX_PATTERN.exec(anchorParsed.filePath);
+    if (!lineMatch) {
+        return anchorParsed;
+    }
+    const lineStart = Number.parseInt(lineMatch[2], 10);
     return {
-        filePath: anchorParsed.filePath,
-        lineStart: lineParsed.lineStart,
-        lineEnd: lineParsed.lineEnd,
+        filePath: lineMatch[1],
+        lineStart,
+        lineEnd: lineMatch[3] ? Number.parseInt(lineMatch[3], 10) : lineStart,
         anchor: anchorParsed.anchor
     };
 }
@@ -88,11 +85,18 @@ export function isOpaqueFileReferencePath(path: string): boolean {
     return NON_RQ_FILE_EXTENSION.test(filePath);
 }
 
-/** Literal, case-sensitive search. Overlapping occurrences count. Same rule as `reqlan_parse::find_anchor`. */
-export function findAnchorInText(text: string, anchor: string): AnchorMatch {
+/**
+ * Literal, case-sensitive search. Overlapping occurrences count. Same rule as `reqlan_parse::find_anchor`.
+ * Occurrences that overlap `excluded` (the reference's own text when it targets its source file) do not count,
+ * as in `reqlan_parse::find_anchor_outside`.
+ */
+export function findAnchorInText(text: string, anchor: string, excluded?: { start: number; end: number }): AnchorMatch {
     let count = 0;
     let first: number | undefined;
     for (let at = anchor ? text.indexOf(anchor) : -1; at !== -1; at = text.indexOf(anchor, at + 1)) {
+        if (excluded && at < excluded.end && excluded.start < at + anchor.length) {
+            continue;
+        }
         first ??= at;
         count++;
     }

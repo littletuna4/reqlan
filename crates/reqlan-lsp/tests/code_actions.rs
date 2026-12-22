@@ -787,3 +787,43 @@ fn file_ref_quick_fix_for_qualified_reference_with_missing_path() {
 
     let _ = fs::remove_dir_all(root);
 }
+
+// rq:["../../../reqlan rq/extension/language/support/features-imports.rq".file_ref_missing_quick_fix]
+#[test]
+fn offers_create_file_quick_fix_for_missing_file_references() {
+    let root = scratch("file-ref-create");
+    let consumer = root.join("consumer.rq");
+    let text = "my_idea {\n    [\"./new/notes\"]\n    [\"./code.ts:anchor\"]\n}\n";
+    fs::write(&consumer, text).unwrap();
+    let consumer_uri = file_uri(&consumer);
+
+    let mut session = Session::new();
+    session.set_workspace_folders(std::slice::from_ref(&root));
+    session.open(&consumer_uri, text.into());
+    let diagnostics: Vec<_> = session
+        .diagnostics(&consumer_uri)
+        .into_iter()
+        .filter(|d| d.message.contains("Could not resolve file reference"))
+        .collect();
+    assert_eq!(diagnostics.len(), 2, "{diagnostics:?}");
+
+    for (diagnostic, shown, path) in [
+        (&diagnostics[0], "./new/notes.rq", root.join("new").join("notes.rq")),
+        (&diagnostics[1], "./code.ts", root.join("code.ts")),
+    ] {
+        let actions = session.code_actions_for(
+            &consumer_uri,
+            diagnostic.range,
+            std::slice::from_ref(diagnostic),
+            &[],
+        );
+        let action = code_action(&actions, &format!("Create file \"{shown}\""));
+        let uri = Url::from_file_path(&path).unwrap();
+        assert!(action.edit.is_none(), "a separate create edit can race the open");
+        let create = action.command.as_ref().expect("create command");
+        assert_eq!(create.command, "reqlan.createReferencedFile");
+        assert_eq!(create.arguments, Some(vec![serde_json::Value::String(uri.to_string())]));
+    }
+
+    let _ = fs::remove_dir_all(root);
+}

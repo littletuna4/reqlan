@@ -2,11 +2,26 @@
 //! rq:["../../../../reqlan rq/extension/mutation/refactor_native_planner.rq".refactor_native_planner]
 //! rq:["../../../../reqlan rq/extension/mutation/refactor_support.rq".refactor_file_moves]
 //! rq:["../../../../reqlan rq/extension/mutation/refactor_support.rq".refactor_symbol_move]
+//! rq:["../../../../reqlan rq/extension/mutation/refactor_support.rq".refactor_symbol_inbound_imports]
 
 use crate::path::{
     import_path_with_implicit_extension, match_import_root_alias, normalize_posix_segments,
     posix_dirname, posix_join, DEFAULT_IMPORT_ROOT_ALIAS,
 };
+
+/// True when `path`, authored in `referencing_uri`, resolves to `target_uri`.
+pub(crate) fn path_targets(path: &str, referencing_uri: &str, target_uri: &str) -> bool {
+    if path.is_empty() || path.starts_with("file://") {
+        return false;
+    }
+    if match_import_root_alias(path, DEFAULT_IMPORT_ROOT_ALIAS).is_some() {
+        return alias_root(path, target_uri).is_some();
+    }
+    let target = uri_path(target_uri);
+    same_target(&resolve_authored(referencing_uri, path), &target)
+        || import_path_with_implicit_extension(path)
+            .is_some_and(|extra| same_target(&resolve_authored(referencing_uri, &extra), &target))
+}
 
 pub(crate) fn rewrite_path_to_moved_target(
     path: &str,
@@ -14,20 +29,11 @@ pub(crate) fn rewrite_path_to_moved_target(
     old_target: &str,
     new_target: &str,
 ) -> Option<String> {
-    if path.is_empty() || path.starts_with("file://") {
+    if !path_targets(path, referencing_uri, old_target) {
         return None;
     }
     if match_import_root_alias(path, DEFAULT_IMPORT_ROOT_ALIAS).is_some() {
         return rewrite_aliased_path(path, old_target, new_target);
-    }
-    let resolved = resolve_authored(referencing_uri, path);
-    let old = uri_path(old_target);
-    let implicit = import_path_with_implicit_extension(path)
-        .map(|extra| resolve_authored(referencing_uri, &extra));
-    let matches = same_target(&resolved, &old)
-        || implicit.as_ref().is_some_and(|path| same_target(path, &old));
-    if !matches {
-        return None;
     }
     let keep_extension = has_explicit_extension(path);
     let new_path = uri_path(new_target);
@@ -42,28 +48,30 @@ pub(crate) fn rewrite_path_to_moved_target(
     }
 }
 
-fn rewrite_aliased_path(path: &str, old_target: &str, new_target: &str) -> Option<String> {
+/// The absolute prefix that the `@/` alias stands for, when `path` resolves to `target_uri`.
+fn alias_root(path: &str, target_uri: &str) -> Option<String> {
     let remainder = match_import_root_alias(path, DEFAULT_IMPORT_ROOT_ALIAS)?;
-    let old = uri_path(old_target);
-    let new = uri_path(new_target);
-    let matched = if path_ends_with(&old, &remainder) {
-        remainder.clone()
+    let target = uri_path(target_uri);
+    let matched = if path_ends_with(&target, &remainder) {
+        remainder
     } else {
         let implicit = import_path_with_implicit_extension(&remainder)?;
-        if path_ends_with(&old, &implicit) {
-            implicit
-        } else {
+        if !path_ends_with(&target, &implicit) {
             return None;
         }
+        implicit
     };
-    if matched.len() > old.len() {
+    if matched.len() > target.len() {
         return None;
     }
-    let prefix = &old[..old.len() - matched.len()];
-    if !new.starts_with(prefix) {
-        return None;
-    }
-    let mut new_remainder = new[prefix.len()..].to_string();
+    Some(target[..target.len() - matched.len()].to_string())
+}
+
+fn rewrite_aliased_path(path: &str, old_target: &str, new_target: &str) -> Option<String> {
+    let remainder = match_import_root_alias(path, DEFAULT_IMPORT_ROOT_ALIAS)?;
+    let prefix = alias_root(path, old_target)?;
+    let new = uri_path(new_target);
+    let mut new_remainder = new.strip_prefix(prefix.as_str())?.to_string();
     if !has_explicit_extension(&remainder) && new_remainder.ends_with(".rq") {
         new_remainder.truncate(new_remainder.len() - 3);
     }
@@ -146,6 +154,36 @@ fn ensure_dot_relative(path: &str) -> String {
     } else {
         format!("./{path}")
     }
+}
+
+pub(crate) struct QuotedPath {
+    /// Byte offset just after the closing quote.
+    pub(crate) end: usize,
+    pub(crate) path: String,
+}
+
+/// The quoted path at the start of `text`.
+pub(crate) fn quoted_path(text: &str) -> Option<QuotedPath> {
+    let bytes = text.as_bytes();
+    if bytes.is_empty() || (bytes[0] != b'"' && bytes[0] != b'\'') {
+        return None;
+    }
+    let quote = bytes[0];
+    let mut path = String::new();
+    let mut index = 1;
+    while index < bytes.len() {
+        if bytes[index] == b'\\' && index + 1 < bytes.len() {
+            path.push(bytes[index + 1] as char);
+            index += 2;
+            continue;
+        }
+        if bytes[index] == quote {
+            return Some(QuotedPath { end: index + 1, path });
+        }
+        path.push(bytes[index] as char);
+        index += 1;
+    }
+    None
 }
 
 pub(crate) fn is_rq_uri(uri: &str) -> bool {

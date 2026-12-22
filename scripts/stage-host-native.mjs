@@ -13,6 +13,7 @@
  *
  * rq:["../reqlan rq/distribution/distribution.rq".extension_host_target]
  * rq:["../reqlan rq/development/build.rq".incremental_extension_build]
+ * rq:["../reqlan rq/extension/language/support/language-server-rust.rq".language_server_rust]
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -86,6 +87,19 @@ function stage(src) {
     console.log(`staged ${src} → ${dest} (${target.vsCodeTarget})`);
 }
 
+/** The extension launches bin/ before crates/target/release, so a stale bin/ copy would hide this build. */
+function stageLanguageServer() {
+    const exe = process.platform === 'win32' ? 'reqlan-lsp.exe' : 'reqlan-lsp';
+    const src = path.join(root, 'artifacts/napi', target.napiSuffix, exe);
+    const dest = path.join(root, 'packages/extension/bin', exe);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    // A running editor holds `dest` open (ETXTBSY on copy); a rename replaces it and the old process keeps its file.
+    const staging = `${dest}.staging`;
+    fs.copyFileSync(src, staging);
+    fs.renameSync(staging, dest);
+    console.log(`staged ${src} → ${dest}`);
+}
+
 const existing = findExistingBinary();
 if (existing && (noBuild || ciSkip)) {
     stage(existing);
@@ -129,3 +143,4 @@ if (!binaryExists(collected)) {
 }
 
 stage(collected);
+stageLanguageServer();

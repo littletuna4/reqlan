@@ -221,30 +221,57 @@ reference_file {
 reference_file_anchor {
     A [reference_file] may append `:` and an anchor after the path (for example `["./app.test.ts:lists items"]`).
     The first `:` after the path starts the anchor. Later `:` characters stay in the anchor (`e2e: …`).
+    The split uses the text after escape processing. Thus an escaped `\:` also starts the anchor.
     `://` and a Windows drive `C:` / `C:/` are part of the path, not an anchor.
-    The anchor is literal text. Matching is case-sensitive. Overlapping occurrences count.
+    An `L#n` suffix is read only from the path before that `:`. In `["./a.ts:handles L#3"]` the anchor is `handles L#3`.
+    The anchor is the unquoted text after escape processing. It is literal text. Matching is case-sensitive. Overlapping occurrences count.
     The anchor must occur exactly once in the target file. Zero or more than one occurrence is an error.
+    When the target is the source file, an occurrence that overlaps that reference does not count.
+    A test title that the target text does not hold literally (escaped quotes, `test.each`, template literals) cannot be an anchor; use an `L#n` suffix.
+    The parser records the path span and the anchor span. Tokens, links, definitions, and diagnostics use those spans.
+    Token colour: ["../extension/language/support/open-file-sequencing.rq".token_colour_sequence].
     Check: ["../core_analysis/check.rq".check_file_anchor].
     Editor: ["../extension/language/support/language-server-errors.rq".file_reference_errors] and ["../extension/language/syntax/features-syntax.rq".file_references].
     @status done
     @implementation (
         ["../../crates/reqlan-parse/src/path.rs"]
+        ["../../crates/reqlan-parse/src/ast.rs"]
+        ["../../crates/reqlan-parse/src/parser.rs"]
         ["../../crates/reqlan-index/src/path_resolve.rs"]
+        ["../../crates/reqlan-index/src/check/files.rs"]
         ["../../crates/reqlan-lsp/src/analysis/anchors.rs"]
+        ["../../crates/reqlan-lsp/src/analysis/definition.rs"]
+        ["../../crates/reqlan-lsp/src/analysis/diagnostics.rs"]
+        ["../../crates/reqlan-lsp/src/analysis/links.rs"]
         ["../../packages/language/src/reqlan-file-references.ts"]
         ["../../packages/language/src/reqlan-file-link-resolver.ts"]
+        ["../../packages/language/src/reqlan-reference-at-position.ts"]
+        ["../../packages/language/scripts/patch-textmate.mjs"]
     )
     @tests (
         ["../../crates/reqlan-parse/src/path.rs:find_anchor_counts_literal_occurrences"]
+        ["../../crates/reqlan-parse/src/path.rs:find_anchor_outside_skips_occurrences_that_overlap_the_reference"]
+        ["../../crates/reqlan-lsp/tests/parity.rs:file_reference_anchor_with_escaped_quotes_links_the_anchor_text"]
+        ["../../crates/reqlan-lsp/tests/parity.rs:self_reference_anchor_ignores_its_own_occurrence"]
         ["../../crates/reqlan-parse/src/path.rs:strips_anchor_and_line_suffix"]
+        ["../../crates/reqlan-parse/src/path.rs:line_suffix_is_read_only_before_the_anchor"]
         ["../../crates/reqlan-parse/src/path.rs:anchor_keeps_colons_after_the_first"]
+        ["../../crates/reqlan-parse/tests/parser.rs:file_reference_records_path_and_anchor_spans"]
+        ["../../crates/reqlan-parse/tests/parser.rs:file_reference_anchor_span_skips_escaped_quotes"]
+        ["../../crates/reqlan-parse/tests/parser.rs:file_reference_escaped_colon_starts_the_anchor"]
+        ["../../crates/reqlan-parse/tests/parser.rs:file_reference_without_anchor_has_no_anchor_span"]
         ["../../packages/language/test/references.test.ts:parses :anchor suffix from file reference strings"]
         ["../../packages/language/test/references.test.ts:keeps colons inside the anchor suffix"]
+        ["../../packages/language/test/references.test.ts:reads the line suffix only before the anchor"]
         ["../../packages/language/test/references.test.ts:counts literal anchor occurrences"]
+        ["../../packages/language/test/references.test.ts:skips anchor occurrences that overlap the excluded reference"]
+        ["../../packages/language/test/linking.test.ts:file reference anchor ranges skip escaped quotes"]
+        ["../../packages/language/test/linking.test.ts:self-reference anchors ignore the reference's own occurrence"]
+        ["../../packages/language/test/textmate-file-anchor-highlight.test.ts:keeps colons after the first in the anchor"]
+        ["../../packages/language/test/textmate-file-anchor-highlight.test.ts:does not scope a URL scheme or Windows drive colon as an anchor"]
+        ["../../packages/language/test/textmate-file-anchor-highlight.test.ts:scopes an escaped colon as the anchor colon"]
         ["../../crates/reqlan-index/tests/broken_references.rs:check_strips_anchor_and_line_suffix_before_file_exists"]
         ["../../crates/reqlan-index/tests/broken_references.rs:check_accepts_anchors_that_contain_colons_from_nested_rq"]
-        ["../../crates/reqlan-lsp/tests/parity.rs:file_reference_anchor_navigates_to_the_anchor_and_reports_non_unique_anchors"]
-        ["../../packages/language/test/linking.test.ts:file reference anchors link and go to the anchor text"]
     )
 }
 

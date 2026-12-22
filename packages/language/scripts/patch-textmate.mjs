@@ -3,6 +3,8 @@
  * Interacts with extension contributes.grammars and attribute label highlighting.
  * rq:["../../../reqlan rq/core_analysis/rust_port.rq".comment_span_align]
  * rq:["../../../reqlan rq/language/syntax-edge-cases.rq".fencing_comments]
+ * rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".token_colour_sequence]
+ * rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -20,8 +22,19 @@ const ideaName = `(?:(${id})|(${quotedName}))`;
 // Matches WILDCARD_NAME: must contain * or ? (see reqlan.langium).
 const wildcardName = '(?:\\*[\\w*?-]*|\\?[\\w*?-]*|[A-Za-z_][\\w-]*[*?][\\w*?-]*)';
 const quotedPath = '(?:"(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')';
+// Groups: path through anchor `:`, anchor, closing quote | unanchored string.
+// `://` and drive colons (`C:\` / `C:/`) stay in the path, as in reqlan_parse::anchor_colon.
+// The parser splits the unescaped text, so an escaped `\:` is a colon too.
+function anchoredString(quote) {
+    const char = `(?:[^${quote}\\\\]|\\\\.)`;
+    const colon = '\\\\?:';
+    const pathChar = `(?:[^${quote}\\\\:]|\\\\[^:]|${colon}(?=//)|(?<=[A-Za-z])${colon}(?=[\\\\/]))`;
+    const anchorColon = `(?:(?<![A-Za-z])${colon}(?!//)|${colon}(?![\\\\/]))`;
+    return `(${quote}${pathChar}*${anchorColon})(${char}+)(${quote})|(${quote}${char}*${quote})`;
+}
+const anchoredStringCaptures = ['string.other.link.reqlan', 'entity.name.label.reqlan', 'string.other.link.reqlan', 'string.other.link.reqlan'];
 // Path + optional .ID / .WILDCARD_NAME segments (qualified + wildcard refs).
-const bracketPathRef = `\\[(${quotedPath})(?:\\.(?:${id}|${wildcardName}))*\\]`;
+const bracketPathRef = `\\[(?:${anchoredString('"')}|${anchoredString('\'')})(?:\\.(?:${id}|${wildcardName}))*\\]`;
 const wikiPathRef = `\\[\\[(${quotedPath})(?:\\.(?:${id}|${wildcardName}))(\\|[^\\]]+)?\\]\\]`;
 const bracketUrlRef = '\\[([A-Za-z][A-Za-z0-9+.-]*://[^\\]]+)\\]';
 
@@ -205,9 +218,8 @@ grammar.repository['idea-bracket-references'] = {
 grammar.repository['bracket-references'] = {
     name: 'meta.link.reqlan',
     match: bracketPathRef,
-    captures: {
-        '1': { name: 'string.other.link.reqlan' }
-    }
+    captures: Object.fromEntries([...anchoredStringCaptures, ...anchoredStringCaptures]
+        .map((name, index) => [String(index + 1), { name }]))
 };
 
 grammar.repository['url-bracket-references'] = {

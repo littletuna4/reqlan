@@ -335,16 +335,25 @@ check_file_anchor {
     The issue kind is `file_anchor`. The label is the authored path and anchor (`path:anchor`).
     `matchCount` is the occurrence count (0, or 2 and more). The severity is `error`.
     A missing file stays a `file_reference` issue. [check] does not also report its anchor.
+    A path with no `/` (`["README.md:Install"]`) is checked the same way.
+    A file reference outside every idea body is checked too. [check] reads that site from the parse, not from an index edge (["../reference_types.rq".file_reference]).
+    [check] reads each target file once per run.
     [comment_reference_ignore] suppresses this error.
     Related: [check] [check_order_by_target]
     @status done
     @implementation (
         ["../../crates/reqlan-index/src/path_resolve.rs"]
         ["../../crates/reqlan-index/src/check/mod.rs"]
+        ["../../crates/reqlan-index/src/check/files.rs"]
+        ["../../crates/reqlan-index/src/extract/document.rs"]
         ["../../packages/cli/src/format-broken-refs.ts"]
     )
     @tests (
         ["../../crates/reqlan-index/tests/broken_references.rs:check_reports_anchors_that_do_not_occur_exactly_once"]
+        ["../../crates/reqlan-index/tests/broken_references.rs:check_reports_slashless_file_references_and_anchors"]
+        ["../../crates/reqlan-index/tests/broken_references.rs:check_reports_file_references_outside_idea_bodies"]
+        ["../../crates/reqlan-index/tests/broken_references.rs:check_ignores_the_own_occurrence_in_a_self_reference_anchor"]
+        ["../../packages/cli/test/check.test.ts:reports file references outside idea bodies without a source idea"]
         ["../../packages/cli/test/check.test.ts:reports file anchors that do not occur exactly once"]
         ["../../packages/cli/test/format-broken-refs.test.ts:shows the match count on file anchor rows"]
     )

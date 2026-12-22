@@ -96,14 +96,15 @@ file_reference {
     @implementation (
         [file_reference_resolve]
         [idea_extractor]
+        ["../crates/reqlan-index/src/extract/document.rs"]
+        ["../crates/reqlan-index/src/extract/refs.rs"]
+        ["../crates/reqlan-index/src/check/files.rs"]
         [analytical_types]
         [reqlan_grammar]
         ["../packages/language/src/reqlan-file-link-resolver.ts"]
     )
     @tests (
         ["../packages/analytical/test/file-reference-resolve.test.ts"]
-        ["../packages/language/test/linking.test.ts:empty file references produce document links and warning diagnostics"]
-        ["../packages/language/test/linking.test.ts:folder file references resolve without reading the directory as a file"]
         ["../packages/language/test/references.test.ts:finds embedded file references in @tests lists"]
         ["../crates/reqlan-index/src/extract.rs:embedded_refs_index_from_the_owning_idea"]
         ["../crates/reqlan-index/tests/broken_references.rs:check_reports_each_missing_file_once_from_the_owning_idea"]
@@ -209,6 +210,7 @@ reference_edgecase {
         ["../packages/language/test/references.test.ts:embedded file reference scan ignores unbracketed quoted paths"]
         ["../packages/language/test/parsing.test.ts:does not parse unbracketed quoted paths as file references"]
         ["../packages/language/test/naked-strings.test.ts:does not emit STRING tokens for unbracketed quoted paths in body"]
+        ["../packages/language/test/textmate-file-anchor-highlight.test.ts:does not scope unbracketed quoted strings"]
         ["../packages/language/test/linking.test.ts:unbracketed quoted paths do not produce document links or missing-file diagnostics"]
         ["../packages/language/test/file-path-rewrite.test.ts:does not treat unbracketed quoted paths as embedded path references"]
         ["../crates/reqlan-parse/tests/lexer.rs:unbracketed_quoted_path_in_body_is_not_string"]

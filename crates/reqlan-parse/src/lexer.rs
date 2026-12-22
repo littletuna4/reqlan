@@ -56,19 +56,24 @@ pub fn lex(source: &str, budget: ParseBudget) -> LexResult {
         let column = (offset - line_start) as u32;
         if let Some((kind, len)) = match_token(bytes, offset, &cache) {
             if kind == TokenKind::Nl {
-                tokens.push(Token { kind, start: offset, end: offset + len, line, column });
-                if bytes[offset] == b'\r' && offset + 1 < bytes.len() && bytes[offset + 1] == b'\n'
-                {
-                    line += 1;
-                    line_start = offset + 2;
-                } else {
-                    line += 1;
-                    line_start = offset + len;
-                }
+                tokens.push(Token {
+                    kind,
+                    start: offset,
+                    end: offset + len,
+                    line,
+                    end_line: line,
+                    column,
+                });
+                line += 1;
+                line_start = offset + len;
                 offset += len;
                 continue;
             }
-            tokens.push(Token { kind, start: offset, end: offset + len, line, column });
+            let (end_line, end_line_start) =
+                lines_through(&bytes[offset..offset + len], offset, line, line_start);
+            tokens.push(Token { kind, start: offset, end: offset + len, line, end_line, column });
+            line = end_line;
+            line_start = end_line_start;
             offset += len;
             continue;
         }
@@ -87,6 +92,7 @@ pub fn lex(source: &str, budget: ParseBudget) -> LexResult {
             start: offset,
             end: offset + ch_len,
             line,
+            end_line: line,
             column,
         });
         offset += ch_len;
@@ -97,10 +103,26 @@ pub fn lex(source: &str, budget: ParseBudget) -> LexResult {
         start: offset,
         end: offset,
         line,
+        end_line: line,
         column: (offset - line_start) as u32,
     });
 
     LexResult { tokens, errors, timed_out: false }
+}
+
+/// Line and line-start offset after `text`, which begins at `start` on `line`.
+/// `\n`, `\r\n`, and a lone `\r` each end one line.
+fn lines_through(text: &[u8], start: usize, line: u32, line_start: usize) -> (u32, usize) {
+    let mut line = line;
+    let mut line_start = line_start;
+    for (index, &byte) in text.iter().enumerate() {
+        let lone_cr = byte == b'\r' && text.get(index + 1) != Some(&b'\n');
+        if byte == b'\n' || lone_cr {
+            line += 1;
+            line_start = start + index + 1;
+        }
+    }
+    (line, line_start)
 }
 
 /// Visible (non-hidden) tokens for the parser, including NL and EOF.

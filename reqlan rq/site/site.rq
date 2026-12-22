@@ -1008,8 +1008,8 @@ showcase_rules_set (
 // --- features worth demonstrating --------------------------------------------
 
 sub_file_binding {
-    Symbol refs `["auth.ts".login]`, line ranges ["adc.cL#41-58"],
-    and test-name anchors ["x.test.ts:rejects expired token"].
+    Symbol refs `["auth.ts".login]`, line ranges `["adc.cL#41-58"]`,
+    and test-name anchors `["x.test.ts:rejects expired token"]` (["../language/syntax.rq".reference_file_anchor]).
     Requirements attach to code at symbol granularity, in any language.
 }
 

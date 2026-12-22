@@ -151,6 +151,9 @@ token_colour_sequence {
     ([ast_lifecycle]). A second extract does not paint tokens.
     A missing reference keeps the same token colour. The error underline is a diagnostic
     ([missing_reference_colour_sequence], [reference_rendering]).
+    A file reference anchor (["../../../language/syntax.rq".reference_file_anchor]) has its own token, apart from the path string.
+    The semantic token type is `label`. The TextMate scope is `entity.name.label.reqlan`. The theme maps `label` onto that scope.
+    The `:` before the anchor stays in the path string token.
     Related: [syntax_highlighting].
 
     ```mermaid
@@ -170,15 +173,22 @@ token_colour_sequence {
     @status done
     @implementation (
         ["../../../../packages/language/syntaxes/reqlan.tmLanguage.json"]
+        ["../../../../packages/language/scripts/patch-textmate.mjs"]
         ["../../../../packages/extension/package.json"]
         ["../../../../crates/reqlan-lsp/src/server.rs"]
+        ["../../../../crates/reqlan-lsp/src/analysis/tokens.rs"]
+        ["../../../../crates/reqlan-lsp/src/session/features.rs"]
+        ["../../../../packages/language/src/reqlan-semantic-token-provider.ts"]
         [semantic_tokens]
         [lsp_analysis]
         [language_server_main]
     )
     @tests (
         ["../../../../packages/language/test/textmate-import-highlight.test.ts"]
+        ["../../../../packages/language/test/textmate-file-anchor-highlight.test.ts:scopes the anchor apart from the path"]
+        ["../../../../crates/reqlan-lsp/tests/session.rs:semantic_tokens_split_file_reference_anchor_into_label"]
         ["../../../../packages/language/test/semantic-tokens-wildcard.test.ts"]
+        ["../../../../packages/language/test/outbound-hop.test.ts:semantic tokens are available from Parsed AST without workspace link"]
         ["../../../../crates/reqlan-lsp/tests/session.rs:semantic_token_range_matches_the_source_name"]
         ["../../../../crates/reqlan-lsp/tests/session.rs:semantic_tokens_cover_import_keywords_and_file_symbols"]
     )
@@ -329,8 +339,10 @@ comment_backlink_sequence {
     Keep the path link when that same resolution found the file ([comment_reference_resolution_error_state]).
     Related: [comment_reference_resolution_error_state].
 
+    A change to a `.rq` file checks again only the comment buffers that depend on it ([dependent_republish]).
+
     @status in-progress
-    @todo A change to a .rq file still republishes every comment buffer in the background pass, and unqualified lookup can call list_all_ideas.
+    @todo Unqualified lookup can call list_all_ideas.
     @implementation (
         [lsp_session]
         [comment_diagnostics]
@@ -394,12 +406,54 @@ lazy_features_after_outbound {
     )
 }
 
+dependent_republish {
+    The errors of an open buffer can come from a different file.
+    When that file changes, the language server checks the open buffer again.
+    It does not wait for an edit in that buffer.
+    Related: [open_file_algorithm], [outbound_one_hop], [comment_backlink_sequence],
+    [native_cache_retention], ["./initialisation-and-sequencing.rq".lsp_file_watch].
+
+    Dependents:
+    - An open `.rq` buffer depends on a file when an import, a qualified reference,
+      or a file reference resolves to that file.
+    - A comment buffer depends on a file when a qualified comment reference resolves to that file.
+    - A comment buffer with an unqualified comment reference depends on each `.rq` file.
+    The match does not read the disk. A deleted file still matches its dependents.
+
+    Triggers:
+    - Open, change, or close of a `.rq` buffer checks its dependents.
+    - A watched `.rq` event for a closed file drops the cached name list for that path,
+      then checks its dependents.
+    - A watched `.reqlan/config.json` event reloads the import roots of each open buffer,
+      then checks each open buffer.
+    Each dependent forgets its located paths before the check.
+
+    The checks run in the background pass ([lazy_features_after_outbound]).
+    They do not delay the hot publish of the changed file.
+    A dependent check does not check the dependents of that dependent.
+    Do not check an open buffer that does not depend on the changed file.
+
+    @status done
+    @implementation (
+        [lsp_session]
+        [lsp_analysis]
+        [lsp_server]
+    )
+    @tests (
+        ["../../../../crates/reqlan-lsp/tests/session.rs:editing_a_neighbor_checks_only_its_dependents"]
+        ["../../../../crates/reqlan-lsp/tests/session.rs:watched_delete_drops_the_neighbor_and_flags_dependents"]
+        ["../../../../crates/reqlan-lsp/tests/session.rs:comment_buffers_depend_on_qualified_targets_and_any_rq_when_unqualified"]
+        ["../../../../crates/reqlan-lsp/tests/session.rs:watched_config_rechecks_each_open_buffer"]
+    )
+}
+
 native_cache_retention {
     The language server keeps the open-buffer model for each open editor.
     It keeps a depth-1 name list for each imported file, and for each qualified-reference file
     the background pass has confirmed, while an open editor still needs that list.
     A closed editor drops its model. It also drops name lists that no open editor still needs.
     A file-watcher delete drops that URI from both caches.
+    In the rust engine, each watched `.rq` event drops the name list for that path ([dependent_republish]).
     A check of a closed file may parse it once. That result is not stored.
     Related: [open_file_hot_path], [outbound_one_hop], [ast_lifecycle].
 

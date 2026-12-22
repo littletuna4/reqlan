@@ -12,12 +12,13 @@ use super::edits::{edit_range, push, LineMap};
 use super::types::TextEdit;
 use super::walk::walk_model;
 
+/// Clear local hits of the idea in its own file, outside the declaration `skip`.
 pub(crate) fn clear_name_hits(
     by_uri: &mut BTreeMap<String, Vec<TextEdit>>,
     uri: &str,
     text: &str,
     idea_name: &str,
-    skip: Option<Span>,
+    skip: Span,
 ) {
     let parsed = parse_document(text);
     let lines = LineMap::new(text);
@@ -31,7 +32,7 @@ pub(crate) fn clear_name_hits(
         if hit_name(target) != Some(idea_name) {
             return;
         }
-        if skip.is_some_and(|decl| spans_overlap(span, decl)) {
+        if spans_overlap(span, skip) {
             return;
         }
         let range = lines.range(text, span.start, span.end);

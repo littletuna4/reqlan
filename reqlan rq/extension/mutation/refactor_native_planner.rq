@@ -1,11 +1,11 @@
-from "./refactor_support.rq" import refactor_symbol_move, refactor_symbol_delete
+from "./refactor_support.rq" import refactor_symbol_move, refactor_symbol_delete, refactor_symbol_inbound_imports
 
 refactor_native_planner {
     Move and delete edit plans are pure text in the parse crate.
     The host supplies source text, destination text, and extra file texts.
     It applies the returned edits and reindexes.
     The planner does not read the disk, the index, or a Langium document.
-    [refactor_symbol_move] [refactor_symbol_delete]
+    [refactor_symbol_move] [refactor_symbol_delete] [refactor_symbol_inbound_imports]
     @status done
     @implementation (
         ["../../../crates/reqlan-parse/src/refactor/mod.rs"]

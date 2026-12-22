@@ -21,6 +21,7 @@ const TYPE_DECORATOR: u32 = 4;
 const TYPE_OPERATOR: u32 = 5;
 const TYPE_KEYWORD: u32 = 6;
 const TYPE_METHOD: u32 = 7;
+const TYPE_LABEL: u32 = 8;
 const MOD_DEFINITION: u32 = 1;
 
 #[derive(Debug, Clone, Copy)]
@@ -203,9 +204,16 @@ fn token_for_target(text: &str, target: &ReferenceTarget, tokens: &mut Vec<RawTo
                 tokens.push(RawToken { start, end, kind: TYPE_VARIABLE, modifiers: 0 });
             }
         }
-        ReferenceTarget::File { span, file } => {
-            if let Some((start, end)) = find_in_span(text, *span, file) {
-                tokens.push(RawToken { start, end, kind: TYPE_STRING, modifiers: 0 });
+        ReferenceTarget::File { path_span, anchor_span, .. } => {
+            // The lexer only yields closed quoted strings: one quote byte on each side.
+            let string = |start, end| RawToken { start, end, kind: TYPE_STRING, modifiers: 0 };
+            match anchor_span {
+                Some(anchor) => {
+                    tokens.push(string(path_span.start - 1, anchor.start));
+                    push_span(tokens, *anchor, TYPE_LABEL);
+                    tokens.push(string(anchor.end, anchor.end + 1));
+                }
+                None => tokens.push(string(path_span.start - 1, path_span.end + 1)),
             }
         }
         ReferenceTarget::FileSymbol { span, file, symbols } => {

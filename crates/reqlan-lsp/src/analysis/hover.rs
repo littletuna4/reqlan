@@ -78,7 +78,7 @@ impl DocModel {
                 }
                 span_has(parts.idea, byte).then_some((parts.idea, HoverToken::Idea(idea)))
             }
-            ReferenceTarget::File { span, file }
+            ReferenceTarget::File { span, file, .. }
             | ReferenceTarget::FileSymbol { span, file, .. } => {
                 Some((*span, HoverToken::Path(file)))
             }

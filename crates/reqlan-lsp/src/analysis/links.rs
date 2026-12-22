@@ -29,8 +29,8 @@ impl DocModel {
                     self.push_binding_link(&mut links, span, &binding, &mut neighbor_line_of);
                 }
             }
-            ReferenceTarget::File { span, file } => {
-                if let Some(anchor) = self.file_anchor(*span, file) {
+            ReferenceTarget::File { span, file, path_span, anchor_span } => {
+                if let Some(anchor) = self.file_anchor(*span, file, *path_span, *anchor_span) {
                     self.push_anchor_links(&mut links, &anchor);
                 } else if let Some(target) = self.path_document_url(file) {
                     links.push(link(self, *span, target));

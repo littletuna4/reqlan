@@ -4,23 +4,26 @@
 //! rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".lazy_features_after_outbound]
 //! rq:["../../../reqlan rq/extension/language/support/ts-lsp-vs-rust-gaps.rq".lsp_incremental_sync]
 //! rq:["../../../reqlan rq/extension/language/support/ts-lsp-vs-rust-gaps.rq".lsp_work_progress]
+//! rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".dependent_republish]
 use crate::analysis::AttributeCatalog;
 use crate::duty::{
     cancelled_response, title_for, tracked_method, work_token, Duty, PROGRESS_DELAY,
 };
 use crate::session::{is_rq_uri, Session};
-use lsp_server::{Connection, Message, Notification, Request, Response};
+use lsp_server::{Connection, Message, Notification, Request, RequestId, Response};
 use lsp_types::{
     CodeActionParams, CodeLensParams, CompletionOptions, CompletionParams,
-    DidChangeTextDocumentParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
-    DocumentHighlightParams, DocumentLinkOptions, DocumentLinkParams, DocumentSymbolParams,
-    FoldingRangeParams, GotoDefinitionParams, HoverParams, HoverProviderCapability,
-    InitializeParams, InlayHintParams, OneOf, PublishDiagnosticsParams, ReferenceParams,
-    ReferencesOptions, RenameOptions, RenameParams, SelectionRangeParams,
-    SemanticTokensFullOptions, SemanticTokensLegend, SemanticTokensOptions, SemanticTokensParams,
-    ServerCapabilities, TextDocumentPositionParams, TextDocumentSyncCapability,
-    TextDocumentSyncKind, TextDocumentSyncOptions, Url, WorkDoneProgressOptions,
-    WorkspaceSymbolOptions, WorkspaceSymbolParams,
+    DidChangeTextDocumentParams, DidChangeWatchedFilesParams,
+    DidChangeWatchedFilesRegistrationOptions, DidCloseTextDocumentParams,
+    DidOpenTextDocumentParams, DocumentHighlightParams, DocumentLinkOptions, DocumentLinkParams,
+    DocumentSymbolParams, FileSystemWatcher, FoldingRangeParams, GlobPattern, GotoDefinitionParams,
+    HoverParams, HoverProviderCapability, InitializeParams, InlayHintParams, OneOf,
+    PublishDiagnosticsParams, ReferenceParams, ReferencesOptions, Registration, RegistrationParams,
+    RenameOptions, RenameParams, SelectionRangeParams, SemanticTokensFullOptions,
+    SemanticTokensLegend, SemanticTokensOptions, SemanticTokensParams, ServerCapabilities,
+    TextDocumentPositionParams, TextDocumentSyncCapability, TextDocumentSyncKind,
+    TextDocumentSyncOptions, Url, WorkDoneProgressOptions, WorkspaceSymbolOptions,
+    WorkspaceSymbolParams,
 };
 use serde_json::Value;
 use std::collections::HashMap;
@@ -39,6 +42,16 @@ pub fn serve() -> Result<(), Box<dyn std::error::Error + Sync + Send>> {
             params.capabilities.window.as_ref().and_then(|window| window.work_done_progress)
                 == Some(true);
         duty.set_progress_supported(progress);
+        let watch = params
+            .capabilities
+            .workspace
+            .as_ref()
+            .and_then(|workspace| workspace.did_change_watched_files.as_ref())
+            .and_then(|watched| watched.dynamic_registration)
+            == Some(true);
+        if watch {
+            let _ = connection.sender.send(Message::Request(watch_registration()));
+        }
         if let Some(options) = params.initialization_options.as_ref() {
             if let Some(enabled) =
                 options.get("ideaContentTooltip").and_then(|value| value.as_bool())
@@ -112,6 +125,27 @@ pub fn serve() -> Result<(), Box<dyn std::error::Error + Sync + Send>> {
     Ok(())
 }
 
+/// rq:["../../../reqlan rq/extension/language/support/initialisation-and-sequencing.rq".lsp_file_watch]
+fn watch_registration() -> Request {
+    let watchers = ["**/*.rq", "**/.reqlan/config.json"]
+        .into_iter()
+        .map(|glob| FileSystemWatcher {
+            glob_pattern: GlobPattern::String(glob.into()),
+            kind: None,
+        })
+        .collect();
+    let registration = Registration {
+        id: "reqlan/watchedFiles".into(),
+        method: "workspace/didChangeWatchedFiles".into(),
+        register_options: Some(json(DidChangeWatchedFilesRegistrationOptions { watchers })),
+    };
+    Request {
+        id: RequestId::from("reqlan/watchedFiles".to_string()),
+        method: "client/registerCapability".into(),
+        params: json(RegistrationParams { registrations: vec![registration] }),
+    }
+}
+
 fn progress_on() -> WorkDoneProgressOptions {
     WorkDoneProgressOptions { work_done_progress: Some(true) }
 }
@@ -142,6 +176,7 @@ fn server_capabilities() -> ServerCapabilities {
                         "operator".into(),
                         "keyword".into(),
                         "method".into(),
+                        "label".into(),
                     ],
                     token_modifiers: vec!["definition".into()],
                 },
@@ -206,7 +241,9 @@ fn workspace_folders(params: &InitializeParams) -> Vec<PathBuf> {
 #[derive(Default)]
 struct PendingConfirm {
     uris: Vec<String>,
-    comments: bool,
+    /// Changed `.rq` URIs whose dependent buffers are not yet queued.
+    /// rq:["../../../reqlan rq/extension/language/support/open-file-sequencing.rq".dependent_republish]
+    sources: Vec<String>,
 }
 
 enum ConfirmStep {
@@ -216,20 +253,26 @@ enum ConfirmStep {
 
 impl PendingConfirm {
     fn is_empty(&self) -> bool {
-        self.uris.is_empty() && !self.comments
+        self.uris.is_empty() && self.sources.is_empty()
     }
 
     fn push(&mut self, uri: &str) {
         if !self.uris.iter().any(|pending| pending == uri) {
             self.uris.push(uri.to_string());
         }
-        self.comments |= is_rq_uri(uri);
+    }
+
+    /// Check `uri`, then the buffers that depend on it.
+    fn push_changed(&mut self, uri: &str) {
+        self.push(uri);
+        if is_rq_uri(uri) && !self.sources.iter().any(|pending| pending == uri) {
+            self.sources.push(uri.to_string());
+        }
     }
 
     /// A waiting client message keeps the URI and publishes nothing.
     fn run_one(&mut self, session: &mut Session, duty: &mut Duty) -> ConfirmStep {
-        if !self.uris.is_empty() {
-            let uri = self.uris[0].clone();
+        if let Some(uri) = self.uris.first().cloned() {
             duty.begin_background("Checking references");
             let diagnostics = session.diagnostics_checked(&uri, duty);
             let stopped = duty.finish();
@@ -239,8 +282,12 @@ impl PendingConfirm {
             self.uris.remove(0);
             return ConfirmStep::Publish(vec![publish_with(diagnostics.unwrap_or_default(), &uri)]);
         }
-        self.comments = false;
-        ConfirmStep::Publish(republish_comments(session))
+        if let Some(source) = self.sources.pop() {
+            for dependent in session.dependents_of_uri(&source) {
+                self.push(&dependent);
+            }
+        }
+        ConfirmStep::Publish(Vec::new())
     }
 }
 
@@ -258,7 +305,7 @@ fn dispatch_notification(
             };
             let uri = params.text_document.uri.as_ref().to_string();
             session.open(&uri, params.text_document.text);
-            confirm.push(&uri);
+            confirm.push_changed(&uri);
             vec![publish_hot(session, &uri)]
         }
         "textDocument/didChange" => {
@@ -271,7 +318,7 @@ fn dispatch_notification(
             if !session.apply_content_changes(&uri, &params.content_changes) {
                 return Vec::new();
             }
-            confirm.push(&uri);
+            confirm.push_changed(&uri);
             vec![publish_hot(session, &uri)]
         }
         "textDocument/didClose" => {
@@ -282,9 +329,22 @@ fn dispatch_notification(
             };
             let uri = params.text_document.uri.as_ref().to_string();
             session.close(&uri);
+            confirm.push_changed(&uri);
             confirm.uris.retain(|pending| pending != &uri);
-            confirm.comments |= is_rq_uri(&uri);
-            vec![empty_publish(&uri)]
+            vec![publish_with(Vec::new(), &uri)]
+        }
+        "workspace/didChangeWatchedFiles" => {
+            let Ok(params) =
+                serde_json::from_value::<DidChangeWatchedFilesParams>(notification.params)
+            else {
+                return Vec::new();
+            };
+            for change in params.changes {
+                for dependent in session.watched_file_changed(change.uri.as_str()) {
+                    confirm.push(&dependent);
+                }
+            }
+            Vec::new()
         }
         "reqlan/inboundSnapshot" => {
             note_snapshot(session, &notification.params);
@@ -313,10 +373,6 @@ fn dispatch_notification(
         }
         _ => Vec::new(),
     }
-}
-
-fn republish_comments(session: &mut Session) -> Vec<Notification> {
-    session.comment_uris().into_iter().map(|uri| publish(session, &uri)).collect()
 }
 
 fn referencer_from_snapshot(row: &Value) -> Option<crate::analysis::InboundReferencer> {
@@ -401,26 +457,10 @@ fn publish_hot(session: &mut Session, uri: &str) -> Notification {
     publish_with(session.diagnostics_hot(uri), uri)
 }
 
-fn publish(session: &mut Session, uri: &str) -> Notification {
-    publish_with(session.diagnostics(uri), uri)
-}
-
 fn publish_with(diagnostics: Vec<lsp_types::Diagnostic>, uri: &str) -> Notification {
     let params = PublishDiagnosticsParams {
         uri: Url::parse(uri).unwrap_or_else(|_| Url::parse("file:///reqlan.rq").expect("uri")),
         diagnostics,
-        version: None,
-    };
-    Notification {
-        method: "textDocument/publishDiagnostics".into(),
-        params: serde_json::to_value(params).unwrap_or(Value::Null),
-    }
-}
-
-fn empty_publish(uri: &str) -> Notification {
-    let params = PublishDiagnosticsParams {
-        uri: Url::parse(uri).unwrap_or_else(|_| Url::parse("file:///reqlan.rq").expect("uri")),
-        diagnostics: Vec::new(),
         version: None,
     };
     Notification {

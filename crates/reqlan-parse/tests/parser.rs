@@ -36,6 +36,36 @@ fn block_body_source(source: &str, name: &str) -> String {
         .join("\n")
 }
 
+fn host_bracket_target(source: &str) -> Option<ReferenceTarget> {
+    let parsed = parse_document(source);
+    let idea = parsed
+        .model
+        .elements
+        .into_iter()
+        .find_map(|element| match element {
+            TopLevelElement::Idea(idea) if idea.name == "host" => Some(idea),
+            _ => None,
+        })
+        .expect("host idea");
+    idea.elements.into_iter().find_map(|element| match element {
+        BodyElement::BodyLine(line) => line.parts.into_iter().find_map(|part| match part {
+            RichPart::BracketRef { target, .. } => Some(target),
+            _ => None,
+        }),
+        _ => None,
+    })
+}
+
+/// Source slices of the path and anchor spans of the `host` idea's file reference.
+fn file_reference_slices(source: &str) -> (&str, Option<&str>) {
+    let Some(ReferenceTarget::File { path_span, anchor_span, .. }) = host_bracket_target(source)
+    else {
+        panic!("expected a file reference target");
+    };
+    let text = |span: reqlan_parse::Span| &source[span.start..span.end];
+    (text(path_span), anchor_span.map(text))
+}
+
 fn repo_root() -> std::path::PathBuf {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
@@ -501,23 +531,7 @@ fn parses_idea_attribute_link_as_qualified_names() {
     let result = parse_document(source);
     assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
     assert!(result.incomplete.is_none());
-    let idea = result
-        .model
-        .elements
-        .iter()
-        .find_map(|element| match element {
-            TopLevelElement::Idea(idea) if idea.name == "host" => Some(idea),
-            _ => None,
-        })
-        .expect("host idea");
-    let target = idea.elements.iter().find_map(|element| match element {
-        BodyElement::BodyLine(line) => line.parts.iter().find_map(|part| match part {
-            RichPart::BracketRef { target, .. } => Some(target),
-            _ => None,
-        }),
-        _ => None,
-    });
-    match target {
+    match host_bracket_target(source) {
         Some(ReferenceTarget::Qualified { path: None, qualifier, ideaset: None, idea, .. }) => {
             assert_eq!(qualifier.as_deref(), Some("attribute_namespacing"));
             assert_eq!(idea, "example");
@@ -582,25 +596,39 @@ fn one_liner_idea_with_dash_name() {
 #[test]
 fn bracket_reference_with_dash_name_is_one_local_target() {
     let source = "host {\n    see [my-idea-with-dashes]\n}\n";
-    let parsed = parse_document(source);
-    let idea = parsed
-        .model
-        .elements
-        .iter()
-        .find_map(|element| match element {
-            TopLevelElement::Idea(idea) if idea.name == "host" => Some(idea),
-            _ => None,
-        })
-        .expect("host idea");
-    let target = idea.elements.iter().find_map(|element| match element {
-        BodyElement::BodyLine(line) => line.parts.iter().find_map(|part| match part {
-            RichPart::BracketRef { target, .. } => Some(target),
-            _ => None,
-        }),
-        _ => None,
-    });
-    match target {
+    match host_bracket_target(source) {
         Some(ReferenceTarget::Local { idea, .. }) => assert_eq!(idea, "my-idea-with-dashes"),
         other => panic!("expected a local dash reference target, got {other:?}"),
     }
+}
+
+// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+#[test]
+fn file_reference_records_path_and_anchor_spans() {
+    let source = "host {\n    see [\"./app.test.tsL#3:e2e: lists items\"]\n}\n";
+    assert_eq!(file_reference_slices(source), ("./app.test.tsL#3", Some("e2e: lists items")));
+}
+
+// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+#[test]
+fn file_reference_anchor_span_skips_escaped_quotes() {
+    let source = r#"host {
+    see ["./a \"b\".ts:says \"hi\""]
+}
+"#;
+    assert_eq!(file_reference_slices(source), (r#"./a \"b\".ts"#, Some(r#"says \"hi\""#)));
+}
+
+// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+#[test]
+fn file_reference_escaped_colon_starts_the_anchor() {
+    let source = "host {\n    see [\"./a.ts\\:lists\"]\n}\n";
+    assert_eq!(file_reference_slices(source), ("./a.ts", Some("lists")));
+}
+
+// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+#[test]
+fn file_reference_without_anchor_has_no_anchor_span() {
+    let source = "host {\n    see [\"C:/repo/app.tsL#3-4\"]\n}\n";
+    assert_eq!(file_reference_slices(source), ("C:/repo/app.tsL#3-4", None));
 }

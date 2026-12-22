@@ -26,12 +26,20 @@ import { State } from 'vscode-languageclient/node';
 import type { IndexService } from '../analytical_submodule/index-store/index-service.js';
 import { ReferenceSearchPanel } from './reference-search-panel.js';
 
+/** Server quick fix argument: the `file:` URI string of the missing file. */
+const CREATE_REFERENCED_FILE_COMMAND = 'reqlan.createReferencedFile';
+
 export function registerImportErrorCommands(
     context: vscode.ExtensionContext,
     index: IndexService,
     getClient: () => LanguageClient | undefined = () => undefined
 ): void {
     context.subscriptions.push(
+        vscode.commands.registerCommand(CREATE_REFERENCED_FILE_COMMAND, async (fileUri?: string) => {
+            if (fileUri) {
+                await createReferencedFile(vscode.Uri.parse(fileUri));
+            }
+        }),
         vscode.commands.registerCommand(
             REQLAN_SEARCH_REFERENCE_COMMAND,
             async (args?: SearchReferenceCommandArgs) => {
@@ -275,6 +283,16 @@ async function createFileAndImport(args: ImportErrorCommandArgs): Promise<void> 
         return;
     }
     await vscode.window.showTextDocument(newFileUri);
+}
+
+/** rq:["../../../../reqlan rq/extension/language/support/features-imports.rq".file_ref_missing_quick_fix] */
+async function createReferencedFile(uri: vscode.Uri): Promise<void> {
+    const exists = await vscode.workspace.fs.stat(uri).then(() => true, () => false);
+    if (!exists) {
+        await vscode.workspace.fs.createDirectory(dirnameUri(uri));
+        await vscode.workspace.fs.writeFile(uri, new Uint8Array());
+    }
+    await vscode.window.showTextDocument(uri);
 }
 
 function dirnameUri(uri: vscode.Uri): vscode.Uri {

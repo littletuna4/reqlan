@@ -6,6 +6,7 @@
 
 /// Default import-root alias string. Written as `@/` plus a path under the import root.
 pub use crate::defaults::DEFAULT_IMPORT_ROOT_ALIAS;
+use crate::token::Span;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImportRootMapping {
@@ -65,6 +66,20 @@ pub fn find_anchor(text: &str, anchor: &str) -> AnchorMatch {
     }
 }
 
+/// [`find_anchor`] where occurrences that overlap `own` (the reference itself) do not count.
+/// Offsets stay relative to `text`.
+pub fn find_anchor_outside(text: &str, anchor: &str, own: std::ops::Range<usize>) -> AnchorMatch {
+    let before = find_anchor(&text[..own.start], anchor);
+    let after = match find_anchor(&text[own.end..], anchor) {
+        AnchorMatch::Unique(at) => AnchorMatch::Unique(own.end + at),
+        other => other,
+    };
+    match (before, after) {
+        (AnchorMatch::Missing, only) | (only, AnchorMatch::Missing) => only,
+        (before, after) => AnchorMatch::Ambiguous(before.count() + after.count()),
+    }
+}
+
 pub fn default_import_roots() -> Vec<ImportRootMapping> {
     vec![ImportRootMapping { alias: DEFAULT_IMPORT_ROOT_ALIAS.to_string(), root: None }]
 }
@@ -103,33 +118,66 @@ pub fn match_import_root_mapping<'a>(
     best
 }
 
-pub fn unquote_path(value: &str) -> String {
+fn quoted_inner(value: &str) -> Option<&str> {
     let bytes = value.as_bytes();
-    if bytes.len() >= 2 {
-        let quote = bytes[0];
-        if (quote == b'"' || quote == b'\'') && bytes[bytes.len() - 1] == quote {
-            let inner = &value[1..value.len() - 1];
-            let mut out = String::with_capacity(inner.len());
-            let mut chars = inner.chars().peekable();
-            while let Some(ch) = chars.next() {
-                if ch == '\\' {
-                    if let Some(next) = chars.next() {
-                        out.push(next);
-                    }
-                } else {
-                    out.push(ch);
-                }
-            }
-            return out;
-        }
-    }
-    value.to_string()
+    let quote = *bytes.first()?;
+    ((quote == b'"' || quote == b'\'') && bytes.len() >= 2 && bytes[bytes.len() - 1] == quote)
+        .then(|| &value[1..value.len() - 1])
 }
 
+/// Calls `visit` with each unescaped char and the byte offset in `raw` where its source text starts.
+fn for_each_unescaped(raw: &str, mut visit: impl FnMut(char, usize)) {
+    let mut chars = raw.char_indices();
+    while let Some((at, ch)) = chars.next() {
+        if ch != '\\' {
+            visit(ch, at);
+        } else if let Some((_, next)) = chars.next() {
+            visit(next, at);
+        }
+    }
+}
+
+pub fn unquote_path(value: &str) -> String {
+    let Some(inner) = quoted_inner(value) else {
+        return value.to_string();
+    };
+    let mut out = String::with_capacity(inner.len());
+    for_each_unescaped(inner, |ch, _| out.push(ch));
+    out
+}
+
+/// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
 pub fn parse_file_reference_string(file: &str) -> ParsedFileReference {
-    let (without_line, line_start, line_end) = strip_line_suffix(file);
-    let (file_path, anchor) = strip_anchor_suffix(&without_line);
+    let (path, anchor) = match anchor_colon(file) {
+        Some(colon) => (&file[..colon], Some(file[colon + 1..].to_string())),
+        None => (file, None),
+    };
+    let (file_path, line_start, line_end) = strip_line_suffix(path);
     ParsedFileReference { file_path, line_start, line_end, anchor }
+}
+
+/// Source spans of the path (with any `L#n` suffix) and of the anchor in a quoted file reference.
+/// `token` is the span of `raw`, quotes included.
+/// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+pub(crate) fn file_reference_spans(raw: &str, token: Span) -> (Span, Option<Span>) {
+    let (inner, base) = match quoted_inner(raw) {
+        Some(inner) => (inner, token.start + 1),
+        None => (raw, token.start),
+    };
+    let mut text = String::with_capacity(inner.len());
+    let mut raw_starts = Vec::with_capacity(inner.len() + 1);
+    for_each_unescaped(inner, |ch, at| {
+        text.push(ch);
+        raw_starts.resize(text.len(), at);
+    });
+    raw_starts.push(inner.len());
+    let slice = |start: usize, end: usize| Span { start: base + start, end: base + end, ..token };
+    match anchor_colon(&text) {
+        Some(colon) => {
+            (slice(0, raw_starts[colon]), Some(slice(raw_starts[colon + 1], inner.len())))
+        }
+        None => (slice(0, inner.len()), None),
+    }
 }
 
 /// Resolve an authored path the way `resolveDocumentPathUri` does for index URIs.
@@ -297,22 +345,15 @@ fn strip_line_suffix(file: &str) -> (String, Option<u32>, Option<u32>) {
     (file[..pos].to_string(), line_start, line_end)
 }
 
-fn strip_anchor_suffix(file: &str) -> (String, Option<String>) {
+/// Byte index of the `:` that starts a non-empty anchor.
+fn anchor_colon(file: &str) -> Option<usize> {
     let bytes = file.as_bytes();
-    for index in 0..bytes.len() {
-        if bytes[index] != b':' {
-            continue;
-        }
-        if is_uri_scheme_colon(bytes, index) || is_windows_drive_colon(bytes, index) {
-            continue;
-        }
-        let anchor = &file[index + 1..];
-        if anchor.is_empty() {
-            return (file.to_string(), None);
-        }
-        return (file[..index].to_string(), Some(anchor.to_string()));
-    }
-    (file.to_string(), None)
+    let index = (0..bytes.len()).find(|&index| {
+        bytes[index] == b':'
+            && !is_uri_scheme_colon(bytes, index)
+            && !is_windows_drive_colon(bytes, index)
+    })?;
+    (index + 1 < bytes.len()).then_some(index)
 }
 
 fn is_uri_scheme_colon(bytes: &[u8], index: usize) -> bool {
@@ -391,6 +432,18 @@ mod tests {
         assert_eq!(find_anchor("aaa", "aa"), AnchorMatch::Ambiguous(2));
     }
 
+    // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+    #[test]
+    fn find_anchor_outside_skips_occurrences_that_overlap_the_reference() {
+        let text = "[\"./a.rq:beta\"] beta";
+        assert_eq!(find_anchor_outside(text, "beta", 0..15), AnchorMatch::Unique(16));
+        assert_eq!(find_anchor_outside("[\"./a.rq:beta\"]", "beta", 0..15), AnchorMatch::Missing);
+        assert_eq!(find_anchor_outside("beta [x] beta", "beta", 5..8), AnchorMatch::Ambiguous(2));
+        assert_eq!(find_anchor_outside("aa[aa]aa", "aa", 2..6).count(), 2);
+        assert_eq!(find_anchor_outside("aa[aa]aa", "aa", 1..2).count(), 2);
+        assert_eq!(find_anchor_outside("aa[aa]aa", "aa", 2..3).count(), 3);
+    }
+
     #[test]
     fn strips_anchor_and_line_suffix() {
         let parsed = parse_file_reference_string("src/app.test.ts:lists items");
@@ -400,6 +453,19 @@ mod tests {
         assert_eq!(lined.file_path, "src/app.ts");
         assert_eq!(lined.line_start, Some(3));
         assert_eq!(lined.line_end, Some(4));
+    }
+
+    // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+    #[test]
+    fn line_suffix_is_read_only_before_the_anchor() {
+        let anchored = parse_file_reference_string("a.ts:handles L#3");
+        assert_eq!(anchored.file_path, "a.ts");
+        assert_eq!(anchored.anchor.as_deref(), Some("handles L#3"));
+        assert_eq!((anchored.line_start, anchored.line_end), (None, None));
+        let lined = parse_file_reference_string("a.tsL#3-4");
+        assert_eq!(lined.file_path, "a.ts");
+        assert_eq!(lined.anchor, None);
+        assert_eq!((lined.line_start, lined.line_end), (Some(3), Some(4)));
     }
 
     #[test]

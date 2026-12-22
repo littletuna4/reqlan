@@ -10,8 +10,7 @@ use crate::ignore::{
     DEFAULT_CLICK_MAX_SESSIONS,
 };
 use reqlan_parse::{
-    default_import_roots, find_anchor, import_path_candidates, resolve_rq_path, unquote_path,
-    AnchorMatch, ImportRootMapping,
+    default_import_roots, import_path_candidates, resolve_rq_path, unquote_path, ImportRootMapping,
 };
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -201,58 +200,39 @@ pub fn is_remote_import_path(path: &str) -> bool {
     path.contains("://")
 }
 
-/// Why a file reference target does not resolve.
+/// Where a file reference target resolves on disk.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum FileReferenceIssue {
-    MissingFile,
-    /// The file exists; the anchor does not occur exactly once.
-    /// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
-    Anchor {
-        anchor: String,
-        matches: AnchorMatch,
+pub enum FileReferenceTarget {
+    Remote,
+    Missing,
+    Located {
+        path: PathBuf,
+        /// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+        anchor: Option<String>,
     },
 }
 
-/// The issue for a file reference target from `source_id`, or `None` when it resolves.
+/// Locate a file reference target authored in `source_file`.
 /// rq:["../../../reqlan rq/language/syntax.rq".reference_file]
 /// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+/// rq:["../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
 /// rq:["../../../reqlan rq/language/imports.rq".configuration_import_root_alias]
-pub fn file_reference_issue(
+pub fn locate_file_reference(
     workspace_root: &Path,
-    source_id: &str,
+    source_file: &str,
     target_file: &str,
     import_roots: &[ImportRootMapping],
-) -> Option<FileReferenceIssue> {
+) -> FileReferenceTarget {
     if target_file.contains("://") {
-        return None;
+        return FileReferenceTarget::Remote;
     }
     let parsed = reqlan_parse::parse_file_reference_string(&unquote_path(target_file));
-    let path = parsed.file_path.replace('\\', "/");
-    if path.trim().is_empty() {
-        return Some(FileReferenceIssue::MissingFile);
+    if parsed.file_path.trim().is_empty() {
+        return FileReferenceTarget::Missing;
     }
-    let aliased = reqlan_parse::match_import_root_mapping(&path, import_roots).is_some();
-    if !aliased && !path.contains('/') && !path.contains('\\') {
-        return None;
-    }
-    let Some(located) = locate_authored_rq_path(
-        workspace_root,
-        reqlan_parse::file_from_idea_id(source_id),
-        target_file,
-        import_roots,
-    ) else {
-        return Some(FileReferenceIssue::MissingFile);
-    };
-    anchor_issue(&located, parsed.anchor?)
-}
-
-/// Anchor issue for `anchor` in the file at `path`. Folders and unreadable files have no anchor issue.
-/// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
-pub fn anchor_issue(path: &Path, anchor: String) -> Option<FileReferenceIssue> {
-    let text = std::fs::read_to_string(path).ok()?;
-    match find_anchor(&text, &anchor) {
-        AnchorMatch::Unique(_) => None,
-        matches => Some(FileReferenceIssue::Anchor { anchor, matches }),
+    match locate_authored_rq_path(workspace_root, source_file, target_file, import_roots) {
+        Some(path) => FileReferenceTarget::Located { path, anchor: parsed.anchor },
+        None => FileReferenceTarget::Missing,
     }
 }
 

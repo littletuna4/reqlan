@@ -3,52 +3,65 @@
 //! rq:["../../../../reqlan rq/extension/language/support/features-imports.rq".import_does_not_exist_error]
 //! rq:["../../../../reqlan rq/extension/language/support/features-imports.rq".implicit_file_extension]
 //! rq:["../../../../reqlan rq/extension/language/support/features-imports.rq".import_folder_targets]
+//! rq:["../../../../reqlan rq/core_analysis/check_oom.rq".check_single_source_parse]
 
 use super::index::CheckIndex;
-use super::{check_source_in_scope, BrokenReference, CheckReferencesOptions};
+use super::{BrokenReference, RqSource};
 use crate::path_resolve::{
-    is_remote_import_path, is_rq_uri, normalize_indexed_path, resolve_existing_import_path,
+    is_remote_import_path, normalize_indexed_path, resolve_existing_import_path,
 };
 use crate::rq_ignore::is_line_rq_ignored;
-use crate::store::StoreError;
 use crate::types::EdgeKind;
 use reqlan_parse::{
-    parse_document, AttributeValue, BodyElement, Import, ImportRootMapping, ListItem, Model,
-    ReferenceTarget, RichPart, TopLevelElement,
+    AttributeValue, BodyElement, Import, ImportRootMapping, ListItem, Model, ReferenceTarget,
+    RichPart, TopLevelElement,
 };
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-pub(super) fn append_unresolved_import_rows(
+/// Which import rows [`push_import_rows`] adds. Unresolved imports are always errors.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct ImportChecks {
+    pub(super) unused_severity: Option<&'static str>,
+}
+
+pub(super) fn push_import_rows(
     index: &CheckIndex,
     workspace_root: &Path,
-    options: &CheckReferencesOptions<'_>,
-    rows: &mut Vec<BrokenReference>,
+    source: &RqSource<'_>,
+    checks: ImportChecks,
     ignore_cache: &mut HashMap<String, HashSet<u32>>,
-) -> Result<(), StoreError> {
-    for file_uri in &index.indexed_rq_files {
-        if !is_rq_uri(file_uri) || !check_source_in_scope(options, file_uri) {
-            continue;
-        }
-        let path = workspace_root.join(file_uri);
-        let Ok(source) = std::fs::read_to_string(&path) else {
-            continue;
-        };
-        let import_roots = crate::import_roots_for_source(workspace_root, file_uri);
-        let parsed = parse_document(&source);
-        for import in &parsed.model.imports {
-            push_unresolved_import_issues(
-                index,
-                import,
-                file_uri,
-                workspace_root,
-                &import_roots,
-                ignore_cache,
-                rows,
-            );
-        }
+    rows: &mut Vec<BrokenReference>,
+) {
+    let imports = &source.parsed.model.imports;
+    for import in imports {
+        push_unresolved_import_issues(
+            index,
+            import,
+            source.file_uri,
+            workspace_root,
+            &source.import_roots,
+            ignore_cache,
+            rows,
+        );
     }
-    Ok(())
+    let Some(severity) = checks.unused_severity else {
+        return;
+    };
+    let used_names = collect_used_names(&source.parsed.model);
+    for import in imports {
+        push_unused_import_issues(
+            index,
+            import,
+            source.file_uri,
+            workspace_root,
+            &source.import_roots,
+            &used_names,
+            severity,
+            ignore_cache,
+            rows,
+        );
+    }
 }
 
 fn push_unresolved_import_issues(
@@ -124,46 +137,6 @@ fn import_issue(source_file: &str, label: &str, source_line: u32) -> BrokenRefer
         severity: "error".to_string(),
         match_count: None,
     }
-}
-
-pub(super) fn append_unused_import_rows(
-    index: &CheckIndex,
-    workspace_root: &Path,
-    options: &CheckReferencesOptions<'_>,
-    rows: &mut Vec<BrokenReference>,
-    ignore_cache: &mut HashMap<String, HashSet<u32>>,
-) -> Result<(), StoreError> {
-    use super::SparseWildcardHandling;
-    let handling = options.unused_imports.unwrap_or(SparseWildcardHandling::Off);
-    let Some(severity) = handling.severity() else {
-        return Ok(());
-    };
-    for file_uri in &index.indexed_rq_files {
-        if !is_rq_uri(file_uri) || !check_source_in_scope(options, file_uri) {
-            continue;
-        }
-        let path = workspace_root.join(file_uri);
-        let Ok(source) = std::fs::read_to_string(&path) else {
-            continue;
-        };
-        let import_roots = crate::import_roots_for_source(workspace_root, file_uri);
-        let parsed = parse_document(&source);
-        let used_names = collect_used_names(&parsed.model);
-        for import in &parsed.model.imports {
-            push_unused_import_issues(
-                index,
-                import,
-                file_uri,
-                workspace_root,
-                &import_roots,
-                &used_names,
-                severity,
-                ignore_cache,
-                rows,
-            );
-        }
-    }
-    Ok(())
 }
 
 fn collect_used_names(model: &Model) -> HashSet<String> {

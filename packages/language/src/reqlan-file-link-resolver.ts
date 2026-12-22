@@ -43,7 +43,7 @@ import {
     type WildcardReference
 } from './generated/ast.js';
 import { parseMarkdownLink } from './reqlan-references.js';
-import { reqlanStringDelimiter } from './reqlan-quoted-strings.js';
+import { REQLAN_QUOTED_STRING_CAPTURE, unquoteReqlanStringWithOffsets } from './reqlan-quoted-strings.js';
 import {
     isNamespaceImportOnlyReference,
     resolveNamespaceImportReferenceLink
@@ -129,7 +129,9 @@ export function resolveFileReferenceLink(
     if (!pathNode) {
         return undefined;
     }
-    return resolveParsedFileLink(document, documents, fileSystem, parsed, pathNode, context);
+    const targetUri = resolveFileUri(parsed.filePath, document, withFileSystem(fileSystem, context));
+    const source = pathStringSource(document, pathNode.range.start, pathNode.text);
+    return resolvePathStringLink(documents, fileSystem, parsed, targetUri, pathSourceRange(source, parsed), source);
 }
 
 export function resolveUrlReferenceLink(reference: UrlReference): ResolvedFileLink | undefined {
@@ -233,7 +235,8 @@ export function resolveMarkdownLinkTargetLink(
     };
     const parsed = parseFileReferenceString(parsedLink.target);
     const targetUri = resolveFileUri(parsed.filePath, document, withFileSystem(fileSystem, context));
-    return resolvePathStringLink(documents, fileSystem, parsed, targetUri, sourceRange, sourceRange.start);
+    const source = pathStringSource(document, sourceRange.start, parsedLink.target);
+    return resolvePathStringLink(documents, fileSystem, parsed, targetUri, sourceRange, source);
 }
 
 export function resolveEmbeddedFileReferenceLink(
@@ -245,40 +248,55 @@ export function resolveEmbeddedFileReferenceLink(
 ): ResolvedFileLink | undefined {
     const parsed = parseFileReferenceString(reference.file);
     const targetUri = resolveFileUri(parsed.filePath, document, withFileSystem(fileSystem, context));
-    const contentStart = {
-        line: reference.range.start.line,
-        character: reference.range.start.character + EMBEDDED_REFERENCE_OPEN_LENGTH
+    const quoted = QUOTED_STRING.exec(document.textDocument.getText(reference.range));
+    const source = quoted
+        ? pathStringSource(document, {
+            line: reference.range.start.line,
+            character: reference.range.start.character + quoted.index
+        }, quoted[0])
+        : undefined;
+    return resolvePathStringLink(documents, fileSystem, parsed, targetUri, reference.range, source);
+}
+
+const QUOTED_STRING = new RegExp(REQLAN_QUOTED_STRING_CAPTURE);
+
+/** A single-line path string in its source document. `columns[i]` is the source column of unquoted character `i`; the last entry is the content end. */
+interface PathStringSource {
+    document: LangiumDocument;
+    line: number;
+    columns: number[];
+}
+
+/** `start` is the position of the first raw character (the opening quote when quoted). */
+function pathStringSource(document: LangiumDocument, start: Position, raw: string): PathStringSource {
+    return {
+        document,
+        line: start.line,
+        columns: unquoteReqlanStringWithOffsets(raw).rawOffsets.map(offset => start.character + offset)
     };
-    return resolvePathStringLink(documents, fileSystem, parsed, targetUri, reference.range, contentStart);
 }
 
-/** `["` or `['` before the path of an embedded file reference. */
-const EMBEDDED_REFERENCE_OPEN_LENGTH = 2;
-
-export function resolveParsedFileLink(
-    document: LangiumDocument,
-    documents: LangiumDocuments,
-    fileSystem: FileSystemProvider,
-    parsed: ParsedFileReference,
-    pathNode: CstNode,
-    context?: PathResolveContext
-): ResolvedFileLink | undefined {
-    const targetUri = resolveFileUri(parsed.filePath, document, withFileSystem(fileSystem, context));
-    const sourceRange = filePathRangeInStringNode(pathNode, parsed);
-    return resolvePathStringLink(documents, fileSystem, parsed, targetUri, sourceRange, sourceRange.start);
+function sourceSpan(source: PathStringSource, start: number, end: number): Range {
+    return {
+        start: { line: source.line, character: source.columns[start] },
+        end: { line: source.line, character: source.columns[end] }
+    };
 }
 
-/**
- * `contentStart` is the position of the first path character; the anchor range starts after the path and `:`.
- * rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
- */
+/** The raw path before the anchor `:`, `L#` suffix included. rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor] */
+function pathSourceRange(source: PathStringSource, parsed: ParsedFileReference): Range {
+    const contentEnd = source.columns.length - 1;
+    return sourceSpan(source, 0, parsed.anchor === undefined ? contentEnd : contentEnd - parsed.anchor.length - 1);
+}
+
+/** rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor] */
 function resolvePathStringLink(
     documents: LangiumDocuments,
     fileSystem: FileSystemProvider,
     parsed: ParsedFileReference,
     targetUri: URI,
     sourceRange: Range,
-    contentStart?: Position
+    source?: PathStringSource
 ): ResolvedFileLink | undefined {
     if (!parsed.filePath.trim()) {
         return missingFileLink(sourceRange, targetUri, parsed.filePath);
@@ -307,10 +325,10 @@ function resolvePathStringLink(
     const targetRange = parsed.lineStart !== undefined
         ? lineRangeFromText(text, parsed.lineStart - 1)
         : fileStartRange();
-    const anchored = parsed.anchor !== undefined && contentStart
+    const anchored = parsed.anchor !== undefined && source
         ? {
-            pathRange: singleLineRange(contentStart, parsed.filePath.length),
-            anchor: resolveAnchor(text, parsed.anchor, contentStart, parsed.filePath.length)
+            pathRange: pathSourceRange(source, parsed),
+            anchor: resolveAnchor(text, parsed.anchor, source, targetUri)
         }
         : undefined;
     return {
@@ -324,12 +342,16 @@ function resolvePathStringLink(
     };
 }
 
-function resolveAnchor(text: string, anchor: string, contentStart: Position, pathLength: number): FileLinkAnchor {
-    const found = findAnchorInText(text, anchor);
-    const anchorStart = { line: contentStart.line, character: contentStart.character + pathLength + 1 };
+function resolveAnchor(text: string, anchor: string, source: PathStringSource, targetUri: URI): FileLinkAnchor {
+    const contentEnd = source.columns.length - 1;
+    const ownRange = sourceSpan(source, 0, contentEnd);
+    const sourceText = source.document.textDocument;
+    const found = findAnchorInText(text, anchor, normalizeUriPath(targetUri) === normalizeUriPath(source.document.uri)
+        ? { start: sourceText.offsetAt(ownRange.start), end: sourceText.offsetAt(ownRange.end) }
+        : undefined);
     return {
         text: anchor,
-        sourceRange: singleLineRange(anchorStart, anchor.length),
+        sourceRange: sourceSpan(source, contentEnd - anchor.length, contentEnd),
         count: found.count,
         targetRange: found.offset === undefined ? undefined : offsetRange(text, found.offset, anchor.length)
     };
@@ -449,15 +471,6 @@ export function resolveImportedFileLink(
         return undefined;
     }
     return link;
-}
-
-export function filePathRangeInStringNode(pathNode: CstNode, parsed: ParsedFileReference): Range {
-    const text = pathNode.text;
-    const contentStart = pathNode.range.start.character + (reqlanStringDelimiter(text) ? 1 : 0);
-    return {
-        start: { line: pathNode.range.start.line, character: contentStart },
-        end: { line: pathNode.range.start.line, character: contentStart + parsed.filePath.length }
-    };
 }
 
 function lineRangeFromText(text: string, line: number): Range {

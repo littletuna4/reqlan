@@ -31,6 +31,20 @@ check_single_index_snapshot {
     @tests ["../../crates/reqlan-index/tests/broken_references.rs:lists_broken_idea_references_and_filters_by_glob"]
 }
 
+check_single_source_parse {
+    [check] reads and parses each in-scope `.rq` source file once per call.
+    File reference, file anchor, unresolved import, and unused import rows use that one parse.
+    [check] holds one source file in memory at a time.
+    Related: [check_single_index_snapshot] [check_unresolved_imports] ["./check.rq".check_file_anchor]
+    @status done
+    @implementation (
+        ["../../crates/reqlan-index/src/check/mod.rs"]
+        ["../../crates/reqlan-index/src/check/files.rs"]
+        ["../../crates/reqlan-index/src/check/imports.rs"]
+    )
+    @tests ["../../crates/reqlan-index/tests/broken_references.rs:check_reports_import_and_file_rows_from_one_source"]
+}
+
 parser_list_progress {
     Parsing a list checks the parse budget.
     A list stops at `@` or the enclosing `}` when `)` is missing.

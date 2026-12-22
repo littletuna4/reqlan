@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 use super::decl::byte_range_overlaps;
 use super::edits::{edit_range, push, LineMap};
-use super::pathing::rewrite_path_to_moved_target;
+use super::pathing::{quoted_path, rewrite_path_to_moved_target};
 use super::types::TextEdit;
 
 pub(crate) fn clear_comments(
@@ -45,7 +45,7 @@ pub(crate) fn rewrite_comments(
         let Some(quoted) = quoted_path(&hit.inner) else {
             continue;
         };
-        let rest = &hit.inner[quoted.end_in_inner..];
+        let rest = &hit.inner[quoted.end..];
         if comment_idea(rest) != Some(idea_name) {
             continue;
         }
@@ -54,8 +54,8 @@ pub(crate) fn rewrite_comments(
         else {
             continue;
         };
-        let abs_start = hit.inner_start + quoted.start_in_inner;
-        let abs_end = hit.inner_start + quoted.end_in_inner;
+        let abs_start = hit.inner_start;
+        let abs_end = hit.inner_start + quoted.end;
         let range = lines.range(text, abs_start, abs_end);
         let new_text =
             serde_json::to_string(&rewritten).unwrap_or_else(|_| format!("\"{rewritten}\""));
@@ -116,33 +116,4 @@ fn comment_idea(rest: &str) -> Option<&str> {
         }
     }
     last
-}
-
-struct QuotedPath {
-    start_in_inner: usize,
-    end_in_inner: usize,
-    path: String,
-}
-
-fn quoted_path(inner: &str) -> Option<QuotedPath> {
-    let bytes = inner.as_bytes();
-    if bytes.is_empty() || (bytes[0] != b'"' && bytes[0] != b'\'') {
-        return None;
-    }
-    let quote = bytes[0];
-    let mut path = String::new();
-    let mut index = 1;
-    while index < bytes.len() {
-        if bytes[index] == b'\\' && index + 1 < bytes.len() {
-            path.push(bytes[index + 1] as char);
-            index += 2;
-            continue;
-        }
-        if bytes[index] == quote {
-            return Some(QuotedPath { start_in_inner: 0, end_in_inner: index + 1, path });
-        }
-        path.push(bytes[index] as char);
-        index += 1;
-    }
-    None
 }

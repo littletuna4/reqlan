@@ -895,7 +895,6 @@ example_ideaset (
     });
 
     // rq:["../../../reqlan rq/extension/language/syntax/features-syntax.rq".file_references]
-    // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
     test('file reference anchors link and go to the anchor text', { timeout: 15_000 }, async () => {
         const fileServices = createReqlanServices(NodeFileSystem);
         const featuresPath = join(repoDir, 'reqlan rq/extension/language/syntax/features-syntax.rq');
@@ -932,6 +931,53 @@ example_ideaset (
         const target = definitions![0].targetSelectionRange!;
         expect(target.start.line).toBe(testLine);
         expect(validatingText.split('\n')[testLine].slice(target.start.character, target.end.character)).toBe(anchor);
+    });
+
+    async function buildAnchorDocuments(files: Record<string, string>): Promise<LangiumDocument<Model>[]> {
+        const documents = Object.entries(files).map(([path, text]) => {
+            const doc = services.shared.workspace.LangiumDocumentFactory.fromString(text, URI.parse(`file:///anchors/${path}`)) as LangiumDocument<Model>;
+            services.shared.workspace.LangiumDocuments.addDocument(doc);
+            return doc;
+        });
+        await services.shared.workspace.DocumentBuilder.build(documents, { validation: false });
+        return documents;
+    }
+
+    function anchoredLinks(doc: LangiumDocument<Model>) {
+        return collectFileLinks(doc, services.shared.workspace.LangiumDocuments, services.shared.workspace.FileSystemProvider)
+            .filter(link => link.anchor);
+    }
+
+    // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+    test('file reference anchor ranges skip escaped quotes', async () => {
+        const [source, target] = await buildAnchorDocuments({
+            'source.rq': 'source {\n    see [".\\/target.rq:say \\"hi\\""]\n}\n',
+            'target.rq': 'target {\n    say "hi" once\n}\n'
+        });
+
+        const [link] = anchoredLinks(source);
+        expect(source.textDocument.getText(link.sourceRange)).toBe('.\\/target.rq');
+        expect(source.textDocument.getText(link.anchor!.sourceRange)).toBe('say \\"hi\\"');
+        expect(link.anchor?.count).toBe(1);
+        expect(target.textDocument.getText(link.anchor!.targetRange!)).toBe('say "hi"');
+    });
+
+    // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+    test("self-reference anchors ignore the reference's own occurrence", async () => {
+        const [source] = await buildAnchorDocuments({
+            'self.rq': s`
+                self_ref {
+                    see ["./self.rq:unique marker"] and ["./self.rq:lonely anchor"]
+                }
+                other {
+                    unique marker
+                }
+            `
+        });
+
+        const anchors = anchoredLinks(source).map(link => link.anchor!);
+        expect(anchors.map(anchor => [anchor.text, anchor.count])).toEqual([['unique marker', 1], ['lonely anchor', 0]]);
+        expect(anchors[0].targetRange?.start.line).toBe(4);
     });
 
     // rq:["../../../reqlan rq/extension/language/syntax/features-syntax.rq".file_references]
@@ -1025,7 +1071,7 @@ example_ideaset (
         expect(links?.some(link => link.target?.includes('reqlan.openFolderReference'))).toBe(true);
     });
 
-    // rq:["../../../reqlan rq/extension/language/syntax/features-syntax.rq".file_references]
+    // rq:["../../../reqlan rq/extension/language/support/language-server-errors.rq".file_reference_errors]
     test('empty file references produce document links and warning diagnostics', async () => {
         const fileServices = createReqlanServices(NodeFileSystem);
         const fixturesDir = join(repoDir, 'packages/language/test/fixtures/file-ref-targets');
@@ -1068,7 +1114,7 @@ example_ideaset (
         }
     });
 
-    // rq:["../../../reqlan rq/extension/language/syntax/features-syntax.rq".file_references]
+    // rq:["../../../reqlan rq/extension/language/support/language-server-errors.rq".file_reference_errors]
     test('parse-error file references produce document links and warning diagnostics', async () => {
         const fileServices = createReqlanServices(NodeFileSystem);
         const fixturesDir = join(repoDir, 'packages/language/test/fixtures/file-ref-targets');
@@ -1111,7 +1157,6 @@ example_ideaset (
         }
     });
 
-    // rq:["../../../reqlan rq/extension/language/syntax/features-syntax.rq".file_references]
     // rq:["../../../reqlan rq/extension/language/support/language-server-errors.rq".file_reference_errors]
     test('missing file references do not produce document links', async () => {
         const fileServices = createReqlanServices(NodeFileSystem);

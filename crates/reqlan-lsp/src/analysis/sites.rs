@@ -17,7 +17,8 @@ impl DocModel {
     pub fn file_reference_at(&self, pos: Position) -> Option<serde_json::Value> {
         let byte = self.byte_at(pos);
         if let Some(
-            ReferenceTarget::File { span, file } | ReferenceTarget::FileSymbol { span, file, .. },
+            ReferenceTarget::File { span, file, .. }
+            | ReferenceTarget::FileSymbol { span, file, .. },
         ) = self.ref_at(byte)
         {
             let range = self.lines.range(&self.text, span.start, span.end);

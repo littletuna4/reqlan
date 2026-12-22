@@ -15,7 +15,7 @@ use super::wildcard::WildcardIdeaCandidate;
 /// Bump when extract rules change so mtime skip does not keep stale edges.
 /// rq:["../../../../reqlan rq/language/syntax.rq".inline_code]
 /// rq:["../../../../reqlan rq/indexer/indexer.rq".index]
-pub const EXTRACT_VERSION: i64 = 7;
+pub const EXTRACT_VERSION: i64 = 8;
 
 #[derive(Debug, Clone)]
 pub struct ExtractOptions<'a> {
@@ -193,6 +193,59 @@ pub fn extract_from_parse(
     }
 
     IndexedDocument { file_uri: file_uri.to_string(), content_hash, ideas, edges }
+}
+
+/// A file reference with its source offsets.
+/// `owner` is the idea whose body holds it; `None` outside every idea body, where the index has no edge.
+/// rq:["../../../../reqlan rq/reference_types.rq".file_reference]
+pub(crate) struct FileReferenceSite {
+    pub owner: Option<String>,
+    pub edge: EdgeRecord,
+}
+
+/// Every file reference in one parsed document, inside and outside idea bodies.
+/// rq:["../../../../reqlan rq/reference_types.rq".file_reference]
+/// rq:["../../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
+pub(crate) fn file_reference_sites(
+    file_uri: &str,
+    source: &str,
+    parsed: &ParseResult,
+    import_roots: &[ImportRootMapping],
+) -> Vec<FileReferenceSite> {
+    let options = ExtractOptions {
+        idea_candidates: &[],
+        import_roots: import_roots.to_vec(),
+        local_symbolic: false,
+    };
+    let IndexedDocument { ideas, edges, .. } =
+        extract_from_parse(file_uri, source, parsed, &options);
+    let mut outside = Vec::new();
+    for element in &parsed.model.elements {
+        if let TopLevelElement::Anonymous(block) = element {
+            collect_parts_edges(
+                file_uri,
+                "",
+                source,
+                &walk_idea_parts(&block.elements),
+                &parsed.model.imports,
+                &ideas,
+                &[],
+                import_roots,
+                false,
+                &mut outside,
+            );
+        }
+    }
+    let owner_of = |edge: &EdgeRecord| {
+        ideas.iter().find(|idea| idea.id == edge.source_id).map(|idea| idea.name.clone())
+    };
+    edges
+        .into_iter()
+        .map(|edge| (owner_of(&edge), edge))
+        .chain(outside.into_iter().map(|edge| (None, edge)))
+        .filter(|(_, edge)| edge.kind == EdgeKind::FileReference)
+        .map(|(owner, edge)| FileReferenceSite { owner, edge })
+        .collect()
 }
 
 fn candidates<'a>(options: &ExtractOptions<'a>) -> &'a [WildcardIdeaCandidate] {

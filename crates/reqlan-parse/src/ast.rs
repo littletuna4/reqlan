@@ -212,9 +212,15 @@ pub enum ReferenceTarget {
         ideaset: Option<String>,
         idea: String,
     },
+    /// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
     File {
         span: Span,
+        /// Raw quoted text.
         file: String,
+        /// Path text between the opening quote and the anchor `:` (or the closing quote).
+        path_span: Span,
+        /// Anchor text between the anchor `:` and the closing quote.
+        anchor_span: Option<Span>,
     },
     Url {
         span: Span,

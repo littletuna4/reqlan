@@ -103,6 +103,24 @@ describe('CLI check', () => {
         }
     });
 
+    test('reports file references outside idea bodies without a source idea', { timeout: 30_000 }, () => {
+        // rq:["../../../reqlan rq/core_analysis/check.rq".check_file_anchor]
+        const root = mkdtempSync(join(tmpdir(), 'reqlan-cli-check-outside-'));
+        try {
+            mkdirSync(join(root, '.reqlan'));
+            mkdirSync(join(root, '.git'));
+            writeFileSync(join(root, 'host.rq'), '{\n    ["gone.md"]\n}\nhost {\n    body\n}\n');
+            const json = runCheck(root, ['--json']);
+            expect(json.status, json.stderr).toBe(1);
+            expect(JSON.parse(json.stdout)).toEqual([
+                expect.objectContaining({ fileUri: 'host.rq', kind: 'file_reference', label: 'gone.md', sourceLine: 1 })
+            ]);
+            expect(json.stdout).not.toContain('sourceName');
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+
     test('quotes source paths that contain spaces', { timeout: 30_000 }, () => {
         const root = mkdtempSync(join(tmpdir(), 'reqlan-cli-check-space-'));
         try {

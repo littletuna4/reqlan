@@ -144,6 +144,7 @@ lexer_rust {
     Hand-written Rust lexer that ports ["../../packages/language/src/reqlan-token-builder.ts"]:
     structural vs prose `{` / `}`, fence opacity, quote-aware comments, `@` only at line start, glob `/**/` not a block comment.
     Linear in document size with sparse brace-depth lookup ([syntax_edges.context_sensitive_lexer_scaling]).
+    A token that spans lines (a code fence or a block comment) records its last line. Later tokens and spans start on the correct line.
     Owned by `reqlan-parse`; consumed by [parser_rust] and by [lsp_rust.language_server_rust].
     The Langium token builder remains only for the transitional `node` engine fallback and dual-parser tests.
     @status done
@@ -156,6 +157,8 @@ lexer_rust {
         ["../../crates/reqlan-parse/tests/lexer.rs:mid_line_triple_backticks_are_not_a_code_fence"]
         ["../../crates/reqlan-parse/tests/lexer.rs:line_start_triple_backticks_are_a_code_fence"]
         ["../../crates/reqlan-parse/tests/lexer.rs:middle_dot_before_brace_does_not_panic"]
+        ["../../crates/reqlan-parse/tests/lexer.rs:multi_line_tokens_advance_the_line_of_later_tokens"]
+        ["../../crates/reqlan-index/tests/broken_references.rs:check_reports_the_source_line_after_a_code_snippet"]
     )
 }
 

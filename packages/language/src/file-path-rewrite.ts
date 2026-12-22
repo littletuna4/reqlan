@@ -22,6 +22,8 @@ export interface PathReference {
     range: Range;
     /** Idea name when this path came from a qualified comment reference. */
     idea?: string;
+    /** `L#n` / `:anchor` text after the path inside `range`; a rewrite keeps it. rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor] */
+    suffix?: string;
 }
 
 export interface PathRewriteEdit {
@@ -194,7 +196,7 @@ export function buildPathRewriteEdits(
         if (newPath === undefined) {
             continue;
         }
-        const newText = formatReplacement(reference.path, newPath, reference.range);
+        const newText = formatReplacement(reference.path, newPath + (reference.suffix ?? ''), reference.range);
         if (newText === undefined) {
             continue;
         }
@@ -226,7 +228,7 @@ export function buildInboundPathRewriteEdits(
         if (newPath === undefined) {
             continue;
         }
-        const newText = formatReplacement(reference.path, newPath, reference.range);
+        const newText = formatReplacement(reference.path, newPath + (reference.suffix ?? ''), reference.range);
         if (newText === undefined) {
             continue;
         }

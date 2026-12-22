@@ -2,6 +2,7 @@
 //! rq:["../../../../reqlan rq/extension/mutation/refactor_native_planner.rq".refactor_native_planner]
 //! rq:["../../../../reqlan rq/extension/mutation/refactor_support.rq".refactor_symbol_move]
 //! rq:["../../../../reqlan rq/extension/mutation/refactor_support.rq".refactor_symbol_delete]
+//! rq:["../../../../reqlan rq/extension/mutation/refactor_support.rq".refactor_symbol_inbound_imports]
 
 use crate::barrel::file_basename_alias;
 use crate::parser::parse_document;
@@ -14,12 +15,13 @@ use super::imports::{
     dest_required_import_edits, from_import_edit, idea_insert_position, namespace_alias_for_path,
     namespace_import_edit, unique_alias, unused_import_edits,
 };
+use super::inbound::{delete_inbound, move_inbound, without_bindings};
 use super::pathing::{is_rq_uri, relative_import};
 use super::refs::clear_name_hits;
 use super::types::{DocumentEdits, FileText, PlanError, TextEdit};
 
 //rq-ignore-error
-/// Remove the idea and clear bracket, wiki, and `rq:[…]` hits of that name.
+/// Remove the idea, its inbound imports, and the bracket, wiki, and `rq:[…]` hits that bind to it.
 pub fn plan_idea_delete(
     source_uri: &str,
     source: &str,
@@ -37,14 +39,14 @@ pub fn plan_idea_delete(
         source_uri,
         edit_range(full_line_range(&lines, source, decl.span), String::new()),
     );
-    clear_name_hits(&mut by_uri, source_uri, source, idea_name, Some(decl.span));
+    clear_name_hits(&mut by_uri, source_uri, source, idea_name, decl.span);
     clear_comments(&mut by_uri, source_uri, source, idea_name, Some(decl.span));
     for file in files {
         if file.uri == source_uri {
             continue;
         }
         if is_rq_uri(&file.uri) {
-            clear_name_hits(&mut by_uri, &file.uri, &file.text, idea_name, None);
+            delete_inbound(&mut by_uri, &file.uri, &file.text, source_uri, idea_name);
         }
         clear_comments(&mut by_uri, &file.uri, &file.text, idea_name, None);
     }
@@ -105,7 +107,7 @@ pub fn plan_idea_move(
         &source_parsed.model,
         dest_uri,
         dest,
-        &dest_parsed.model,
+        &without_bindings(&dest_parsed.model, dest_uri, source_uri, idea_name),
         decl.span,
     );
     let idea_at = idea_insert_position(dest, &dest_parsed.model);
@@ -156,9 +158,13 @@ pub fn plan_idea_move(
 
     rewrite_comments(&mut by_uri, source_uri, source, source_uri, dest_uri, idea_name);
     rewrite_comments(&mut by_uri, dest_uri, dest, source_uri, dest_uri, idea_name);
+    move_inbound(&mut by_uri, dest_uri, dest, source_uri, dest_uri, idea_name);
     for file in files {
         if file.uri == source_uri || file.uri == dest_uri {
             continue;
+        }
+        if is_rq_uri(&file.uri) {
+            move_inbound(&mut by_uri, &file.uri, &file.text, source_uri, dest_uri, idea_name);
         }
         rewrite_comments(&mut by_uri, &file.uri, &file.text, source_uri, dest_uri, idea_name);
     }
@@ -317,6 +323,116 @@ mod tests {
         assert!(dest_text.contains("from \"./lib.rq\" import foo"));
         assert!(dest_text.contains("alpha {"));
         assert!(dest_text.contains("uses [foo]"));
+    }
+
+    const SOURCE: &str = "file:///tmp/a/source.rq";
+    const DEST: &str = "file:///tmp/b/dest.rq";
+    const OTHER: &str = "file:///tmp/a/other.rq";
+    const MOVED: &str = "alpha {\n    body\n}\nbeta {\n    stay\n}\n";
+
+    fn move_other(other: &str, leave_stub: bool) -> String {
+        let files = [FileText { uri: OTHER.into(), text: other.into() }];
+        let planned =
+            plan_idea_move(SOURCE, MOVED, DEST, "keep {\n}\n", "alpha", leave_stub, &files)
+                .unwrap();
+        apply(other, &doc(&planned, OTHER).edits)
+    }
+
+    fn delete_other(other: &str) -> Vec<DocumentEdits> {
+        let files = [FileText { uri: OTHER.into(), text: other.into() }];
+        plan_idea_delete(SOURCE, MOVED, "alpha", &files)
+    }
+
+    #[test]
+    fn move_plan_repoints_inbound_from_imports_to_the_destination() {
+        let text = move_other(
+            "from \"./source.rq\" import alpha, beta\nuse {\n    [alpha] [beta]\n}\n",
+            false,
+        );
+        assert!(text.contains("from \"./source.rq\" import beta\n"));
+        assert!(text.contains("from \"../b/dest.rq\" import alpha\n"));
+        assert!(text.contains("[alpha] [beta]"));
+    }
+
+    #[test]
+    fn move_plan_removes_a_sole_inbound_import_line() {
+        let text = move_other("from \"./source.rq\" import alpha\nuse {\n    [alpha]\n}\n", false);
+        assert_eq!(text, "from \"../b/dest.rq\" import alpha\nuse {\n    [alpha]\n}\n");
+    }
+
+    #[test]
+    fn move_plan_keeps_the_alias_of_an_inbound_from_import() {
+        let text = move_other("from \"./source.rq\" import alpha as a\nuse {\n    [a]\n}\n", false);
+        assert_eq!(text, "from \"../b/dest.rq\" import alpha as a\nuse {\n    [a]\n}\n");
+    }
+
+    #[test]
+    fn move_plan_replaces_an_inbound_qualified_import() {
+        let text = move_other("import \"./source.rq\".set.alpha\nuse {\n    [alpha]\n}\n", false);
+        assert_eq!(text, "from \"../b/dest.rq\" import alpha\nuse {\n    [alpha]\n}\n");
+    }
+
+    #[test]
+    fn move_plan_rewrites_namespace_qualified_references() {
+        let text = move_other(
+            "import \"./source.rq\" as src\nuse {\n    [src.alpha] [src.beta]\n}\n",
+            false,
+        );
+        assert!(text.contains("import \"./source.rq\" as src\n"));
+        assert!(text.contains("import \"../b/dest.rq\" as dest\n"));
+        assert!(text.contains("[dest.alpha] [src.beta]"));
+    }
+
+    #[test]
+    fn move_plan_rewrites_path_qualified_bracket_references() {
+        let text =
+            move_other("use {\n    [\"./source.rq\".alpha] [\"./source.rq\".beta]\n}\n", false);
+        assert_eq!(text, "use {\n    [\"../b/dest.rq\".alpha] [\"./source.rq\".beta]\n}\n");
+    }
+
+    #[test]
+    fn move_plan_rewrites_import_root_alias_inbound_paths() {
+        let text =
+            move_other("from \"@/a/source.rq\" import alpha\nuse {\n    [alpha]\n}\n", false);
+        assert_eq!(text, "from \"@/b/dest.rq\" import alpha\nuse {\n    [alpha]\n}\n");
+    }
+
+    #[test]
+    fn move_plan_drops_the_destination_import_of_the_moved_idea() {
+        let source = "alpha {\n    uses [beta]\n}\nbeta {\n    stay\n}\n";
+        let dest = "from \"../a/source.rq\" import alpha as a\nother {\n    [a]\n}\n";
+        let planned = plan_idea_move(SOURCE, source, DEST, dest, "alpha", false, &[]).unwrap();
+        let text = apply(dest, &doc(&planned, DEST).edits);
+        assert_eq!(
+            text,
+            "from \"../a/source.rq\" import beta\nother {\n    [alpha]\n}\nalpha {\n    uses [beta]\n}\n"
+        );
+    }
+
+    #[test]
+    fn move_content_plan_repoints_inbound_imports() {
+        let text = move_other("from \"./source.rq\" import alpha\nuse {\n    [alpha]\n}\n", true);
+        assert_eq!(text, "from \"../b/dest.rq\" import alpha\nuse {\n    [alpha]\n}\n");
+    }
+
+    #[test]
+    fn delete_plan_removes_inbound_imports_of_the_idea() {
+        let other = "from \"./source.rq\" import alpha, beta\nuse {\n    [alpha] [beta]\n}\n";
+        let text = apply(other, &doc(&delete_other(other), OTHER).edits);
+        assert_eq!(text, "from \"./source.rq\" import beta\nuse {\n     [beta]\n}\n");
+    }
+
+    #[test]
+    fn delete_plan_clears_aliased_and_namespace_references() {
+        let other = "from \"./source.rq\" import alpha as a\nimport \"./source.rq\" as src\nuse {\n    [a] [src.alpha] [src.beta]\n}\n";
+        let text = apply(other, &doc(&delete_other(other), OTHER).edits);
+        assert_eq!(text, "import \"./source.rq\" as src\nuse {\n      [src.beta]\n}\n");
+    }
+
+    #[test]
+    fn delete_plan_keeps_same_named_ideas_in_other_files() {
+        let planned = delete_other("alpha {\n    own\n}\nuse {\n    [alpha]\n}\n");
+        assert!(planned.iter().all(|entry| entry.uri != OTHER));
     }
 
     #[test]

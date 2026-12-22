@@ -49,6 +49,13 @@ fn messages(session: &mut Session, uri: &str) -> Vec<String> {
     session.diagnostics(uri).into_iter().map(|diagnostic| diagnostic.message).collect()
 }
 
+fn anchor_definition(session: &mut Session, uri: &str, at: Position) -> lsp_types::LocationLink {
+    match session.definition(uri, at) {
+        Some(lsp_types::GotoDefinitionResponse::Link(mut links)) => links.remove(0),
+        other => panic!("anchor definition: {other:?}"),
+    }
+}
+
 /// oracle: linking.test.ts same-file idea references produce document links
 #[test]
 fn same_file_idea_references_produce_document_links() {
@@ -128,6 +135,8 @@ fn import_root_alias_file_refs_match_check() {
 }
 
 /// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+/// rq:["../../../reqlan rq/extension/language/syntax/features-syntax.rq".file_references]
+/// rq:["../../../reqlan rq/extension/language/support/language-server-errors.rq".file_reference_errors]
 /// oracle: crates/reqlan-index/tests/broken_references.rs:check_reports_anchors_that_do_not_occur_exactly_once
 #[test]
 fn file_reference_anchor_navigates_to_the_anchor_and_reports_non_unique_anchors() {
@@ -154,33 +163,86 @@ fn file_reference_anchor_navigates_to_the_anchor_and_reports_non_unique_anchors(
         "{found:?}"
     );
 
-    let on_anchor = Position { line: 1, character: 28 };
-    let Some(lsp_types::GotoDefinitionResponse::Link(links)) = session.definition(&uri, on_anchor)
-    else {
-        panic!("anchor definition");
-    };
-    assert_eq!(text_at(source, &links[0].origin_selection_range.unwrap()), "lists items");
-    assert_eq!(links[0].target_uri, Url::from_file_path(&target).unwrap());
+    let on_anchor = anchor_definition(&mut session, &uri, Position { line: 1, character: 28 });
+    assert_eq!(text_at(source, &on_anchor.origin_selection_range.unwrap()), "lists items");
+    assert_eq!(on_anchor.target_uri, Url::from_file_path(&target).unwrap());
     assert_eq!(
-        links[0].target_selection_range,
+        on_anchor.target_selection_range,
         Range {
             start: Position { line: 1, character: 6 },
             end: Position { line: 1, character: 17 }
         }
     );
 
-    let on_path = Position { line: 1, character: 10 };
-    let Some(lsp_types::GotoDefinitionResponse::Link(links)) = session.definition(&uri, on_path)
-    else {
-        panic!("path definition");
-    };
-    assert_eq!(text_at(source, &links[0].origin_selection_range.unwrap()), "./src/app.test.ts");
-    assert_eq!(links[0].target_selection_range.start, Position { line: 0, character: 0 });
+    let on_path = anchor_definition(&mut session, &uri, Position { line: 1, character: 10 });
+    assert_eq!(text_at(source, &on_path.origin_selection_range.unwrap()), "./src/app.test.ts");
+    assert_eq!(on_path.target_selection_range.start, Position { line: 0, character: 0 });
 
     let link_texts: Vec<String> =
         session.links(&uri).iter().map(|link| text_at(source, &link.range)).collect();
     assert!(link_texts.contains(&"lists items".to_string()), "{link_texts:?}");
     assert!(!link_texts.contains(&"twice".to_string()), "{link_texts:?}");
+    let _ = fs::remove_dir_all(&root);
+}
+
+/// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+#[test]
+fn file_reference_anchor_with_escaped_quotes_links_the_anchor_text() {
+    let root = scratch("anchor-escaped");
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/a.ts"), "// header\ntest('say \"hi\"', () => {})\n").unwrap();
+    let host = root.join("host.rq");
+    let source = "host {\n    [\"./src/a.ts:say \\\"hi\\\"\"]\n}\n";
+    fs::write(&host, source).unwrap();
+    let uri = file_uri(&host);
+    let mut session = Session::new();
+    session.set_workspace_folders(std::slice::from_ref(&root));
+    session.open(&uri, source.into());
+
+    assert!(messages(&mut session, &uri).is_empty(), "{:?}", messages(&mut session, &uri));
+    let raw_anchor = "say \\\"hi\\\"";
+    let link = anchor_definition(&mut session, &uri, Position { line: 1, character: 19 });
+    assert_eq!(text_at(source, &link.origin_selection_range.unwrap()), raw_anchor);
+    assert_eq!(
+        link.target_selection_range,
+        Range {
+            start: Position { line: 1, character: 6 },
+            end: Position { line: 1, character: 14 }
+        }
+    );
+    let link_texts: Vec<String> =
+        session.links(&uri).iter().map(|link| text_at(source, &link.range)).collect();
+    assert_eq!(link_texts, vec!["./src/a.ts".to_string(), raw_anchor.to_string()]);
+    let _ = fs::remove_dir_all(&root);
+}
+
+/// rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+#[test]
+fn self_reference_anchor_ignores_its_own_occurrence() {
+    let root = scratch("anchor-self");
+    let host = root.join("host.rq");
+    let source = "host {\n    [\"./host.rq:unique marker\"]\n    [\"./host.rq:only here\"]\n    [\"./host.rq:twin\"]\n    [\"./host.rq:twin\"]\n    unique marker\n}\n";
+    fs::write(&host, source).unwrap();
+    let uri = file_uri(&host);
+    let mut session = Session::new();
+    session.set_workspace_folders(std::slice::from_ref(&root));
+    session.open(&uri, source.into());
+
+    assert_eq!(
+        messages(&mut session, &uri),
+        vec!["File reference anchor 'only here' occurs 0 times in './host.rq'. It must occur exactly once."]
+    );
+    let on_line = |line, start, end| Range {
+        start: Position { line, character: start },
+        end: Position { line, character: end },
+    };
+    let marker = anchor_definition(&mut session, &uri, Position { line: 1, character: 20 });
+    assert_eq!(marker.target_uri, Url::from_file_path(&host).unwrap());
+    assert_eq!(marker.target_selection_range, on_line(5, 4, 17));
+    let first_twin = anchor_definition(&mut session, &uri, Position { line: 3, character: 17 });
+    assert_eq!(first_twin.target_selection_range, on_line(4, 16, 20));
+    let second_twin = anchor_definition(&mut session, &uri, Position { line: 4, character: 17 });
+    assert_eq!(second_twin.target_selection_range, on_line(3, 16, 20));
     let _ = fs::remove_dir_all(&root);
 }
 

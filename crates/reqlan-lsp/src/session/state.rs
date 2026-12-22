@@ -47,12 +47,6 @@ impl Session {
         self.documents.len() + self.comments.len()
     }
 
-    pub fn comment_uris(&self) -> Vec<String> {
-        let mut uris: Vec<String> = self.comments.keys().cloned().collect();
-        uris.sort();
-        uris
-    }
-
     pub fn set_workspace_folders(&mut self, folders: &[PathBuf]) {
         self.folders = folders.to_vec();
         self.indexes.clear();
@@ -172,6 +166,6 @@ pub(crate) fn is_rq_uri(uri: &str) -> bool {
     path.to_ascii_lowercase().ends_with(".rq")
 }
 
-fn uri_to_path(uri: &str) -> Option<PathBuf> {
+pub(super) fn uri_to_path(uri: &str) -> Option<PathBuf> {
     Url::parse(uri).ok()?.to_file_path().ok()
 }

@@ -8,6 +8,7 @@
 mod actions;
 mod comments;
 mod completion;
+mod dependents;
 mod diagnostics;
 mod features;
 mod inbound;

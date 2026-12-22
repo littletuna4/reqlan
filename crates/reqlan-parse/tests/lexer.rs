@@ -21,6 +21,21 @@ fn has_comment(source: &str) -> bool {
         .any(|token| token.kind == TokenKind::SlComment || token.kind == TokenKind::MlComment)
 }
 
+// rq:["../../../reqlan rq/core_analysis/rust_port.rq".lexer_rust]
+#[test]
+fn multi_line_tokens_advance_the_line_of_later_tokens() {
+    let source =
+        "demo {\n    ```rq\n    a\n    b\n    ```\n    after\n}\n/* one\r\ntwo\rthree */ tail";
+    let tokens = lex(source, ParseBudget::unlimited()).tokens;
+    let token = |text: &str| tokens.iter().find(|token| token.text(source) == text).unwrap();
+    let snippet = tokens.iter().find(|token| token.kind == TokenKind::CodeFence).unwrap();
+    assert_eq!((snippet.line, snippet.end_line), (1, 4));
+    assert_eq!(token("after").line, 5);
+    let comment = tokens.iter().find(|token| token.kind == TokenKind::MlComment).unwrap();
+    assert_eq!((comment.line, comment.end_line), (7, 9));
+    assert_eq!((token("tail").line, token("tail").column), (9, 9));
+}
+
 // rq:["../../../reqlan rq/language/syntax.rq".block_idea]
 #[test]
 fn structural_braces_around_named_block() {

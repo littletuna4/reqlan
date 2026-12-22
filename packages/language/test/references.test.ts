@@ -324,6 +324,25 @@ describe("Comment and file reference utilities", () => {
     });
   });
 
+  // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+  test("reads the line suffix only before the anchor", () => {
+    expect(parseFileReferenceString("./a.ts:handles L#3")).toEqual({
+      filePath: "./a.ts",
+      anchor: "handles L#3",
+    });
+    expect(parseFileReferenceString("./a.tsL#3")).toEqual({
+      filePath: "./a.ts",
+      lineStart: 3,
+      lineEnd: 3,
+    });
+    expect(parseFileReferenceString("./a.tsL#3-5:handles")).toEqual({
+      filePath: "./a.ts",
+      lineStart: 3,
+      lineEnd: 5,
+      anchor: "handles",
+    });
+  });
+
   // rq:["../../../reqlan rq/language/syntax.rq".reference_file]
   test("classifies opaque file reference paths for linker", () => {
     expect(
@@ -417,5 +436,13 @@ describe("Comment and file reference utilities", () => {
     expect(findAnchorInText(sample, "lists items")).toEqual({ count: 2 });
     expect(findAnchorInText(sample, "Unique_name")).toEqual({ count: 0 });
     expect(findAnchorInText("aaa", "aa")).toEqual({ count: 2 });
+  });
+
+  // rq:["../../../reqlan rq/language/syntax.rq".reference_file_anchor]
+  test("skips anchor occurrences that overlap the excluded reference", () => {
+    expect(findAnchorInText("aa[aa]aa", "aa", { start: 2, end: 6 })).toEqual({ count: 2 });
+    expect(findAnchorInText("aa[aa]aa", "aa", { start: 1, end: 2 })).toEqual({ count: 2 });
+    expect(findAnchorInText("aa[aa]aa", "aa", { start: 2, end: 3 })).toEqual({ count: 3 });
+    expect(findAnchorInText("beta [x] beta", "beta", { start: 0, end: 6 })).toEqual({ count: 1, offset: 9 });
   });
 });

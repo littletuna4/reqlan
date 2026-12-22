@@ -131,6 +131,9 @@
           ],
           "method": [
             "entity.name.function.reqlan"
+          ],
+          "label": [
+            "entity.name.label.reqlan"
           ]
         }
       }

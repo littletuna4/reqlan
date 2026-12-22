@@ -47,12 +47,11 @@ pub use ignore::{
 };
 pub use overview::{compute_overview_coverage, OverviewCoverageScores};
 pub use path_resolve::{
-    absolute_rq_path, anchor_issue, default_rq_config, file_reference_issue,
-    find_applying_base_root, import_roots_for_source, is_remote_import_path, is_rq_uri,
-    load_applying_rq_config, locate_authored_rq_path, locate_authored_rq_path_for_source,
-    normalize_indexed_path, qualified_target_file_missing, resolve_existing_import_path,
-    resolved_workspace_relative_path, rq_path_exists, same_indexed_path, FileReferenceIssue,
-    RqConfig,
+    absolute_rq_path, default_rq_config, find_applying_base_root, import_roots_for_source,
+    is_remote_import_path, is_rq_uri, load_applying_rq_config, locate_authored_rq_path,
+    locate_authored_rq_path_for_source, locate_file_reference, normalize_indexed_path,
+    qualified_target_file_missing, resolve_existing_import_path, resolved_workspace_relative_path,
+    rq_path_exists, same_indexed_path, FileReferenceTarget, RqConfig,
 };
 pub use queries::DocumentUpsert;
 pub use reqlan_parse::{file_from_idea_id, resolve_rq_path};

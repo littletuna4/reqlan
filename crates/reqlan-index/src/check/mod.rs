@@ -18,6 +18,7 @@
 //! rq:["../../../../reqlan rq/language/imports.rq".configuration_import_root_alias]
 //! rq:["../../../../reqlan rq/language/syntax.rq".reference_file]
 
+mod files;
 mod imports;
 mod index;
 mod qualified;
@@ -31,16 +32,17 @@ use crate::comment::{
 };
 use crate::extract::{extra_file_matches, glob_list_matches, path_glob_matches};
 use crate::ignore::WorkspaceGitignore;
-use crate::path_resolve::{file_reference_issue, FileReferenceIssue};
+use crate::path_resolve::is_rq_uri;
 use crate::rq_ignore::is_line_rq_ignored;
 use crate::store::{IndexStore, StoreError};
 use crate::types::EdgeKind;
-use imports::{append_unresolved_import_rows, append_unused_import_rows};
+use files::FileReferencePass;
+use imports::{push_import_rows, ImportChecks};
 use qualified::{append_missing_qualified_file_targets, append_unresolved_qualified_idea_targets};
-use reqlan_parse::{unquote_path, ImportRootMapping};
+use reqlan_parse::{parse_document, ImportRootMapping, ParseResult};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use wildcards::append_wildcard_sparse_rows;
 
 /// Issue kind for a file reference anchor that does not occur exactly once.
@@ -167,6 +169,9 @@ pub fn check_references(
 ) -> Result<Vec<BrokenReference>, StoreError> {
     reject_empty_globs(options.path_globs)?;
     let index = CheckIndex::build(store)?;
+    let imports = ImportChecks {
+        unused_severity: options.unused_imports.unwrap_or(SparseWildcardHandling::Off).severity(),
+    };
     let mut rows = list_broken_references_from_index(
         &index,
         store,
@@ -178,11 +183,10 @@ pub fn check_references(
             include_file_references: true,
             ..Default::default()
         },
+        Some(imports),
     )?;
     let mut ignore_cache: HashMap<String, HashSet<u32>> = HashMap::new();
     append_wildcard_sparse_rows(&index, workspace_root, &options, &mut rows, &mut ignore_cache)?;
-    append_unresolved_import_rows(&index, workspace_root, &options, &mut rows, &mut ignore_cache)?;
-    append_unused_import_rows(&index, workspace_root, &options, &mut rows, &mut ignore_cache)?;
     omit_skipped_targets(&mut rows, options.skip_targets);
     if options.skip_gitignored_targets {
         omit_gitignored_file_targets(&mut rows, workspace_root);
@@ -197,7 +201,37 @@ pub fn list_broken_references(
     options: ListBrokenReferencesOptions<'_>,
 ) -> Result<Vec<BrokenReference>, StoreError> {
     let index = CheckIndex::build(store)?;
-    list_broken_references_from_index(&index, store, workspace_root, options)
+    list_broken_references_from_index(&index, store, workspace_root, options, None)
+}
+
+/// One in-scope `.rq` source. Check reads and parses it once for all per-source rows.
+pub(super) struct RqSource<'a> {
+    pub(super) file_uri: &'a str,
+    pub(super) path: PathBuf,
+    pub(super) text: String,
+    pub(super) parsed: ParseResult,
+    pub(super) import_roots: Vec<ImportRootMapping>,
+}
+
+/// rq:["../../../../reqlan rq/core_analysis/check_oom.rq".check_single_source_parse]
+fn for_each_rq_source(
+    index: &CheckIndex,
+    workspace_root: &Path,
+    in_scope: impl Fn(&str) -> bool,
+    mut visit: impl FnMut(&RqSource<'_>),
+) {
+    for file_uri in &index.indexed_rq_files {
+        if !is_rq_uri(file_uri) || !in_scope(file_uri) {
+            continue;
+        }
+        let path = workspace_root.join(file_uri);
+        let Ok(text) = std::fs::read_to_string(&path) else {
+            continue;
+        };
+        let parsed = parse_document(&text);
+        let import_roots = crate::import_roots_for_source(workspace_root, file_uri);
+        visit(&RqSource { file_uri, path, text, parsed, import_roots });
+    }
 }
 
 fn list_broken_references_from_index(
@@ -205,8 +239,10 @@ fn list_broken_references_from_index(
     store: &IndexStore,
     workspace_root: &Path,
     options: ListBrokenReferencesOptions<'_>,
+    imports: Option<ImportChecks>,
 ) -> Result<Vec<BrokenReference>, StoreError> {
     let mut roots_cache: HashMap<String, Vec<ImportRootMapping>> = HashMap::new();
+    let mut ignore_cache: HashMap<String, HashSet<u32>> = HashMap::new();
     let mut broken = Vec::new();
 
     for edge in &index.edges {
@@ -263,52 +299,32 @@ fn list_broken_references_from_index(
         }
     }
 
-    if options.include_file_references {
-        for edge in &index.edges {
-            if edge.kind != EdgeKind::FileReference {
-                continue;
+    let mut files = options.include_file_references.then(FileReferencePass::default);
+    if files.is_some() || imports.is_some() {
+        let in_scope = |file_uri: &str| list_source_in_scope(&options, file_uri);
+        for_each_rq_source(index, workspace_root, in_scope, |source| {
+            if let Some(files) = files.as_mut() {
+                files.visit(workspace_root, source, &mut broken);
             }
-            let Some(target) = edge.target_file.as_deref() else {
-                continue;
-            };
-            let Some(source) = index.get_idea(&edge.source_id) else {
-                continue;
-            };
-            if !list_source_in_scope(&options, &source.file_uri) {
-                continue;
+            if let Some(checks) = imports {
+                push_import_rows(
+                    index,
+                    workspace_root,
+                    source,
+                    checks,
+                    &mut ignore_cache,
+                    &mut broken,
+                );
             }
-            let import_roots = roots_cache.entry(source.file_uri.clone()).or_insert_with(|| {
-                crate::import_roots_for_source(workspace_root, &source.file_uri)
-            });
-            let Some(issue) =
-                file_reference_issue(workspace_root, &edge.source_id, target, import_roots)
-            else {
-                continue;
-            };
-            let (kind, match_count) = match issue {
-                FileReferenceIssue::MissingFile => (EdgeKind::FileReference.as_str(), None),
-                FileReferenceIssue::Anchor { matches, .. } => {
-                    (FILE_ANCHOR_KIND, Some(matches.count() as u32))
-                }
-            };
-            broken.push(BrokenReference {
-                file_uri: source.file_uri.clone(),
-                source_id: Some(edge.source_id.clone()),
-                source_name: Some(source.name.clone()),
-                kind: kind.to_string(),
-                label: unquote_path(target),
-                source_line: to_zero_based_line(edge.kind, edge.source_line),
-                snippet: edge.snippet.clone(),
-                severity: "error".to_string(),
-                match_count,
-            });
-        }
+        });
+    }
+    if let Some(files) = files {
+        files.finish(&mut broken);
         append_missing_qualified_file_targets(index, workspace_root, &options, &mut broken)?;
     }
 
     append_unresolved_qualified_idea_targets(index, workspace_root, &options, &mut broken)?;
 
-    let mut ignore_cache: HashMap<String, HashSet<u32>> = HashMap::new();
     broken.retain(|row| {
         !is_line_rq_ignored(workspace_root, &row.file_uri, row.source_line, &mut ignore_cache)
     });
