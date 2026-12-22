@@ -1,5 +1,16 @@
 # @reqlan/cli
 
+## 0.19.0
+
+### Minor Changes
+
+- b11fd39: code actions for reference errors. granular tokenisation for string matching in file references and strict checking. improved refactor support. change to lsp file reindexing triggers.
+
+### Patch Changes
+
+- Updated dependencies [b11fd39]
+  - @reqlan/analytical@1.24.0
+
 ## 0.18.0
 
 ### Minor Changes

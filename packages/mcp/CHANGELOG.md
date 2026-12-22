@@ -1,5 +1,12 @@
 # @reqlan/mcp
 
+## 0.13.1
+
+### Patch Changes
+
+- Updated dependencies [b11fd39]
+  - @reqlan/analytical@1.24.0
+
 ## 0.13.0
 
 ### Minor Changes

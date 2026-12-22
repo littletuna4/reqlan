@@ -1,5 +1,11 @@
 # @reqlan/analytical
 
+## 1.24.0
+
+### Minor Changes
+
+- b11fd39: code actions for reference errors. granular tokenisation for string matching in file references and strict checking. improved refactor support. change to lsp file reindexing triggers.
+
 ## 1.23.0
 
 ### Minor Changes
